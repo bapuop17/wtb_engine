@@ -153,6 +153,13 @@
       "title": "£250 Job Became £9k Scam: The Plumber Network",
       "style": "think_school",
       "utc": "2026-11-28T11:30:22.277448+00:00"
+    },
+    {
+      "topic": "New satellite data shows how fast some African cities are sinking",
+      "long_id": "fa57OOgdbX8",
+      "title": "Why Africa's Megacities Are Vanishing Beneath Your Feet",
+      "style": "abhi_niyu",
+      "utc": "2026-11-28T19:36:40.917513+00:00"
     }
   ],
   "uploads": {
@@ -419,6 +426,12 @@
       "video_id": "jWjVcnol3kI",
       "title": "£250 Job Became £9k Scam: The Plumber Network #Shorts",
       "uploaded_utc": "2026-11-28T11:30:25.024635+00:00"
+    },
+    "45c18bde418d10ef8790-long": {
+      "status": "uploaded",
+      "video_id": "fa57OOgdbX8",
+      "title": "Why Africa's Megacities Are Vanishing Beneath Your Feet",
+      "uploaded_utc": "2026-11-28T19:36:38.664188+00:00"
     }
   },
   "legacy_titles": [
@@ -479,6 +492,7 @@
     "NASA Hit Asteroid: Did They Save Earth?",
     "The Huawei Verdict: How a Tech Giant Was Exposed in Brooklyn",
     "Why Brazilians Are Dying for Russian Paychecks",
-    "Why Kyiv Endures The Longest War In Europe"
+    "Why Kyiv Endures The Longest War In Europe",
+    "£250 Job Became £9k Scam: The Plumber Network"
   ]
 }
