@@ -160,6 +160,13 @@
       "title": "Why Africa's Megacities Are Vanishing Beneath Your Feet",
       "style": "abhi_niyu",
       "utc": "2026-11-28T19:36:40.917513+00:00"
+    },
+    {
+      "topic": "Musk's plan to send a million SpaceX data satellites into space approved",
+      "long_id": "nUBzFMgxG4M",
+      "title": "Why Musk Just Won the Orbital Lottery",
+      "style": "think_school",
+      "utc": "2026-11-29T02:09:30.410075+00:00"
     }
   ],
   "uploads": {
@@ -432,6 +439,18 @@
       "video_id": "fa57OOgdbX8",
       "title": "Why Africa's Megacities Are Vanishing Beneath Your Feet",
       "uploaded_utc": "2026-11-28T19:36:38.664188+00:00"
+    },
+    "0779f8d3305fa0fcf310-long": {
+      "status": "uploaded",
+      "video_id": "nUBzFMgxG4M",
+      "title": "Why Musk Just Won the Orbital Lottery",
+      "uploaded_utc": "2026-11-29T02:09:25.335180+00:00"
+    },
+    "0779f8d3305fa0fcf310-short": {
+      "status": "uploaded",
+      "video_id": "CZdzwA5YMrc",
+      "title": "Why Musk Just Won the Orbital Lottery #Shorts",
+      "uploaded_utc": "2026-11-29T02:09:32.940786+00:00"
     }
   },
   "legacy_titles": [
@@ -493,6 +512,7 @@
     "The Huawei Verdict: How a Tech Giant Was Exposed in Brooklyn",
     "Why Brazilians Are Dying for Russian Paychecks",
     "Why Kyiv Endures The Longest War In Europe",
-    "£250 Job Became £9k Scam: The Plumber Network"
+    "£250 Job Became £9k Scam: The Plumber Network",
+    "Why Africa's Megacities Are Vanishing Beneath Your Feet"
   ]
 }
