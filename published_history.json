@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-11-29T02:09:30.410825+00:00",
-  "last_upload_epoch": 1795918170,
+  "updated_at": "2026-11-29T11:33:27.248117+00:00",
+  "last_upload_epoch": 1795952007,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9266,6 +9266,12 @@
       "title": "Why Musk Just Won the Orbital Lottery",
       "topic": "Musk's plan to send a million SpaceX data satellites into space approved",
       "published_at": "2026-11-29T02:09:30.410825+00:00"
+    },
+    {
+      "video_id": "BHH4udTq-JI",
+      "title": "Gold's Price Fuels Deadly Disease Outbreaks",
+      "topic": "Record Gold Prices Are Fueling Deadly Disease Outbreaks",
+      "published_at": "2026-11-29T11:33:27.248117+00:00"
     }
   ]
 }

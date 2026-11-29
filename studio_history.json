@@ -167,6 +167,13 @@
       "title": "Why Musk Just Won the Orbital Lottery",
       "style": "think_school",
       "utc": "2026-11-29T02:09:30.410075+00:00"
+    },
+    {
+      "topic": "Record Gold Prices Are Fueling Deadly Disease Outbreaks",
+      "long_id": "BHH4udTq-JI",
+      "title": "Gold's Price Fuels Deadly Disease Outbreaks",
+      "style": "think_school",
+      "utc": "2026-11-29T11:33:27.247285+00:00"
     }
   ],
   "uploads": {
@@ -451,6 +458,12 @@
       "video_id": "CZdzwA5YMrc",
       "title": "Why Musk Just Won the Orbital Lottery #Shorts",
       "uploaded_utc": "2026-11-29T02:09:32.940786+00:00"
+    },
+    "27e5baa2b49615346372-long": {
+      "status": "uploaded",
+      "video_id": "BHH4udTq-JI",
+      "title": "Gold's Price Fuels Deadly Disease Outbreaks",
+      "uploaded_utc": "2026-11-29T11:33:25.378028+00:00"
     }
   },
   "legacy_titles": [
@@ -513,6 +526,7 @@
     "Why Brazilians Are Dying for Russian Paychecks",
     "Why Kyiv Endures The Longest War In Europe",
     "£250 Job Became £9k Scam: The Plumber Network",
-    "Why Africa's Megacities Are Vanishing Beneath Your Feet"
+    "Why Africa's Megacities Are Vanishing Beneath Your Feet",
+    "Why Musk Just Won the Orbital Lottery"
   ]
 }
