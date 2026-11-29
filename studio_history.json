@@ -174,6 +174,13 @@
       "title": "Gold's Price Fuels Deadly Disease Outbreaks",
       "style": "think_school",
       "utc": "2026-11-29T11:33:27.247285+00:00"
+    },
+    {
+      "topic": "'They just kept killing': Ex-president's murder trial to re-open memories of violent drug war",
+      "long_id": "3ipcWwgYDQU",
+      "title": "Why Duterte Faces ICC: The Deadly Drug War Secret",
+      "style": "think_school",
+      "utc": "2026-11-29T20:05:15.001619+00:00"
     }
   ],
   "uploads": {
@@ -464,6 +471,18 @@
       "video_id": "BHH4udTq-JI",
       "title": "Gold's Price Fuels Deadly Disease Outbreaks",
       "uploaded_utc": "2026-11-29T11:33:25.378028+00:00"
+    },
+    "c021a8dccc6ed3d34091-long": {
+      "status": "uploaded",
+      "video_id": "3ipcWwgYDQU",
+      "title": "Why Duterte Faces ICC: The Deadly Drug War Secret",
+      "uploaded_utc": "2026-11-29T20:05:13.064993+00:00"
+    },
+    "c021a8dccc6ed3d34091-short": {
+      "status": "uploaded",
+      "video_id": "OiNkjqok0Pg",
+      "title": "Why Duterte Faces ICC: The Deadly Drug War Secret #Shorts",
+      "uploaded_utc": "2026-11-29T20:05:17.628404+00:00"
     }
   },
   "legacy_titles": [
@@ -527,6 +546,7 @@
     "Why Kyiv Endures The Longest War In Europe",
     "£250 Job Became £9k Scam: The Plumber Network",
     "Why Africa's Megacities Are Vanishing Beneath Your Feet",
-    "Why Musk Just Won the Orbital Lottery"
+    "Why Musk Just Won the Orbital Lottery",
+    "Gold's Price Fuels Deadly Disease Outbreaks"
   ]
 }

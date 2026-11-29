@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-11-29T11:33:27.248117+00:00",
-  "last_upload_epoch": 1795952007,
+  "updated_at": "2026-11-29T20:05:15.002656+00:00",
+  "last_upload_epoch": 1795982715,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9272,6 +9272,12 @@
       "title": "Gold's Price Fuels Deadly Disease Outbreaks",
       "topic": "Record Gold Prices Are Fueling Deadly Disease Outbreaks",
       "published_at": "2026-11-29T11:33:27.248117+00:00"
+    },
+    {
+      "video_id": "3ipcWwgYDQU",
+      "title": "Why Duterte Faces ICC: The Deadly Drug War Secret",
+      "topic": "'They just kept killing': Ex-president's murder trial to re-open memories of violent drug war",
+      "published_at": "2026-11-29T20:05:15.002656+00:00"
     }
   ]
 }
