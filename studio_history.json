@@ -181,6 +181,13 @@
       "title": "Why Duterte Faces ICC: The Deadly Drug War Secret",
       "style": "think_school",
       "utc": "2026-11-29T20:05:15.001619+00:00"
+    },
+    {
+      "topic": "Thames Water creditors to offer UK government ‘golden share’ in rescue proposal",
+      "long_id": "2Kjq9ImIt1I",
+      "title": "Why Thames Water's Collapse Threatens Every UK Home",
+      "style": "abhi_niyu",
+      "utc": "2026-11-30T02:48:52.866124+00:00"
     }
   ],
   "uploads": {
@@ -483,6 +490,18 @@
       "video_id": "OiNkjqok0Pg",
       "title": "Why Duterte Faces ICC: The Deadly Drug War Secret #Shorts",
       "uploaded_utc": "2026-11-29T20:05:17.628404+00:00"
+    },
+    "7e7d33ac4c51039d936c-long": {
+      "status": "uploaded",
+      "video_id": "2Kjq9ImIt1I",
+      "title": "Why Thames Water's Collapse Threatens Every UK Home",
+      "uploaded_utc": "2026-11-30T02:48:50.381893+00:00"
+    },
+    "7e7d33ac4c51039d936c-short": {
+      "status": "uploaded",
+      "video_id": "45uR41MQHuw",
+      "title": "Why Thames Water's Collapse Threatens Every UK Home #Shorts",
+      "uploaded_utc": "2026-11-30T02:48:56.560487+00:00"
     }
   },
   "legacy_titles": [
@@ -547,6 +566,7 @@
     "£250 Job Became £9k Scam: The Plumber Network",
     "Why Africa's Megacities Are Vanishing Beneath Your Feet",
     "Why Musk Just Won the Orbital Lottery",
-    "Gold's Price Fuels Deadly Disease Outbreaks"
+    "Gold's Price Fuels Deadly Disease Outbreaks",
+    "Why Duterte Faces ICC: The Deadly Drug War Secret"
   ]
 }

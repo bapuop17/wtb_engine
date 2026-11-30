@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-11-29T20:05:15.002656+00:00",
-  "last_upload_epoch": 1795982715,
+  "updated_at": "2026-11-30T02:48:52.867047+00:00",
+  "last_upload_epoch": 1796006932,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9278,6 +9278,12 @@
       "title": "Why Duterte Faces ICC: The Deadly Drug War Secret",
       "topic": "'They just kept killing': Ex-president's murder trial to re-open memories of violent drug war",
       "published_at": "2026-11-29T20:05:15.002656+00:00"
+    },
+    {
+      "video_id": "2Kjq9ImIt1I",
+      "title": "Why Thames Water's Collapse Threatens Every UK Home",
+      "topic": "Thames Water creditors to offer UK government ‘golden share’ in rescue proposal",
+      "published_at": "2026-11-30T02:48:52.867047+00:00"
     }
   ]
 }
