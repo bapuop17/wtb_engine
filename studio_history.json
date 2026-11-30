@@ -188,6 +188,13 @@
       "title": "Why Thames Water's Collapse Threatens Every UK Home",
       "style": "abhi_niyu",
       "utc": "2026-11-30T02:48:52.866124+00:00"
+    },
+    {
+      "topic": "Why a bottled water scare has exposed India's struggle for safe drinking water",
+      "long_id": "rsdaWI5wgVM",
+      "title": "Why India's Water Crisis Is Hiding in Plain Sight",
+      "style": "nitish_rajput",
+      "utc": "2026-11-30T13:04:55.006770+00:00"
     }
   ],
   "uploads": {
@@ -502,6 +509,18 @@
       "video_id": "45uR41MQHuw",
       "title": "Why Thames Water's Collapse Threatens Every UK Home #Shorts",
       "uploaded_utc": "2026-11-30T02:48:56.560487+00:00"
+    },
+    "c38ac20849335a9f7f76-long": {
+      "status": "uploaded",
+      "video_id": "rsdaWI5wgVM",
+      "title": "Why India's Water Crisis Is Hiding in Plain Sight",
+      "uploaded_utc": "2026-11-30T13:04:52.207972+00:00"
+    },
+    "c38ac20849335a9f7f76-short": {
+      "status": "uploaded",
+      "video_id": "J_sFFIa_PAE",
+      "title": "Why India's Water Crisis Is Hiding in Plain Sight #Shorts",
+      "uploaded_utc": "2026-11-30T13:04:58.514158+00:00"
     }
   },
   "legacy_titles": [
@@ -567,6 +586,7 @@
     "Why Africa's Megacities Are Vanishing Beneath Your Feet",
     "Why Musk Just Won the Orbital Lottery",
     "Gold's Price Fuels Deadly Disease Outbreaks",
-    "Why Duterte Faces ICC: The Deadly Drug War Secret"
+    "Why Duterte Faces ICC: The Deadly Drug War Secret",
+    "Why Thames Water's Collapse Threatens Every UK Home"
   ]
 }
