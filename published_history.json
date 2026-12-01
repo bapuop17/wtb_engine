@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-11-30T13:04:55.007609+00:00",
-  "last_upload_epoch": 1796043895,
+  "updated_at": "2026-12-01T05:42:33.344563+00:00",
+  "last_upload_epoch": 1796103753,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9290,6 +9290,12 @@
       "title": "Why India's Water Crisis Is Hiding in Plain Sight",
       "topic": "Why a bottled water scare has exposed India's struggle for safe drinking water",
       "published_at": "2026-11-30T13:04:55.007609+00:00"
+    },
+    {
+      "video_id": "LpygkrYb8oM",
+      "title": "AI Solves 160-Year Math Problem: The Crisis of Proof",
+      "topic": "Tears and defiance: mathematicians grapple to find meaning after flurry of AI solutions",
+      "published_at": "2026-12-01T05:42:33.344563+00:00"
     }
   ]
 }
