@@ -202,6 +202,13 @@
       "title": "AI Solves 160-Year Math Problem: The Crisis of Proof",
       "style": "think_school",
       "utc": "2026-12-01T05:42:33.343734+00:00"
+    },
+    {
+      "topic": "Russian Strikes, Including on Opera House, Kill Civilians in Kyiv",
+      "long_id": "bF_T5rRuZVM",
+      "title": "Kyiv Strikes: Opera House, Embassy Hit Amid Escalation",
+      "style": "bbc_dispatch",
+      "utc": "2026-12-03T01:44:16.071772+00:00"
     }
   ],
   "uploads": {
@@ -540,6 +547,18 @@
       "video_id": "JWATy8jjj9E",
       "title": "AI Solves 160-Year Math Problem: The Crisis of Proof #Shorts",
       "uploaded_utc": "2026-12-01T05:42:36.426184+00:00"
+    },
+    "9dfd25af794457c61a50-long": {
+      "status": "uploaded",
+      "video_id": "bF_T5rRuZVM",
+      "title": "Kyiv Strikes: Opera House, Embassy Hit Amid Escalation",
+      "uploaded_utc": "2026-12-03T01:44:13.732325+00:00"
+    },
+    "9dfd25af794457c61a50-short": {
+      "status": "uploaded",
+      "video_id": "tcW7ksBdqSU",
+      "title": "Kyiv Strikes: Opera House, Embassy Hit Amid Escalation #Shorts",
+      "uploaded_utc": "2026-12-03T01:44:35.187625+00:00"
     }
   },
   "legacy_titles": [
@@ -607,6 +626,7 @@
     "Gold's Price Fuels Deadly Disease Outbreaks",
     "Why Duterte Faces ICC: The Deadly Drug War Secret",
     "Why Thames Water's Collapse Threatens Every UK Home",
-    "Why India's Water Crisis Is Hiding in Plain Sight"
+    "Why India's Water Crisis Is Hiding in Plain Sight",
+    "AI Solves 160-Year Math Problem: The Crisis of Proof"
   ]
 }
