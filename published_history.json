@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-04T14:45:30.624670+00:00",
-  "last_upload_epoch": 1796395530,
+  "updated_at": "2026-12-04T22:45:10.274663+00:00",
+  "last_upload_epoch": 1796424310,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9314,6 +9314,12 @@
       "title": "Jensen Huang Admits AI Chips Smuggled to China",
       "topic": "Jensen Huang says AI chips were smuggled into China in bruising Senate hearing",
       "published_at": "2026-12-04T14:45:30.624670+00:00"
+    },
+    {
+      "video_id": "Y4aHJJfizuI",
+      "title": "Why 41 Elephants Died Near a Diamond Mine",
+      "topic": "Botswana investigates deaths of over 40 elephants after water pump failure",
+      "published_at": "2026-12-04T22:45:10.274663+00:00"
     }
   ]
 }

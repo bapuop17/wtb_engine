@@ -223,6 +223,13 @@
       "title": "Jensen Huang Admits AI Chips Smuggled to China",
       "style": "think_school",
       "utc": "2026-12-04T14:45:30.623720+00:00"
+    },
+    {
+      "topic": "Botswana investigates deaths of over 40 elephants after water pump failure",
+      "long_id": "Y4aHJJfizuI",
+      "title": "Why 41 Elephants Died Near a Diamond Mine",
+      "style": "abhi_niyu",
+      "utc": "2026-12-04T22:45:10.273779+00:00"
     }
   ],
   "uploads": {
@@ -597,6 +604,18 @@
       "video_id": "pDA4VUpoybs",
       "title": "Jensen Huang Admits AI Chips Smuggled to China #Shorts",
       "uploaded_utc": "2026-12-04T14:45:33.425022+00:00"
+    },
+    "3609ccf6ac893b1a5001-long": {
+      "status": "uploaded",
+      "video_id": "Y4aHJJfizuI",
+      "title": "Why 41 Elephants Died Near a Diamond Mine",
+      "uploaded_utc": "2026-12-04T22:45:07.518432+00:00"
+    },
+    "3609ccf6ac893b1a5001-short": {
+      "status": "uploaded",
+      "video_id": "RY6DKxL-1m8",
+      "title": "Why 41 Elephants Died Near a Diamond Mine #Shorts",
+      "uploaded_utc": "2026-12-04T22:45:13.941834+00:00"
     }
   },
   "legacy_titles": [
@@ -667,6 +686,7 @@
     "Why India's Water Crisis Is Hiding in Plain Sight",
     "AI Solves 160-Year Math Problem: The Crisis of Proof",
     "Kyiv Strikes: Opera House, Embassy Hit Amid Escalation",
-    "Senegal's Deadly Sea Route: The Hidden Cost of Hope"
+    "Senegal's Deadly Sea Route: The Hidden Cost of Hope",
+    "Jensen Huang Admits AI Chips Smuggled to China"
   ]
 }
