@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-04T04:02:54.045920+00:00",
-  "last_upload_epoch": 1796356974,
+  "updated_at": "2026-12-04T14:45:30.624670+00:00",
+  "last_upload_epoch": 1796395530,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9308,6 +9308,12 @@
       "title": "Senegal's Deadly Sea Route: The Hidden Cost of Hope",
       "topic": "'Seven of my relatives secretly left on a boat from Senegal for Europe, they all died'",
       "published_at": "2026-12-04T04:02:54.045920+00:00"
+    },
+    {
+      "video_id": "6GKH0uTtugk",
+      "title": "Jensen Huang Admits AI Chips Smuggled to China",
+      "topic": "Jensen Huang says AI chips were smuggled into China in bruising Senate hearing",
+      "published_at": "2026-12-04T14:45:30.624670+00:00"
     }
   ]
 }

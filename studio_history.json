@@ -216,6 +216,13 @@
       "title": "Senegal's Deadly Sea Route: The Hidden Cost of Hope",
       "style": "think_school",
       "utc": "2026-12-04T04:02:54.045070+00:00"
+    },
+    {
+      "topic": "Jensen Huang says AI chips were smuggled into China in bruising Senate hearing",
+      "long_id": "6GKH0uTtugk",
+      "title": "Jensen Huang Admits AI Chips Smuggled to China",
+      "style": "think_school",
+      "utc": "2026-12-04T14:45:30.623720+00:00"
     }
   ],
   "uploads": {
@@ -578,6 +585,18 @@
       "video_id": "9o87ubEuwl0",
       "title": "Senegal's Deadly Sea Route: The Hidden Cost of Hope #Shorts",
       "uploaded_utc": "2026-12-04T04:02:57.456304+00:00"
+    },
+    "f7eab2c9236518a6acd0-long": {
+      "status": "uploaded",
+      "video_id": "6GKH0uTtugk",
+      "title": "Jensen Huang Admits AI Chips Smuggled to China",
+      "uploaded_utc": "2026-12-04T14:45:28.386983+00:00"
+    },
+    "f7eab2c9236518a6acd0-short": {
+      "status": "uploaded",
+      "video_id": "pDA4VUpoybs",
+      "title": "Jensen Huang Admits AI Chips Smuggled to China #Shorts",
+      "uploaded_utc": "2026-12-04T14:45:33.425022+00:00"
     }
   },
   "legacy_titles": [
@@ -647,6 +666,7 @@
     "Why Thames Water's Collapse Threatens Every UK Home",
     "Why India's Water Crisis Is Hiding in Plain Sight",
     "AI Solves 160-Year Math Problem: The Crisis of Proof",
-    "Kyiv Strikes: Opera House, Embassy Hit Amid Escalation"
+    "Kyiv Strikes: Opera House, Embassy Hit Amid Escalation",
+    "Senegal's Deadly Sea Route: The Hidden Cost of Hope"
   ]
 }
