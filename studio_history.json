@@ -209,6 +209,13 @@
       "title": "Kyiv Strikes: Opera House, Embassy Hit Amid Escalation",
       "style": "bbc_dispatch",
       "utc": "2026-12-03T01:44:16.071772+00:00"
+    },
+    {
+      "topic": "'Seven of my relatives secretly left on a boat from Senegal for Europe, they all died'",
+      "long_id": "OQ0YDzisjU4",
+      "title": "Senegal's Deadly Sea Route: The Hidden Cost of Hope",
+      "style": "think_school",
+      "utc": "2026-12-04T04:02:54.045070+00:00"
     }
   ],
   "uploads": {
@@ -559,6 +566,18 @@
       "video_id": "tcW7ksBdqSU",
       "title": "Kyiv Strikes: Opera House, Embassy Hit Amid Escalation #Shorts",
       "uploaded_utc": "2026-12-03T01:44:35.187625+00:00"
+    },
+    "396e7bca16f6904184eb-long": {
+      "status": "uploaded",
+      "video_id": "OQ0YDzisjU4",
+      "title": "Senegal's Deadly Sea Route: The Hidden Cost of Hope",
+      "uploaded_utc": "2026-12-04T04:02:51.709939+00:00"
+    },
+    "396e7bca16f6904184eb-short": {
+      "status": "uploaded",
+      "video_id": "9o87ubEuwl0",
+      "title": "Senegal's Deadly Sea Route: The Hidden Cost of Hope #Shorts",
+      "uploaded_utc": "2026-12-04T04:02:57.456304+00:00"
     }
   },
   "legacy_titles": [
@@ -627,6 +646,7 @@
     "Why Duterte Faces ICC: The Deadly Drug War Secret",
     "Why Thames Water's Collapse Threatens Every UK Home",
     "Why India's Water Crisis Is Hiding in Plain Sight",
-    "AI Solves 160-Year Math Problem: The Crisis of Proof"
+    "AI Solves 160-Year Math Problem: The Crisis of Proof",
+    "Kyiv Strikes: Opera House, Embassy Hit Amid Escalation"
   ]
 }

@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-03T01:44:16.072819+00:00",
-  "last_upload_epoch": 1796262256,
+  "updated_at": "2026-12-04T04:02:54.045920+00:00",
+  "last_upload_epoch": 1796356974,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9302,6 +9302,12 @@
       "title": "Kyiv Strikes: Opera House, Embassy Hit Amid Escalation",
       "topic": "Russian Strikes, Including on Opera House, Kill Civilians in Kyiv",
       "published_at": "2026-12-03T01:44:16.072819+00:00"
+    },
+    {
+      "video_id": "OQ0YDzisjU4",
+      "title": "Senegal's Deadly Sea Route: The Hidden Cost of Hope",
+      "topic": "'Seven of my relatives secretly left on a boat from Senegal for Europe, they all died'",
+      "published_at": "2026-12-04T04:02:54.045920+00:00"
     }
   ]
 }
