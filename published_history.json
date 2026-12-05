@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-05T15:30:25.759282+00:00",
-  "last_upload_epoch": 1796484625,
+  "updated_at": "2026-12-05T22:30:43.609251+00:00",
+  "last_upload_epoch": 1796509843,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9332,6 +9332,12 @@
       "title": "Why Your Grocery Bill Is Spiking Due to Black Sea Chaos",
       "topic": "Attacks on Black Sea Shipping Choke Ukraine and Russia Food Exports",
       "published_at": "2026-12-05T15:30:25.759282+00:00"
+    },
+    {
+      "video_id": "Blr3lfA2IJA",
+      "title": "Why Papua Riots Are Ignored By Global Powers",
+      "topic": "How deadly riots in Indonesia's Papua region unfolded",
+      "published_at": "2026-12-05T22:30:43.609251+00:00"
     }
   ]
 }

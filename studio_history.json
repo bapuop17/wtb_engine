@@ -244,6 +244,13 @@
       "title": "Why Your Grocery Bill Is Spiking Due to Black Sea Chaos",
       "style": "abhi_niyu",
       "utc": "2026-12-05T15:30:25.758393+00:00"
+    },
+    {
+      "topic": "How deadly riots in Indonesia's Papua region unfolded",
+      "long_id": "Blr3lfA2IJA",
+      "title": "Why Papua Riots Are Ignored By Global Powers",
+      "style": "think_school",
+      "utc": "2026-12-05T22:30:43.608406+00:00"
     }
   ],
   "uploads": {
@@ -654,6 +661,18 @@
       "video_id": "MWL0lxY0tOo",
       "title": "Why Your Grocery Bill Is Spiking Due to Black Sea Chaos #Shorts",
       "uploaded_utc": "2026-12-05T15:30:28.008497+00:00"
+    },
+    "7308f2b5a6357fb02183-long": {
+      "status": "uploaded",
+      "video_id": "Blr3lfA2IJA",
+      "title": "Why Papua Riots Are Ignored By Global Powers",
+      "uploaded_utc": "2026-12-05T22:30:41.060955+00:00"
+    },
+    "7308f2b5a6357fb02183-short": {
+      "status": "uploaded",
+      "video_id": "n01DbQ04uFg",
+      "title": "Why Papua Riots Are Ignored By Global Powers #Shorts",
+      "uploaded_utc": "2026-12-05T22:30:47.213366+00:00"
     }
   },
   "legacy_titles": [
@@ -727,6 +746,7 @@
     "Senegal's Deadly Sea Route: The Hidden Cost of Hope",
     "Jensen Huang Admits AI Chips Smuggled to China",
     "Why 41 Elephants Died Near a Diamond Mine",
-    "UK Data Farms Threaten Power Grid Stability Now"
+    "UK Data Farms Threaten Power Grid Stability Now",
+    "Why Your Grocery Bill Is Spiking Due to Black Sea Chaos"
   ]
 }
