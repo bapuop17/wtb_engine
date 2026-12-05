@@ -237,6 +237,13 @@
       "title": "UK Data Farms Threaten Power Grid Stability Now",
       "style": "abhi_niyu",
       "utc": "2026-12-05T05:15:44.443376+00:00"
+    },
+    {
+      "topic": "Attacks on Black Sea Shipping Choke Ukraine and Russia Food Exports",
+      "long_id": "a5RNV-mKMC4",
+      "title": "Why Your Grocery Bill Is Spiking Due to Black Sea Chaos",
+      "style": "abhi_niyu",
+      "utc": "2026-12-05T15:30:25.758393+00:00"
     }
   ],
   "uploads": {
@@ -635,6 +642,18 @@
       "video_id": "qmB_5WnzERI",
       "title": "UK Data Farms Threaten Power Grid Stability Now #Shorts",
       "uploaded_utc": "2026-12-05T05:15:48.808471+00:00"
+    },
+    "11f4e23e9c815be092ff-long": {
+      "status": "uploaded",
+      "video_id": "a5RNV-mKMC4",
+      "title": "Why Your Grocery Bill Is Spiking Due to Black Sea Chaos",
+      "uploaded_utc": "2026-12-05T15:30:23.544103+00:00"
+    },
+    "11f4e23e9c815be092ff-short": {
+      "status": "uploaded",
+      "video_id": "MWL0lxY0tOo",
+      "title": "Why Your Grocery Bill Is Spiking Due to Black Sea Chaos #Shorts",
+      "uploaded_utc": "2026-12-05T15:30:28.008497+00:00"
     }
   },
   "legacy_titles": [
@@ -707,6 +726,7 @@
     "Kyiv Strikes: Opera House, Embassy Hit Amid Escalation",
     "Senegal's Deadly Sea Route: The Hidden Cost of Hope",
     "Jensen Huang Admits AI Chips Smuggled to China",
-    "Why 41 Elephants Died Near a Diamond Mine"
+    "Why 41 Elephants Died Near a Diamond Mine",
+    "UK Data Farms Threaten Power Grid Stability Now"
   ]
 }
