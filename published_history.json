@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-04T22:45:10.274663+00:00",
-  "last_upload_epoch": 1796424310,
+  "updated_at": "2026-12-05T05:15:44.444185+00:00",
+  "last_upload_epoch": 1796447744,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9320,6 +9320,12 @@
       "title": "Why 41 Elephants Died Near a Diamond Mine",
       "topic": "Botswana investigates deaths of over 40 elephants after water pump failure",
       "published_at": "2026-12-04T22:45:10.274663+00:00"
+    },
+    {
+      "video_id": "iOEScnLny0E",
+      "title": "UK Data Farms Threaten Power Grid Stability Now",
+      "topic": "Plans for 140 datacentres in UK could see sector consume half country’s 2025 electricity use",
+      "published_at": "2026-12-05T05:15:44.444185+00:00"
     }
   ]
 }

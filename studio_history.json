@@ -230,6 +230,13 @@
       "title": "Why 41 Elephants Died Near a Diamond Mine",
       "style": "abhi_niyu",
       "utc": "2026-12-04T22:45:10.273779+00:00"
+    },
+    {
+      "topic": "Plans for 140 datacentres in UK could see sector consume half country’s 2025 electricity use",
+      "long_id": "iOEScnLny0E",
+      "title": "UK Data Farms Threaten Power Grid Stability Now",
+      "style": "abhi_niyu",
+      "utc": "2026-12-05T05:15:44.443376+00:00"
     }
   ],
   "uploads": {
@@ -616,6 +623,18 @@
       "video_id": "RY6DKxL-1m8",
       "title": "Why 41 Elephants Died Near a Diamond Mine #Shorts",
       "uploaded_utc": "2026-12-04T22:45:13.941834+00:00"
+    },
+    "ffa40fbadeda2101dc40-long": {
+      "status": "uploaded",
+      "video_id": "iOEScnLny0E",
+      "title": "UK Data Farms Threaten Power Grid Stability Now",
+      "uploaded_utc": "2026-12-05T05:15:41.583543+00:00"
+    },
+    "ffa40fbadeda2101dc40-short": {
+      "status": "uploaded",
+      "video_id": "qmB_5WnzERI",
+      "title": "UK Data Farms Threaten Power Grid Stability Now #Shorts",
+      "uploaded_utc": "2026-12-05T05:15:48.808471+00:00"
     }
   },
   "legacy_titles": [
@@ -687,6 +706,7 @@
     "AI Solves 160-Year Math Problem: The Crisis of Proof",
     "Kyiv Strikes: Opera House, Embassy Hit Amid Escalation",
     "Senegal's Deadly Sea Route: The Hidden Cost of Hope",
-    "Jensen Huang Admits AI Chips Smuggled to China"
+    "Jensen Huang Admits AI Chips Smuggled to China",
+    "Why 41 Elephants Died Near a Diamond Mine"
   ]
 }
