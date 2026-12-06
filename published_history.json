@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-06T04:48:15.819384+00:00",
-  "last_upload_epoch": 1796532495,
+  "updated_at": "2026-12-06T15:24:44.054145+00:00",
+  "last_upload_epoch": 1796570684,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9344,6 +9344,12 @@
       "title": "Why AI Giants Just Accelerated Their Own Safety Deadline",
       "topic": "Anthropic and OpenAI say they are speeding up implementation of AI safeguards",
       "published_at": "2026-12-06T04:48:15.819384+00:00"
+    },
+    {
+      "video_id": "CyoIgYOlWbM",
+      "title": "The Ocean Current Breaking Your Local Weather",
+      "topic": "From floods to wildfires, how El Niño is driving severe weather around the world",
+      "published_at": "2026-12-06T15:24:44.054145+00:00"
     }
   ]
 }

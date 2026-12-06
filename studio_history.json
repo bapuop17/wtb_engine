@@ -258,6 +258,13 @@
       "title": "Why AI Giants Just Accelerated Their Own Safety Deadline",
       "style": "think_school",
       "utc": "2026-12-06T04:48:15.818496+00:00"
+    },
+    {
+      "topic": "From floods to wildfires, how El Niño is driving severe weather around the world",
+      "long_id": "CyoIgYOlWbM",
+      "title": "The Ocean Current Breaking Your Local Weather",
+      "style": "abhi_niyu",
+      "utc": "2026-12-06T15:24:44.053114+00:00"
     }
   ],
   "uploads": {
@@ -692,6 +699,18 @@
       "video_id": "0rE06G-2RNc",
       "title": "Why AI Giants Just Accelerated Their Own Safety Deadline #Shorts",
       "uploaded_utc": "2026-12-06T04:48:18.684581+00:00"
+    },
+    "e4fb62c371f359cab9c5-long": {
+      "status": "uploaded",
+      "video_id": "CyoIgYOlWbM",
+      "title": "The Ocean Current Breaking Your Local Weather",
+      "uploaded_utc": "2026-12-06T15:24:41.072452+00:00"
+    },
+    "e4fb62c371f359cab9c5-short": {
+      "status": "uploaded",
+      "video_id": "1fkKXYtaJsM",
+      "title": "The Ocean Current Breaking Your Local Weather #Shorts",
+      "uploaded_utc": "2026-12-06T15:24:53.359815+00:00"
     }
   },
   "legacy_titles": [
@@ -767,6 +786,7 @@
     "Why 41 Elephants Died Near a Diamond Mine",
     "UK Data Farms Threaten Power Grid Stability Now",
     "Why Your Grocery Bill Is Spiking Due to Black Sea Chaos",
-    "Why Papua Riots Are Ignored By Global Powers"
+    "Why Papua Riots Are Ignored By Global Powers",
+    "Why AI Giants Just Accelerated Their Own Safety Deadline"
   ]
 }
