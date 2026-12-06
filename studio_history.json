@@ -265,6 +265,13 @@
       "title": "The Ocean Current Breaking Your Local Weather",
       "style": "abhi_niyu",
       "utc": "2026-12-06T15:24:44.053114+00:00"
+    },
+    {
+      "topic": "As datacentres multiply, so does the people’s anger. The rebellion I witnessed is just the start | John Harris",
+      "long_id": "vyIMGk5hoZo",
+      "title": "Why Your Power Bill Is Rising Due to AI Data Centers",
+      "style": "abhi_niyu",
+      "utc": "2026-12-06T22:50:52.053140+00:00"
     }
   ],
   "uploads": {
@@ -711,6 +718,18 @@
       "video_id": "1fkKXYtaJsM",
       "title": "The Ocean Current Breaking Your Local Weather #Shorts",
       "uploaded_utc": "2026-12-06T15:24:53.359815+00:00"
+    },
+    "5c156fb3a549795521ce-long": {
+      "status": "uploaded",
+      "video_id": "vyIMGk5hoZo",
+      "title": "Why Your Power Bill Is Rising Due to AI Data Centers",
+      "uploaded_utc": "2026-12-06T22:50:49.404824+00:00"
+    },
+    "5c156fb3a549795521ce-short": {
+      "status": "uploaded",
+      "video_id": "zeUiW7UbGg8",
+      "title": "Why Your Power Bill Is Rising Due to AI Data Centers #Shorts",
+      "uploaded_utc": "2026-12-06T22:50:55.421060+00:00"
     }
   },
   "legacy_titles": [
@@ -787,6 +806,7 @@
     "UK Data Farms Threaten Power Grid Stability Now",
     "Why Your Grocery Bill Is Spiking Due to Black Sea Chaos",
     "Why Papua Riots Are Ignored By Global Powers",
-    "Why AI Giants Just Accelerated Their Own Safety Deadline"
+    "Why AI Giants Just Accelerated Their Own Safety Deadline",
+    "The Ocean Current Breaking Your Local Weather"
   ]
 }

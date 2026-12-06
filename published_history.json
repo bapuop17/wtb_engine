@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-06T15:24:44.054145+00:00",
-  "last_upload_epoch": 1796570684,
+  "updated_at": "2026-12-06T22:50:52.054710+00:00",
+  "last_upload_epoch": 1796597452,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9350,6 +9350,12 @@
       "title": "The Ocean Current Breaking Your Local Weather",
       "topic": "From floods to wildfires, how El Niño is driving severe weather around the world",
       "published_at": "2026-12-06T15:24:44.054145+00:00"
+    },
+    {
+      "video_id": "vyIMGk5hoZo",
+      "title": "Why Your Power Bill Is Rising Due to AI Data Centers",
+      "topic": "As datacentres multiply, so does the people’s anger. The rebellion I witnessed is just the start | John Harris",
+      "published_at": "2026-12-06T22:50:52.054710+00:00"
     }
   ]
 }
