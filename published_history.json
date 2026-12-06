@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-05T22:30:43.609251+00:00",
-  "last_upload_epoch": 1796509843,
+  "updated_at": "2026-12-06T04:48:15.819384+00:00",
+  "last_upload_epoch": 1796532495,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9338,6 +9338,12 @@
       "title": "Why Papua Riots Are Ignored By Global Powers",
       "topic": "How deadly riots in Indonesia's Papua region unfolded",
       "published_at": "2026-12-05T22:30:43.609251+00:00"
+    },
+    {
+      "video_id": "4o9fqDoWPX4",
+      "title": "Why AI Giants Just Accelerated Their Own Safety Deadline",
+      "topic": "Anthropic and OpenAI say they are speeding up implementation of AI safeguards",
+      "published_at": "2026-12-06T04:48:15.819384+00:00"
     }
   ]
 }

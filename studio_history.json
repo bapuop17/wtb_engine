@@ -251,6 +251,13 @@
       "title": "Why Papua Riots Are Ignored By Global Powers",
       "style": "think_school",
       "utc": "2026-12-05T22:30:43.608406+00:00"
+    },
+    {
+      "topic": "Anthropic and OpenAI say they are speeding up implementation of AI safeguards",
+      "long_id": "4o9fqDoWPX4",
+      "title": "Why AI Giants Just Accelerated Their Own Safety Deadline",
+      "style": "think_school",
+      "utc": "2026-12-06T04:48:15.818496+00:00"
     }
   ],
   "uploads": {
@@ -673,6 +680,18 @@
       "video_id": "n01DbQ04uFg",
       "title": "Why Papua Riots Are Ignored By Global Powers #Shorts",
       "uploaded_utc": "2026-12-05T22:30:47.213366+00:00"
+    },
+    "b7967638692420e9938c-long": {
+      "status": "uploaded",
+      "video_id": "4o9fqDoWPX4",
+      "title": "Why AI Giants Just Accelerated Their Own Safety Deadline",
+      "uploaded_utc": "2026-12-06T04:48:13.553866+00:00"
+    },
+    "b7967638692420e9938c-short": {
+      "status": "uploaded",
+      "video_id": "0rE06G-2RNc",
+      "title": "Why AI Giants Just Accelerated Their Own Safety Deadline #Shorts",
+      "uploaded_utc": "2026-12-06T04:48:18.684581+00:00"
     }
   },
   "legacy_titles": [
@@ -747,6 +766,7 @@
     "Jensen Huang Admits AI Chips Smuggled to China",
     "Why 41 Elephants Died Near a Diamond Mine",
     "UK Data Farms Threaten Power Grid Stability Now",
-    "Why Your Grocery Bill Is Spiking Due to Black Sea Chaos"
+    "Why Your Grocery Bill Is Spiking Due to Black Sea Chaos",
+    "Why Papua Riots Are Ignored By Global Powers"
   ]
 }
