@@ -272,6 +272,13 @@
       "title": "Why Your Power Bill Is Rising Due to AI Data Centers",
       "style": "abhi_niyu",
       "utc": "2026-12-06T22:50:52.053140+00:00"
+    },
+    {
+      "topic": "The Deadly Business of Fishing in Yemen",
+      "long_id": "7ELMrF8BMXQ",
+      "title": "The Deadly Business of Fishing in Yemen",
+      "style": "nitish_rajput",
+      "utc": "2026-12-07T18:02:08.637828+00:00"
     }
   ],
   "uploads": {
@@ -730,6 +737,18 @@
       "video_id": "zeUiW7UbGg8",
       "title": "Why Your Power Bill Is Rising Due to AI Data Centers #Shorts",
       "uploaded_utc": "2026-12-06T22:50:55.421060+00:00"
+    },
+    "7eb2276e2d9e5f1fd680-long": {
+      "status": "uploaded",
+      "video_id": "7ELMrF8BMXQ",
+      "title": "The Deadly Business of Fishing in Yemen",
+      "uploaded_utc": "2026-12-07T18:02:06.408166+00:00"
+    },
+    "7eb2276e2d9e5f1fd680-short": {
+      "status": "uploaded",
+      "video_id": "cEdmfKZGGfk",
+      "title": "The Deadly Business of Fishing in Yemen #Shorts",
+      "uploaded_utc": "2026-12-07T18:02:15.863582+00:00"
     }
   },
   "legacy_titles": [
@@ -807,6 +826,7 @@
     "Why Your Grocery Bill Is Spiking Due to Black Sea Chaos",
     "Why Papua Riots Are Ignored By Global Powers",
     "Why AI Giants Just Accelerated Their Own Safety Deadline",
-    "The Ocean Current Breaking Your Local Weather"
+    "The Ocean Current Breaking Your Local Weather",
+    "Why Your Power Bill Is Rising Due to AI Data Centers"
   ]
 }
