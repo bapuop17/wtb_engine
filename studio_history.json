@@ -279,6 +279,13 @@
       "title": "The Deadly Business of Fishing in Yemen",
       "style": "nitish_rajput",
       "utc": "2026-12-07T18:02:08.637828+00:00"
+    },
+    {
+      "topic": "Search for MH370 plane which vanished 12 years ago resumes as families cling to hope",
+      "long_id": "g6PmtZU8bU8",
+      "title": "Why The MH370 Search Just Restarted After 12 Years",
+      "style": "think_school",
+      "utc": "2026-12-08T06:15:42.076191+00:00"
     }
   ],
   "uploads": {
@@ -749,6 +756,18 @@
       "video_id": "cEdmfKZGGfk",
       "title": "The Deadly Business of Fishing in Yemen #Shorts",
       "uploaded_utc": "2026-12-07T18:02:15.863582+00:00"
+    },
+    "208343b3e701abe826b1-long": {
+      "status": "uploaded",
+      "video_id": "g6PmtZU8bU8",
+      "title": "Why The MH370 Search Just Restarted After 12 Years",
+      "uploaded_utc": "2026-12-08T06:15:37.635953+00:00"
+    },
+    "208343b3e701abe826b1-short": {
+      "status": "uploaded",
+      "video_id": "suuTyGpTN-A",
+      "title": "Why The MH370 Search Just Restarted After 12 Years #Shorts",
+      "uploaded_utc": "2026-12-08T06:15:45.163207+00:00"
     }
   },
   "legacy_titles": [
@@ -827,6 +846,7 @@
     "Why Papua Riots Are Ignored By Global Powers",
     "Why AI Giants Just Accelerated Their Own Safety Deadline",
     "The Ocean Current Breaking Your Local Weather",
-    "Why Your Power Bill Is Rising Due to AI Data Centers"
+    "Why Your Power Bill Is Rising Due to AI Data Centers",
+    "The Deadly Business of Fishing in Yemen"
   ]
 }
