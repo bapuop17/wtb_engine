@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-08T06:15:42.077126+00:00",
-  "last_upload_epoch": 1796710542,
+  "updated_at": "2026-12-08T17:51:13.650204+00:00",
+  "last_upload_epoch": 1796752273,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9368,6 +9368,12 @@
       "title": "Why The MH370 Search Just Restarted After 12 Years",
       "topic": "Search for MH370 plane which vanished 12 years ago resumes as families cling to hope",
       "published_at": "2026-12-08T06:15:42.077126+00:00"
+    },
+    {
+      "video_id": "1fMTA8zHy4Y",
+      "title": "The $2.5B Nvidia Chip Heist Exposed",
+      "topic": "Executive linked to Megaspeed charged with conspiring to divert Nvidia chips to China",
+      "published_at": "2026-12-08T17:51:13.650204+00:00"
     }
   ]
 }

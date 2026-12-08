@@ -286,6 +286,13 @@
       "title": "Why The MH370 Search Just Restarted After 12 Years",
       "style": "think_school",
       "utc": "2026-12-08T06:15:42.076191+00:00"
+    },
+    {
+      "topic": "Executive linked to Megaspeed charged with conspiring to divert Nvidia chips to China",
+      "long_id": "1fMTA8zHy4Y",
+      "title": "The $2.5B Nvidia Chip Heist Exposed",
+      "style": "think_school",
+      "utc": "2026-12-08T17:51:13.649084+00:00"
     }
   ],
   "uploads": {
@@ -768,6 +775,18 @@
       "video_id": "suuTyGpTN-A",
       "title": "Why The MH370 Search Just Restarted After 12 Years #Shorts",
       "uploaded_utc": "2026-12-08T06:15:45.163207+00:00"
+    },
+    "2e94e071e556a2cbd578-long": {
+      "status": "uploaded",
+      "video_id": "1fMTA8zHy4Y",
+      "title": "The $2.5B Nvidia Chip Heist Exposed",
+      "uploaded_utc": "2026-12-08T17:51:11.517154+00:00"
+    },
+    "2e94e071e556a2cbd578-short": {
+      "status": "uploaded",
+      "video_id": "ieUl7i26huc",
+      "title": "The $2.5B Nvidia Chip Heist Exposed #Shorts",
+      "uploaded_utc": "2026-12-08T17:51:21.191288+00:00"
     }
   },
   "legacy_titles": [
@@ -847,6 +866,7 @@
     "Why AI Giants Just Accelerated Their Own Safety Deadline",
     "The Ocean Current Breaking Your Local Weather",
     "Why Your Power Bill Is Rising Due to AI Data Centers",
-    "The Deadly Business of Fishing in Yemen"
+    "The Deadly Business of Fishing in Yemen",
+    "Why The MH370 Search Just Restarted After 12 Years"
   ]
 }
