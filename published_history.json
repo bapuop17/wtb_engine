@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-08T17:51:13.650204+00:00",
-  "last_upload_epoch": 1796752273,
+  "updated_at": "2026-12-09T03:34:11.754721+00:00",
+  "last_upload_epoch": 1796787251,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9374,6 +9374,12 @@
       "title": "The $2.5B Nvidia Chip Heist Exposed",
       "topic": "Executive linked to Megaspeed charged with conspiring to divert Nvidia chips to China",
       "published_at": "2026-12-08T17:51:13.650204+00:00"
+    },
+    {
+      "video_id": "UJ3S_kKadIQ",
+      "title": "The Ocean Current That Could Freeze Europe",
+      "topic": "100 experts wargamed climate breakdown. Here's what happened",
+      "published_at": "2026-12-09T03:34:11.754721+00:00"
     }
   ]
 }

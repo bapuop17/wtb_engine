@@ -293,6 +293,13 @@
       "title": "The $2.5B Nvidia Chip Heist Exposed",
       "style": "think_school",
       "utc": "2026-12-08T17:51:13.649084+00:00"
+    },
+    {
+      "topic": "100 experts wargamed climate breakdown. Here's what happened",
+      "long_id": "UJ3S_kKadIQ",
+      "title": "The Ocean Current That Could Freeze Europe",
+      "style": "abhi_niyu",
+      "utc": "2026-12-09T03:34:11.753386+00:00"
     }
   ],
   "uploads": {
@@ -787,6 +794,18 @@
       "video_id": "ieUl7i26huc",
       "title": "The $2.5B Nvidia Chip Heist Exposed #Shorts",
       "uploaded_utc": "2026-12-08T17:51:21.191288+00:00"
+    },
+    "431176f566ec79e0aded-long": {
+      "status": "uploaded",
+      "video_id": "UJ3S_kKadIQ",
+      "title": "The Ocean Current That Could Freeze Europe",
+      "uploaded_utc": "2026-12-09T03:34:07.775515+00:00"
+    },
+    "431176f566ec79e0aded-short": {
+      "status": "uploaded",
+      "video_id": "JLC57VHXkFw",
+      "title": "The Ocean Current That Could Freeze Europe #Shorts",
+      "uploaded_utc": "2026-12-09T03:34:15.536265+00:00"
     }
   },
   "legacy_titles": [
@@ -867,6 +886,7 @@
     "The Ocean Current Breaking Your Local Weather",
     "Why Your Power Bill Is Rising Due to AI Data Centers",
     "The Deadly Business of Fishing in Yemen",
-    "Why The MH370 Search Just Restarted After 12 Years"
+    "Why The MH370 Search Just Restarted After 12 Years",
+    "The $2.5B Nvidia Chip Heist Exposed"
   ]
 }
