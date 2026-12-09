@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-09T03:34:11.754721+00:00",
-  "last_upload_epoch": 1796787251,
+  "updated_at": "2026-12-09T16:20:21.362232+00:00",
+  "last_upload_epoch": 1796833221,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9380,6 +9380,12 @@
       "title": "The Ocean Current That Could Freeze Europe",
       "topic": "100 experts wargamed climate breakdown. Here's what happened",
       "published_at": "2026-12-09T03:34:11.754721+00:00"
+    },
+    {
+      "video_id": "i1_AW9ur49U",
+      "title": "Why Doctors Are Terrified of Your AI Health Advice",
+      "topic": "AI warning from doctors as families blame ChatGPT for sons' deaths",
+      "published_at": "2026-12-09T16:20:21.362232+00:00"
     }
   ]
 }
