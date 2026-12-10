@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-09T16:20:21.362232+00:00",
-  "last_upload_epoch": 1796833221,
+  "updated_at": "2026-12-10T07:41:33.039536+00:00",
+  "last_upload_epoch": 1796888493,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9386,6 +9386,12 @@
       "title": "Why Doctors Are Terrified of Your AI Health Advice",
       "topic": "AI warning from doctors as families blame ChatGPT for sons' deaths",
       "published_at": "2026-12-09T16:20:21.362232+00:00"
+    },
+    {
+      "video_id": "7zwE_kdhq0A",
+      "title": "Germany's Far-Right Surge Shakes Europe's Center",
+      "topic": "The Far Right AfD’s Win in Germany Rattles Europe",
+      "published_at": "2026-12-10T07:41:33.039536+00:00"
     }
   ]
 }

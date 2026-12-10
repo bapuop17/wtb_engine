@@ -307,6 +307,13 @@
       "title": "Why Doctors Are Terrified of Your AI Health Advice",
       "style": "abhi_niyu",
       "utc": "2026-12-09T16:20:21.331050+00:00"
+    },
+    {
+      "topic": "The Far Right AfD’s Win in Germany Rattles Europe",
+      "long_id": "7zwE_kdhq0A",
+      "title": "Germany's Far-Right Surge Shakes Europe's Center",
+      "style": "bbc_dispatch",
+      "utc": "2026-12-10T07:41:33.038454+00:00"
     }
   ],
   "uploads": {
@@ -825,6 +832,18 @@
       "video_id": "Ixs--qeTuiY",
       "title": "Why Doctors Are Terrified of Your AI Health Advice #Shorts",
       "uploaded_utc": "2026-12-09T16:20:27.406965+00:00"
+    },
+    "c09393cb9f7b5a1d963d-long": {
+      "status": "uploaded",
+      "video_id": "7zwE_kdhq0A",
+      "title": "Germany's Far-Right Surge Shakes Europe's Center",
+      "uploaded_utc": "2026-12-10T07:41:30.816686+00:00"
+    },
+    "c09393cb9f7b5a1d963d-short": {
+      "status": "uploaded",
+      "video_id": "_x-4nO4jBoU",
+      "title": "Germany's Far-Right Surge Shakes Europe's Center #Shorts",
+      "uploaded_utc": "2026-12-10T07:41:36.861297+00:00"
     }
   },
   "legacy_titles": [
@@ -907,6 +926,7 @@
     "The Deadly Business of Fishing in Yemen",
     "Why The MH370 Search Just Restarted After 12 Years",
     "The $2.5B Nvidia Chip Heist Exposed",
-    "The Ocean Current That Could Freeze Europe"
+    "The Ocean Current That Could Freeze Europe",
+    "Why Doctors Are Terrified of Your AI Health Advice"
   ]
 }
