@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-10T07:41:33.039536+00:00",
-  "last_upload_epoch": 1796888493,
+  "updated_at": "2026-12-11T02:36:35.104627+00:00",
+  "last_upload_epoch": 1796956595,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9392,6 +9392,12 @@
       "title": "Germany's Far-Right Surge Shakes Europe's Center",
       "topic": "The Far Right AfD’s Win in Germany Rattles Europe",
       "published_at": "2026-12-10T07:41:33.039536+00:00"
+    },
+    {
+      "video_id": "FIYjjSz9Wis",
+      "title": "Nairobi's Water Clock Is Ticking Down",
+      "topic": "Kenya's capital risks running out of water by April 2027 if rains fail",
+      "published_at": "2026-12-11T02:36:35.104627+00:00"
     }
   ]
 }

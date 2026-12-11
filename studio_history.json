@@ -314,6 +314,13 @@
       "title": "Germany's Far-Right Surge Shakes Europe's Center",
       "style": "bbc_dispatch",
       "utc": "2026-12-10T07:41:33.038454+00:00"
+    },
+    {
+      "topic": "Kenya's capital risks running out of water by April 2027 if rains fail",
+      "long_id": "FIYjjSz9Wis",
+      "title": "Nairobi's Water Clock Is Ticking Down",
+      "style": "abhi_niyu",
+      "utc": "2026-12-11T02:36:35.103449+00:00"
     }
   ],
   "uploads": {
@@ -844,6 +851,18 @@
       "video_id": "_x-4nO4jBoU",
       "title": "Germany's Far-Right Surge Shakes Europe's Center #Shorts",
       "uploaded_utc": "2026-12-10T07:41:36.861297+00:00"
+    },
+    "cc02e590201f80a7a59e-long": {
+      "status": "uploaded",
+      "video_id": "FIYjjSz9Wis",
+      "title": "Nairobi's Water Clock Is Ticking Down",
+      "uploaded_utc": "2026-12-11T02:36:32.624862+00:00"
+    },
+    "cc02e590201f80a7a59e-short": {
+      "status": "uploaded",
+      "video_id": "cTbB1zKKOyA",
+      "title": "Nairobi's Water Clock Is Ticking Down #Shorts",
+      "uploaded_utc": "2026-12-11T02:36:38.798248+00:00"
     }
   },
   "legacy_titles": [
@@ -927,6 +946,7 @@
     "Why The MH370 Search Just Restarted After 12 Years",
     "The $2.5B Nvidia Chip Heist Exposed",
     "The Ocean Current That Could Freeze Europe",
-    "Why Doctors Are Terrified of Your AI Health Advice"
+    "Why Doctors Are Terrified of Your AI Health Advice",
+    "Germany's Far-Right Surge Shakes Europe's Center"
   ]
 }
