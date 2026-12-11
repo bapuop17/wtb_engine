@@ -321,6 +321,13 @@
       "title": "Nairobi's Water Clock Is Ticking Down",
       "style": "abhi_niyu",
       "utc": "2026-12-11T02:36:35.103449+00:00"
+    },
+    {
+      "topic": "Huang testimony angers US lawmakers despite vow to overhaul Nvidia's chip sales",
+      "long_id": "BKp1Owj9HR0",
+      "title": "Why Nvidia's China Strategy Angers US Lawmakers",
+      "style": "think_school",
+      "utc": "2026-12-11T19:05:05.055480+00:00"
     }
   ],
   "uploads": {
@@ -863,6 +870,18 @@
       "video_id": "cTbB1zKKOyA",
       "title": "Nairobi's Water Clock Is Ticking Down #Shorts",
       "uploaded_utc": "2026-12-11T02:36:38.798248+00:00"
+    },
+    "10fbf1aa4f747b84d953-long": {
+      "status": "uploaded",
+      "video_id": "BKp1Owj9HR0",
+      "title": "Why Nvidia's China Strategy Angers US Lawmakers",
+      "uploaded_utc": "2026-12-11T19:05:02.439010+00:00"
+    },
+    "10fbf1aa4f747b84d953-short": {
+      "status": "uploaded",
+      "video_id": "Qjz2bVtnhks",
+      "title": "Why Nvidia's China Strategy Angers US Lawmakers #Shorts",
+      "uploaded_utc": "2026-12-11T19:05:08.099019+00:00"
     }
   },
   "legacy_titles": [
@@ -947,6 +966,7 @@
     "The $2.5B Nvidia Chip Heist Exposed",
     "The Ocean Current That Could Freeze Europe",
     "Why Doctors Are Terrified of Your AI Health Advice",
-    "Germany's Far-Right Surge Shakes Europe's Center"
+    "Germany's Far-Right Surge Shakes Europe's Center",
+    "Nairobi's Water Clock Is Ticking Down"
   ]
 }

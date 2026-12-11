@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-11T02:36:35.104627+00:00",
-  "last_upload_epoch": 1796956595,
+  "updated_at": "2026-12-11T19:05:05.056876+00:00",
+  "last_upload_epoch": 1797015905,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9398,6 +9398,12 @@
       "title": "Nairobi's Water Clock Is Ticking Down",
       "topic": "Kenya's capital risks running out of water by April 2027 if rains fail",
       "published_at": "2026-12-11T02:36:35.104627+00:00"
+    },
+    {
+      "video_id": "BKp1Owj9HR0",
+      "title": "Why Nvidia's China Strategy Angers US Lawmakers",
+      "topic": "Huang testimony angers US lawmakers despite vow to overhaul Nvidia's chip sales",
+      "published_at": "2026-12-11T19:05:05.056876+00:00"
     }
   ]
 }
