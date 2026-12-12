@@ -237,6 +237,10 @@ class Canvas:
                 "model3d": "3D TELEMETRY MODEL",
             }.get(kind, "VERIFIED SOURCE RECORD")
         )
+        if self.portrait:
+            # Shorts: the bottom ~20% is covered by YouTube's title/channel UI, so credit sits above the captions.
+            text_block(layer, f"{label}  |  {names}", (p, int(h * 0.655), w - p * 2, int(h * 0.03)), 17 * s, self.secondary, True, 1)
+            return layer
         text_block(layer, f"{label}   |   SOURCES: {names}", (p, int(h * 0.935), w - p * 2, int(h * 0.045)), 18 * s, self.secondary, True, 1)
         if asset and asset.get("creator"):
             credit = f"{asset['creator'][:80]} ({asset.get('license', 'Verified')})"
@@ -901,16 +905,80 @@ def caption_frame(im, cues, t, portrait=False):
     return Image.alpha_composite(im.convert("RGBA"), layer).convert("RGB")
 
 
+# Graphic cards that hand the screen back to the beat's real footage/photo after their message lands.
+_HANDOFF_ARCHETYPES = {
+    "filmstrip_chapter", "kinetic_statement_stack", "market_shock_curve", "ranking_bar_race", "tile_flip_matrix",
+    "network_node_web", "process_flow_steps", "split_versus_panel", "giant_counting_number", "two_stat_split_screen",
+    "news_evidence_card", "vertical_event_timeline",
+}
+
+
+def _beat_still_arrays(beat, w, h, limit=4):
+    """Pre-sized RGB arrays for the beat's photo plus its extra photos (multi-shot B-roll)."""
+    from .v107_minimal_cinema import load_cover_image
+    paths = []
+    primary = beat.get("asset") or {}
+    if primary.get("kind") == "photo" and primary.get("path") and Path(primary["path"]).exists():
+        paths.append(primary["path"])
+    for extra in beat.get("extra_assets") or []:
+        if not isinstance(extra, dict):
+            continue
+        p = extra.get("path")
+        if extra.get("kind") == "photo" and p and Path(p).exists() and p not in paths:
+            paths.append(p)
+    arrays = []
+    for p in paths[:limit]:
+        try:
+            arrays.append(load_cover_image(p, w, h, overscan=1.10))
+        except Exception:
+            continue
+    return arrays
+
+
+def _still_shot(arrays, t, duration, min_shot=3.4, xfade=0.35):
+    """Pick (background array, local Ken Burns progress) for time t, cross-fading between photos."""
+    n_use = max(1, min(len(arrays), int(duration // min_shot) or 1))
+    shot = duration / n_use
+    idx = min(n_use - 1, int(t / shot))
+    local = t - idx * shot
+    bg = arrays[idx]
+    if idx > 0 and local < xfade and arrays[idx - 1].shape == bg.shape:
+        a = local / xfade
+        bg = (arrays[idx - 1].astype(np.float32) * (1.0 - a) + bg.astype(np.float32) * a).astype(np.uint8)
+    return bg, max(0.0, min(1.0, local / max(0.1, shot)))
+
+
+def _drift(im, progress, amount=0.025):
+    """Very slow push-in so full-screen graphics never sit perfectly frozen."""
+    z = 1.0 + amount * max(0.0, min(1.0, progress))
+    if z <= 1.0005:
+        return im
+    w, h = im.size
+    cw, ch = int(w / z), int(h / z)
+    x0, y0 = (w - cw) // 2, (h - ch) // 2
+    return im.crop((x0, y0, x0 + cw, y0 + ch)).resize((w, h), Image.Resampling.BILINEAR)
+
+
 def render_beat(beat, dossier, audio, out, cfg, portrait=False):
+    from . import wtb_brand
+    from .v107_minimal_cinema import get_category_theme, resolve_render_archetype
     w, h = (1080, 1920) if portrait else (cfg["width"], cfg["height"])
     fps = cfg["fps"]
-    nframes = math.ceil(audio["duration"] * fps)
+    target = max(float(audio["duration"]), float(beat.get("duration") or 0.0))
+    nframes = max(1, math.ceil(round(target * fps, 6)))
     duration = nframes / fps
     canvas = Canvas(beat, dossier, w, h)
     cues = captions(beat["narration"], audio)
+    vis = beat.get("visual") or {}
+    accent = get_category_theme(str(vis.get("v107_category") or dossier.get("category") or "geopolitics"))["primary"]
+    burn_captions = bool(cfg.get("burn_long_captions", True)) and not portrait
+    chunks = wtb_brand.build_caption_chunks(beat["narration"], audio, float(audio["duration"])) if burn_captions else []
+    show_bug = bool(cfg.get("channel_bug", True)) and not portrait and not beat.get("is_outro")
+    channel_name = wtb_brand.channel(cfg)["name"]
+    nudge_at = beat.get("subscribe_nudge_at")
     decoder = None
     frame_bytes = w * h * 3
-    if beat.get("asset", {}).get("kind") == "footage":
+    if beat.get("asset", {}).get("kind") == "footage" and not beat.get("is_outro"):
         decoder = subprocess.Popen(
             [
                 ffmpeg(), "-v", "error", "-nostdin", "-stream_loop", "-1", "-i", beat["asset"]["path"],
@@ -933,8 +1001,20 @@ def render_beat(beat, dossier, audio, out, cfg, portrait=False):
             stdin=subprocess.PIPE,
             stderr=log,
         )
-        use_v107 = (not portrait) and bool(beat.get("visual", {}).get("v107_archetype"))
-        still_rgb = np.array(canvas.still.convert("RGB"), dtype=np.uint8) if (use_v107 and canvas.still is not None) else None
+        is_outro = bool(beat.get("is_outro"))
+        use_v107 = (not portrait) and (not is_outro) and bool(vis.get("v107_archetype"))
+        stills = _beat_still_arrays(beat, w, h) if (use_v107 and decoder is None) else []
+        has_media = decoder is not None or bool(stills)
+        resolved = resolve_render_archetype(str(vis.get("v107_archetype")), vis, has_media) if use_v107 else None
+        handoff = None
+        spot_beat = None
+        if use_v107 and has_media and resolved in _HANDOFF_ARCHETYPES and duration > 7.0:
+            handoff = min(6.0, max(3.8, duration * 0.45))
+            spot_beat = dict(beat)
+            spot_beat["visual"] = dict(vis, v107_archetype="spotlight_zoom_frame")
+        outro_bg = None
+        if is_outro:
+            outro_bg = (beat.get("asset") or {}).get("path") or beat.get("outro_backdrop")
         try:
             for frame in range(nframes):
                 data = None
@@ -943,13 +1023,40 @@ def render_beat(beat, dossier, audio, out, cfg, portrait=False):
                     if len(data) != frame_bytes:
                         raise StudioError("Footage decode ended unexpectedly")
                 t_now = frame / fps
-                if use_v107:
-                    bg_arr = np.frombuffer(data, dtype=np.uint8).reshape((h, w, 3)) if data is not None else still_rgb
-                    im = render_v107_beat_frame(
-                        beat, dossier, t_now, duration, bg_arr, w, h,
-                        frame_idx=frame, is_live_video=(data is not None),
-                    )
+                if is_outro:
+                    im = wtb_brand.render_outro_frame(w, h, t_now, duration, accent, bg_path=outro_bg, cfg=cfg)
+                    if burn_captions:
+                        im = wtb_brand.draw_long_captions(im, chunks, t_now)
+                elif use_v107:
+                    if data is not None:
+                        bg_arr = np.frombuffer(data, dtype=np.uint8).reshape((h, w, 3))
+                        bg_prog = None
+                    elif stills:
+                        bg_arr, bg_prog = _still_shot(stills, t_now, duration)
+                    else:
+                        bg_arr, bg_prog = None, None
+                    live = data is not None
+                    if handoff is not None and t_now >= handoff:
+                        local = t_now - handoff
+                        im = render_v107_beat_frame(spot_beat, dossier, local, max(0.5, duration - handoff), bg_arr, w, h,
+                                                    frame_idx=frame, is_live_video=live, bg_progress=bg_prog)
+                        if local < 0.45:
+                            prev = render_v107_beat_frame(beat, dossier, t_now, duration, bg_arr, w, h,
+                                                          frame_idx=frame, is_live_video=live, bg_progress=bg_prog)
+                            im = Image.blend(prev, im, local / 0.45)
+                    else:
+                        im = render_v107_beat_frame(beat, dossier, t_now, duration, bg_arr, w, h,
+                                                    frame_idx=frame, is_live_video=live, bg_progress=bg_prog)
+                        if not has_media:
+                            im = _drift(im, t_now / max(0.1, duration))
+                    if nudge_at is not None:
+                        im = wtb_brand.draw_subscribe_nudge(im, t_now - float(nudge_at))
+                    if show_bug:
+                        im = wtb_brand.draw_channel_bug(im, accent, channel_name)
+                    if burn_captions:
+                        im = wtb_brand.draw_long_captions(im, chunks, t_now)
                 else:
+                    # Canvas graphics (real maps, 3D container, legacy beats) already carry the channel name.
                     im = canvas.frame(t_now, duration, data)
                     im = caption_frame(im, cues, t_now, portrait)
                 if t_now < 0.18:
@@ -999,18 +1106,30 @@ def _legacy_sine_soundtrack_unused(path, duration_sec=60.0, style="think_school"
     return path
 
 
-def concatenate(paths, output, music=None):
+def concatenate(paths, output, music=None, sfx=None, music_volume=0.08, sfx_volume=0.9):
     listing = Path(output).with_suffix(".concat.txt")
     listing.write_text(
         "\n".join("file '" + p.resolve().as_posix().replace("'", "'\\''") + "'" for p in paths),
         encoding="utf-8",
     )
     if music:
+        inputs = ["-f", "concat", "-safe", "0", "-i", listing, "-stream_loop", "-1", "-i", music]
+        graph = (
+            f"[0:a]asplit=2[voice][side];[1:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,"
+            f"volume={float(music_volume)}[m];"
+            "[m][side]sidechaincompress=threshold=0.015:ratio=8:attack=25:release=350[duck];"
+        )
+        if sfx:
+            # SFX stem is mixed after the ducking stage, so cues stay audible under narration.
+            inputs += ["-i", sfx]
+            graph += (f"[2:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,volume={float(sfx_volume)}[fx];"
+                      "[voice][duck][fx]amix=inputs=3:duration=first:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=9[a]")
+        else:
+            graph += "[voice][duck]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=9[a]"
         run_ff(
             [
-                "-f", "concat", "-safe", "0", "-i", listing, "-stream_loop", "-1", "-i", music,
-                "-filter_complex",
-                "[0:a]asplit=2[voice][side];[1:a]volume=0.08[m];[m][side]sidechaincompress=threshold=0.015:ratio=8:attack=25:release=350[duck];[voice][duck]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=9[a]",
+                *inputs,
+                "-filter_complex", graph,
                 "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", output,
             ]
         )

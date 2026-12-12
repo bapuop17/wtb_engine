@@ -20,6 +20,8 @@ def inspect_video(path):
 
 
 def visual_gate(beats,cfg):
+    # Channel end card / Shorts CTA are branding, not story visuals: keep them out of the media ratios.
+    beats=[b for b in beats if not (b.get("is_outro") or b.get("is_cta"))] or beats
     total=sum(b["duration"] for b in beats)
     if total<=0:raise StudioError("No storyboard duration")
     media=sum(b["duration"] for b in beats if b.get("asset")) / total

@@ -172,7 +172,26 @@ def generate_documentary_score(path, duration_sec, style="think_school", sfx_eve
     return _write_stereo_wav(path, stereo)
 
 
-def master_video_with_sound_design(video_in, voice_in, score_wav, output_mp4, is_short=False):
+def render_sfx_track(path, duration_sec, sfx_events):
+    """V110: SFX on their own stereo stem so they are not ducked/attenuated together with the music bed."""
+    n = max(SR, int(math.ceil(max(1.0, float(duration_sec)) * SR)))
+    left = np.zeros(n, dtype=np.float32)
+    right = np.zeros(n, dtype=np.float32)
+    for ev in sfx_events or []:
+        t_ev = float(ev.get("time", 0.0))
+        kind = str(ev.get("kind", "whoosh"))
+        gain = float(ev.get("gain", 0.6))
+        dur = float(ev.get("duration", 0.55 if kind in {"whoosh", "impact_boom", "riser"} else 0.28))
+        sfx = synthesize_sfx(kind, dur) * gain
+        pos = max(0, int(t_ev * SR))
+        end = min(n, pos + len(sfx))
+        if end > pos:
+            left[pos:end] += sfx[: end - pos, 0]
+            right[pos:end] += sfx[: end - pos, 1]
+    return _write_stereo_wav(path, np.stack([left, right], axis=1))
+
+
+def master_video_with_sound_design(video_in, voice_in, score_wav, output_mp4, is_short=False, sfx_wav=None, sfx_volume=0.9, score_volume=None):
     """
     Broadcast-grade FFmpeg mastering:
     - Voiceover EQ (warm low-shelf + presence boost + highpass rumble cut)
@@ -180,20 +199,25 @@ def master_video_with_sound_design(video_in, voice_in, score_wav, output_mp4, is
     - EBU R128 loudness normalization (-16 LUFS for Long Documentary, -14 LUFS for Shorts)
     """
     target_lufs = -14 if is_short else -16
-    score_vol = 0.24 if is_short else 0.20
+    score_vol = float(score_volume) if score_volume is not None else (0.24 if is_short else 0.20)
+    inputs = ["-i", str(video_in), "-i", str(voice_in), "-i", str(score_wav)]
+    if sfx_wav:
+        inputs += ["-i", str(sfx_wav)]
+        mix = (f"[3:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,volume={float(sfx_volume)}[fx];"
+               f"[voice][duck][fx]amix=inputs=3:duration=first:normalize=0,")
+    else:
+        mix = "[voice][duck]amix=inputs=2:duration=first:normalize=0,"
     run_ff(
         [
-            "-i", str(video_in),
-            "-i", str(voice_in),
-            "-i", str(score_wav),
+            *inputs,
             "-filter_complex",
             (
                 f"[1:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,"
                 f"highpass=f=75,equalizer=f=220:width_type=o:width=1.2:g=1.8,"
                 f"equalizer=f=3200:width_type=o:width=1.5:g=2.2,asplit=2[voice][side];"
-                f"[2:a]volume={score_vol}[bed];"
+                f"[2:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,volume={score_vol}[bed];"
                 f"[bed][side]sidechaincompress=threshold=0.018:ratio=7:attack=20:release=320[duck];"
-                f"[voice][duck]amix=inputs=2:duration=first:normalize=0,"
+                + mix +
                 f"loudnorm=I={target_lufs}:TP=-1.5:LRA=8[aout]"
             ),
             "-map", "0:v:0", "-map", "[aout]",

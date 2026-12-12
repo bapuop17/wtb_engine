@@ -4,7 +4,8 @@ import subprocess
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageOps
 from .common import ffmpeg, save_json
-from .audio_engine import generate_documentary_score, master_video_with_sound_design
+from .audio_engine import generate_documentary_score, master_video_with_sound_design, render_sfx_track
+from . import wtb_brand
 from .render import Canvas, ease, font, wrap, text_block, WHITE, STYLE_THEMES
 
 
@@ -32,10 +33,17 @@ def draw_shorts_word_highlight_captions(im, cues, t, accent_color=(250, 204, 21)
     if not words:
         return im
 
-    # Determine which word is actively spoken right now
-    dur = max(0.15, cue["end"] - cue["start"])
-    prog = max(0.0, min(0.999, (t - cue["start"]) / dur))
-    active_idx = min(len(words) - 1, int(prog * len(words)))
+    # Determine which word is actively spoken right now (real word timings when the voice provider gave them)
+    timed = cue.get("words") or []
+    if timed and len(timed) == len(words):
+        active_idx = 0
+        for i_w, tw in enumerate(timed):
+            if float(tw.get("start", 0.0)) <= t:
+                active_idx = i_w
+    else:
+        dur = max(0.15, cue["end"] - cue["start"])
+        prog = max(0.0, min(0.999, (t - cue["start"]) / dur))
+        active_idx = min(len(words) - 1, int(prog * len(words)))
 
     # Group into 1 or 2 crisp lines (max 3-4 words per line for huge readable Shorts impact)
     lines = []
@@ -136,14 +144,7 @@ def render_dedicated_short(short_beats, dossier, audio_by_id, out_mp4, cfg, styl
                 sfx_events.append({"time": elapsed + 0.35, "kind": "highlighter", "gain": 0.80})
 
             canvas = Canvas(beat, dossier, w, h)
-            words = beat["narration"].split()
-            chunk_sz = 5
-            n_chunks = max(1, (len(words) + chunk_sz - 1) // chunk_sz)
-            c_dur = dur / n_chunks
-            cues = [
-                {"text": " ".join(words[i * chunk_sz : (i + 1) * chunk_sz]), "start": i * c_dur, "end": (i + 1) * c_dur}
-                for i in range(n_chunks)
-            ]
+            cues = wtb_brand.caption_cues_for_shorts(beat["narration"], audio_by_id.get(beat["id"]) or {"duration": dur}, dur, max_words=3)
 
             # V103: Decode real HD footage MP4 clips natively in 9:16 Shorts (no more beige cards replacing video!)
             decoder = None
@@ -174,6 +175,8 @@ def render_dedicated_short(short_beats, dossier, audio_by_id, out_mp4, cfg, styl
                     d = ImageDraw.Draw(im)
                     d.rectangle((0, 0, w, 10), fill=(15, 23, 42))
                     d.rectangle((0, 0, int(w * min(1.0, t_global / max(0.1, total_dur))), 10), fill=accent)
+                    if beat.get("is_cta"):
+                        im = wtb_brand.draw_short_cta(im, t_local, dur, accent, cfg)
                     # Active word-by-word highlighted vertical captions
                     im = draw_shorts_word_highlight_captions(im, cues, t_local, accent_color=(250, 204, 21))
                     if b_idx > 0 and t_local < 0.14:
@@ -193,8 +196,16 @@ def render_dedicated_short(short_beats, dossier, audio_by_id, out_mp4, cfg, styl
             encoder.kill()
             encoder.wait()
 
-    generate_documentary_score(score_wav, total_dur + 2.0, style=style, sfx_events=sfx_events, is_short=True)
-    master_video_with_sound_design(raw_mp4, voice_concat, score_wav, out_mp4, is_short=True)
-    for tmp in (raw_mp4, voice_concat, score_wav, v_list):
-        tmp.unlink(missing_ok=True)
+    sfx_wav = out_mp4.with_suffix(".sfx.wav")
+    generate_documentary_score(score_wav, total_dur + 2.0, style=style, sfx_events=None, is_short=True)
+    try:
+        render_sfx_track(sfx_wav, total_dur + 2.0, sfx_events if cfg.get("sfx", True) else [])
+    except Exception:
+        sfx_wav = None
+    master_video_with_sound_design(raw_mp4, voice_concat, score_wav, out_mp4, is_short=True, sfx_wav=sfx_wav,
+                                   sfx_volume=float(cfg.get("sfx_volume", 0.9)),
+                                   score_volume=cfg.get("short_music_volume"))
+    for tmp in (raw_mp4, voice_concat, score_wav, v_list, sfx_wav):
+        if tmp:
+            tmp.unlink(missing_ok=True)
     return out_mp4

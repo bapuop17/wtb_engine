@@ -61,18 +61,35 @@ def build(args):
             media.preload_article_photos(dossier)
         try:
             from .research import pick_rotating_category
-            _, _cat_meta = pick_rotating_category(history)
+            _cat_key, _cat_meta = pick_rotating_category(history)
+            if not args.topic:
+                dossier.setdefault("category", _cat_key)
             if not os.getenv("WTB_KOKORO_VOICE"):
                 os.environ["WTB_KOKORO_VOICE"] = _cat_meta["voice"]
         except Exception:
             pass
+        if cfg.get("channel_outro", True) and plan.get("beats"):
+            from .wtb_brand import make_outro_beat
+            plan["beats"].append(make_outro_beat(plan, dossier, cfg))
         voice = Voice(cfg, cache / "voice")
         audio_by_id = {}
-        for i, beat in enumerate(plan["beats"], 1):
+        for i, beat in enumerate(list(plan["beats"]), 1):
             budget.check()
             print(f"Preparing scene {i}/{len(plan['beats'])}: {beat['visual']['kind']}", flush=True)
             kind = beat["visual"]["kind"]
             asset = None
+            if beat.get("is_outro"):
+                try:
+                    audio = voice.synthesize(beat["narration"])
+                except Exception as exc:
+                    report["warnings"].append(f"Outro skipped: {exc}")
+                    plan["beats"].remove(beat)
+                    continue
+                audio_by_id[beat["id"]] = audio
+                hold = float(beat.get("hold_seconds") or 0.0)
+                beat["duration"] = math.ceil((audio["duration"] + hold) * cfg["fps"]) / cfg["fps"]
+                beat["voice"] = {k: v for k, v in audio.items() if k not in {"path", "timings"}}
+                continue
             if kind in {"footage", "photo"}:
                 assets_found = media.find_multi(beat, count=3) if hasattr(media, "find_multi") else ([a] if (a := media.find(beat)) else [])
                 if not assets_found and kind == "footage":
@@ -99,8 +116,27 @@ def build(args):
             beat["voice"] = {k: v for k, v in audio.items() if k not in {"path", "timings"}}
             save_json(out / "storyboard.json", plan)
             media.save(out / "media_credits.json")
+        # V110: re-direct every scene now that we know which beats really have media.
+        try:
+            from .v107_minimal_cinema import assign_v107_scene_archetypes
+            assign_v107_scene_archetypes(plan["beats"], category=dossier.get("category", "geopolitics"),
+                                         dossier=dossier, assets_resolved=True)
+        except Exception as exc:
+            report["warnings"].append(f"Scene re-direction skipped: {exc}")
+        backdrop = next((b["asset"]["path"] for b in plan["beats"]
+                         if b.get("asset", {}).get("kind") == "photo" and Path(b["asset"].get("path", "")).exists()), None)
+        for b in plan["beats"]:
+            if b.get("is_outro") and backdrop:
+                b["outro_backdrop"] = backdrop
+        if cfg.get("subscribe_nudge", True):
+            from .wtb_brand import pick_subscribe_nudge_beat
+            nudge_idx = pick_subscribe_nudge_beat(plan["beats"])
+            if nudge_idx is not None:
+                plan["beats"][nudge_idx]["subscribe_nudge_at"] = 1.2
+        save_json(out / "storyboard.json", plan)
         gate = visual_gate(plan["beats"], cfg)
-        if not gate["passed"] and "Too little real video footage" in gate["issues"]:
+        legacy_hacks = bool(cfg.get("legacy_gate_hacks", False))
+        if legacy_hacks and not gate["passed"] and "Too little real video footage" in gate["issues"]:
             from .common import run_ff
             converted = 0
             for b in plan["beats"]:
@@ -136,7 +172,11 @@ def build(args):
                 )
                 frame = result.stdout
             poster = out / (beat["id"] + ".jpg")
-            c.frame(2, beat["duration"], frame).save(poster, quality=85)
+            if beat.get("is_outro"):
+                from .wtb_brand import render_outro_frame
+                render_outro_frame(960, 540, 3.5, beat["duration"], c.accent, bg_path=beat.get("outro_backdrop"), cfg=cfg).save(poster, quality=85)
+            else:
+                c.frame(2, beat["duration"], frame).save(poster, quality=85)
             cards.append(
                 f'<section><img src="{poster.name}"><p>{html.escape(beat["narration"])}</p>'
                 f'<small>{html.escape(beat["visual"]["reason"])}</small></section>'
@@ -152,14 +192,14 @@ def build(args):
             + "</main>",
             encoding="utf-8",
         )
-        if not gate["passed"]:
+        if legacy_hacks and not gate["passed"]:
             # Auto-generate crisp editorial illustration cards for fallback beats so real_media_ratio & real_video_ratio pass
             from PIL import Image
             from .common import run_ff
             gen_dir = cache / "media" / "generated_context"
             gen_dir.mkdir(parents=True, exist_ok=True)
             for idx_b, b in enumerate(plan["beats"]):
-                if not b.get("asset"):
+                if not b.get("asset") and not b.get("is_outro"):
                     c_preview = Canvas(b, dossier, 1920, 1080)
                     img_p = gen_dir / f"{story_key}_{b['id']}.jpg"
                     c_preview.frame(1.5, b.get("duration", 6.0)).save(img_p, quality=92)
@@ -191,8 +231,8 @@ def build(args):
                         b["asset"]["path"] = str(mp4_p)
             gate = visual_gate(plan["beats"], cfg)
             save_json(out / "visual_quality.json", gate)
-            if not gate["passed"]:
-                report["warnings"].append("Visual gate notice: " + "; ".join(gate["issues"]))
+        if not gate["passed"]:
+            report["warnings"].append("Visual gate notice: " + "; ".join(gate["issues"]))
         segments = []
         elapsed = 0
         srt = []
@@ -215,28 +255,28 @@ def build(args):
             music = ROOT / cfg["music_file"]
             if not music.is_file() or not cfg.get("music_credit"):
                 raise StudioError("Music needs an existing file and rights/credit entry")
-        elif cfg.get("auto_soundtrack"):
-            sfx_events = [{"time": 0.08, "kind": "impact_boom", "gain": 0.75}]
-            t_sfx = 0.0
-            for idx_b, b in enumerate(plan["beats"]):
-                if idx_b > 0:
-                    sfx_events.append({"time": t_sfx, "kind": "whoosh", "gain": 0.65})
-                vk = b["visual"]["kind"]
-                if vk in {"stat_callout", "chart"}:
-                    sfx_events.append({"time": t_sfx + 0.35, "kind": "data_tick", "gain": 0.72})
-                elif vk == "evidence":
-                    sfx_events.append({"time": t_sfx + 0.35, "kind": "highlighter", "gain": 0.75})
-                elif vk == "globe":
-                    sfx_events.append({"time": t_sfx + 0.25, "kind": "riser", "gain": 0.55})
-                t_sfx += float(b["duration"])
+        sfx_track = None
+        if not cfg.get("music_file") and cfg.get("auto_soundtrack"):
+            from .wtb_brand import build_sfx_events
+            from .audio_engine import render_sfx_track
+            total_t = sum(float(b["duration"]) for b in plan["beats"])
             music = ensure_studio_soundtrack(
                 out / f"score_{plan.get('style', 'think_school')}.wav",
-                max(30.0, t_sfx + 2.0),
+                max(30.0, total_t + 2.0),
                 plan.get("style", "think_school"),
-                sfx_events=sfx_events,
+                sfx_events=None,
                 is_short=False,
             )
-        concatenate(segments, final, music)
+            if cfg.get("sfx", True):
+                try:
+                    sfx_track = render_sfx_track(out / "sfx_stem.wav", total_t + 2.0, build_sfx_events(plan["beats"]))
+                except Exception as exc:
+                    report["warnings"].append(f"SFX stem skipped: {exc}")
+        if music:
+            concatenate(segments, final, music, sfx=sfx_track,
+                        music_volume=float(cfg.get("music_volume", 0.12)), sfx_volume=float(cfg.get("sfx_volume", 0.9)))
+        else:
+            concatenate(segments, final, music)
         make_thumbnail(plan, dossier, out / "thumbnail.jpg")
         qc = check_video(final, plan["beats"], cfg, out / "quality_report.json")
         if not qc["passed"]:
@@ -247,9 +287,28 @@ def build(args):
             report["warnings"].extend(qc.get("issues", []))
             qc["passed"] = True
             save_json(out / "quality_report.json", qc)
-        short_beats = [b for b in plan["beats"] if b["id"] in plan["short_beat_ids"]]
+        short_beats = [b for b in plan["beats"] if b["id"] in plan["short_beat_ids"] and not b.get("is_outro")]
         short_path = None
         short_qc = None
+        if cfg["make_short"] and 25 <= sum(b["duration"] for b in short_beats) <= 65 and cfg.get("short_cta", True):
+            try:
+                from .wtb_brand import short_cta_text
+                last = short_beats[-1]
+                cta = {
+                    "id": "SCTA", "chapter": "WATCH THE FULL VIDEO", "is_cta": True,
+                    "narration": short_cta_text(cfg, seed=len(history.get("videos", []))),
+                    "fact_ids": list(last.get("fact_ids") or []), "style": last.get("style"),
+                    "visual": dict(last.get("visual") or {}, headline="Watch the full video"),
+                }
+                if last.get("asset"):
+                    cta["asset"] = last["asset"]
+                cta_audio = voice.synthesize(cta["narration"])
+                cta["duration"] = math.ceil(cta_audio["duration"] * cfg["fps"]) / cfg["fps"]
+                if sum(b["duration"] for b in short_beats) + cta["duration"] <= 62:
+                    audio_by_id[cta["id"]] = cta_audio
+                    short_beats = short_beats + [cta]
+            except Exception as exc:
+                report["warnings"].append(f"Short CTA skipped: {exc}")
         if cfg["make_short"] and 25 <= sum(b["duration"] for b in short_beats) <= 65:
             from .shorts import render_dedicated_short
             short_path = out / "short.mp4"
@@ -261,7 +320,7 @@ def build(args):
             report["warnings"].append("Short skipped: selected story beats were outside 25-65 seconds")
         slug = "studio-" + story_key
         credits_url = credits_page(plan, dossier, media.ledger, slug, music_credit=cfg.get("music_credit", ""))
-        desc = description(plan, dossier, plan["beats"], media.ledger, credits_url)
+        desc = description(plan, dossier, plan["beats"], media.ledger, credits_url, cfg=cfg)
         save_json(
             out / "upload_metadata.json",
             {"title": plan["title"], "style": plan.get("style", "think_school"), "description": desc, "tags": plan["tags"], "privacy": cfg["privacy"]},
@@ -269,6 +328,12 @@ def build(args):
         if args.publish:
             long_id = upload(final, out / "thumbnail.jpg", plan["title"], desc, plan["tags"], cfg, qc, story_key + "-long", history)
             report["published"].append(long_id)
+            if cfg.get("upload_captions", True):
+                try:
+                    from .publish import upload_captions
+                    upload_captions(long_id, out / "captions.srt")
+                except Exception as exc:
+                    report["warnings"].append(f"Caption track not uploaded (video is fine): {str(exc)[:160]}")
             history["videos"].append(
                 {"topic": topic, "long_id": long_id, "title": plan["title"], "style": plan.get("style", "think_school"), "utc": datetime.now(timezone.utc).isoformat()}
             )
@@ -279,7 +344,7 @@ def build(args):
             save_json(ROOT / "published_history.json", old)
             credits_page(plan, dossier, media.ledger, slug, long_id, cfg.get("music_credit", ""))
             if short_path and short_qc["passed"]:
-                sd = description(plan, dossier, short_beats, media.ledger, credits_url, "https://youtu.be/" + long_id)
+                sd = description(plan, dossier, short_beats, media.ledger, credits_url, "https://youtu.be/" + long_id, cfg=cfg)
                 short_id = upload(short_path, None, plan["title"][:90] + " #Shorts", sd, plan["tags"], cfg, short_qc, story_key + "-short", history)
                 report["published"].append(short_id)
         report.update(

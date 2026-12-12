@@ -773,6 +773,16 @@ def pixabay(query, kind="footage"):
     return results
 
 
+def _jpeg_bytes(path, max_side=768):
+    """Small JPEG bytes for the AI photo check (the old code passed a Path object, so the check never ran)."""
+    with Image.open(path) as im:
+        im = im.convert("RGB")
+        im.thumbnail((max_side, max_side))
+        buf = io.BytesIO()
+        im.save(buf, format="JPEG", quality=82)
+        return buf.getvalue()
+
+
 class Media:
     def __init__(self, cfg, brain, directory):
         self.cfg, self.brain, self.dir = cfg, brain, Path(directory)
@@ -780,6 +790,7 @@ class Media:
         self.uses, self.hashes, self.ledger, self.cache = {}, {}, [], {}
         self.article_photos = []
         self.topic_anchor = ""
+        self.vision_total = 0
 
     def preload_article_photos(self, dossier):
         """Scrapes real breaking-news hero photographs directly from the exact articles in dossier['sources']."""
@@ -869,8 +880,19 @@ class Media:
         must_inc = v.get("must_include") or []
         results = []
 
+        # 0. V110: the opening beats use the real press photos from the researched articles first
+        #    (these are photos of THIS event; they were downloaded before but never used).
+        if kind == "photo" and str(beat.get("id")) in {"B01", "B02", "B03"} and self.article_photos:
+            for cand in self.article_photos:
+                if self.uses.get(cand["url"], 0) >= 1:
+                    continue
+                reg = self._download_and_register(cand, beat["id"], "source article photo")
+                if reg:
+                    results.append(reg)
+                    break
+
         # 1. Primary asset (footage or photo)
-        primary = self.find(beat)
+        primary = self.find(beat) if not results else None
         if primary:
             results.append(primary)
 
@@ -996,15 +1018,17 @@ class Media:
                 and self.brain is not None
                 and hasattr(self.brain, "json")
                 and vision_checks < 2
+                and self.vision_total < int(self.cfg.get("max_vision_checks", 14))
                 and reg.get("path")
                 and Path(reg["path"]).exists()
             ):
                 vision_checks += 1
+                self.vision_total += 1
                 try:
                     verdict = self.brain.json(
-                        "You are a strict documentary photo editor. Does this image accurately depict the person, place, or event in 'query' and 'narration', without heavy stock watermarks or unrelated content? Return JSON with boolean key pass and string key reason.",
+                        "You are a strict documentary photo editor. Does this image plausibly depict the person, place, object or event in 'query' and 'narration' (a related archive/context photo is acceptable), without heavy watermarks, memes, posters, text-heavy graphics or unrelated content? Return JSON with boolean key pass and string key reason.",
                         {"query": query, "narration": str(beat.get("narration", ""))[:220]},
-                        image=Path(reg["path"]),
+                        image=_jpeg_bytes(reg["path"]),
                     )
                     if isinstance(verdict, dict) and verdict.get("pass") is False:
                         print(f"Vision QC rejected mismatched photo for '{query}': {verdict.get('reason', '')}", flush=True)

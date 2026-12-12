@@ -1,5 +1,8 @@
 # World Talk Brief Studio
 
+> **V110 upgrade:** पहले [V110_UPGRADE_HINDI.md](V110_UPGRADE_HINDI.md) पढ़ो — truthful VFX, subtitles, outro, Shorts CTA, अलग SFX track, story brief.
+
+
 An evidence-led upgrade to the supplied WTB automation project. Existing history, website files, channel identity and `python wtb_engine.py` entry point are retained. The old engine is an inactive text backup in `legacy/`.
 
 **Start with [START_HERE_HINDI.md](START_HERE_HINDI.md).** Automatic production remains scheduled at **06:00 and 18:00 UTC: 11:30 AM and 11:30 PM IST**, subject to GitHub scheduling delays. Code pushes run checks only. One documentary and, if its selected excerpt meets duration/QC requirements, one vertical trailer per production run. The five-hour job limit is a ceiling, not a target; internal time budget is 4.5 hours.

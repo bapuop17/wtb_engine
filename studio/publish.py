@@ -8,23 +8,33 @@ from pathlib import Path
 from .common import ROOT, StudioError, digest, load_json, save_json
 
 
-def description(plan,dossier,beats,assets,credits_url,linked_long=None):
-    lines=[plan["summary"],"", "World Talk Brief | Global documentary analysis", ""]
+def description(plan,dossier,beats,assets,credits_url,linked_long=None,cfg=None):
+    from .wtb_brand import channel
+    ch=channel(cfg)
+    head=[plan["summary"],""]
+    if linked_long:head += ["▶ Watch the full video: "+linked_long,""]
+    head += [f"{ch['name']} | Global stories, clearly explained.",
+             f"🔔 Subscribe for the next story: https://www.youtube.com/{ch['handle']}?sub_confirmation=1",""]
+    chapters=[]
     elapsed=0
     seen=set()
     for b in beats:
         if b["chapter"] not in seen:
-            seconds=int(elapsed);lines.append(f"{seconds//60:02}:{seconds%60:02} {b['chapter']}")
+            seconds=int(elapsed);chapters.append(f"{seconds//60:02}:{seconds%60:02} {b['chapter']}")
             seen.add(b["chapter"])
         elapsed+=b["duration"]
-    if linked_long:lines += ["", "Full documentary: "+linked_long]
-    lines += ["", "Research sources:"]
-    lines += [f"{s['id']} {s['url']}" for s in dossier["sources"]]
-    lines += ["", "Complete media credits, licenses and research: "+credits_url,
-              "Archive and stock images are labeled as context; they are not authenticated footage of the reported event.",
-              "Narration is synthesized. Graphics are explanatory. AI-assisted evidence checks can make mistakes."]
-    text="\n".join(lines)
-    if len(text)>4900:raise StudioError("Description exceeds safe metadata length; shorten source list")
+    tail=["", "Complete media credits, licenses and research: "+credits_url,
+          "Archive and stock images are labeled as context; they are not authenticated footage of the reported event.",
+          "Narration is synthesized. Graphics are explanatory. AI-assisted evidence checks can make mistakes.",
+          "", "#WorldTalkBrief #Explained #WorldNews"]
+    sources=[f"{s['id']} {s['url']}" for s in dossier["sources"]]
+    # Never fail a finished render on description length: drop source lines (they stay on the credits page).
+    while True:
+        lines=head+chapters+(["", "Research sources:"]+sources if sources else [])+tail
+        text="\n".join(lines)
+        if len(text)<=4900 or not sources:break
+        sources=sources[:-1]
+    if len(text)>4900:text=text[:4900]
     return text
 
 
@@ -91,3 +101,27 @@ def upload(video,thumbnail,title,desc,tags,cfg,qc,key,state):
             receipts[key]["thumbnail_warning"]="Video uploaded; thumbnail update failed. Set it in YouTube Studio."
             save_json(ROOT/"studio_history.json",state)
     return video_id
+
+
+def _youtube_client():
+    from google.oauth2.credentials import Credentials
+    from google.auth.transport.requests import Request
+    from googleapiclient.discovery import build
+    info=json.loads(base64.b64decode(os.environ["YOUTUBE_TOKEN_JSON_B64"]))
+    creds=Credentials.from_authorized_user_info(info)
+    if creds.expired and creds.refresh_token:creds.refresh(Request())
+    return build("youtube","v3",credentials=creds,cache_discovery=False)
+
+
+def upload_captions(video_id,srt_path,language="en",name="English"):
+    """V110: attach the exact narration subtitles (better accessibility + search). Needs a token with the
+    youtube.force-ssl scope; with an upload-only token YouTube answers 403 and the caller just logs a warning."""
+    srt_path=Path(srt_path)
+    if not video_id or not srt_path.is_file() or srt_path.stat().st_size<20:return None
+    if not os.getenv("YOUTUBE_TOKEN_JSON_B64"):return None
+    from googleapiclient.http import MediaFileUpload
+    yt=_youtube_client()
+    body={"snippet":{"videoId":video_id,"language":language,"name":name,"isDraft":False}}
+    res=yt.captions().insert(part="snippet",body=body,
+        media_body=MediaFileUpload(str(srt_path),mimetype="application/octet-stream",resumable=False)).execute()
+    return res.get("id")

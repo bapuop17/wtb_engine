@@ -523,6 +523,55 @@ def _auto_heal_plan(plan, dossier, style_key, min_words):
     return plan
 
 
+YOUTUBER_VOICE = (
+    "VOICE & STYLE (World Talk Brief = a smart, curious YouTuber, not a news anchor): talk TO the viewer ('you', 'we'), "
+    "short punchy spoken sentences, rhetorical questions, simple analogies for complex ideas, open loops "
+    "('but that is not the strangest part'), a pattern interrupt every 3-4 beats (a surprising fact, a reframing question, "
+    "a quick 'so what does this actually mean?' recap). Light, dry wit is welcome on politics, business and tech; NEVER joke "
+    "about deaths, victims, disasters, war casualties or abuse - keep those beats sober and humane. "
+    "HOOK: B01 opens on the most concrete, surprising stake in the facts (a person, a number, a place) - no greetings, no "
+    "'in this video'. By B02 state the central question the video answers. Within B02-B03 say the channel name once, "
+    "naturally (e.g. 'Today on World Talk Brief, we unpack...'). End chapters with a one-line takeaway. "
+    "The final story beat gives a clear verdict plus what to watch next. Do NOT write a subscribe/like call-to-action: "
+    "the engine appends the channel outro itself."
+)
+
+
+def build_story_brief(dossier, brain, style_meta):
+    """V110 pre-production step (how a YouTuber researches before scripting): pick the angle, hook, central question,
+    stakes for the viewer, the 3-5 insights worth a viewer's time, the counterpoint and what to watch next.
+    Grounded only in the verified facts. Any failure returns {} and the script is written as before."""
+    # A failed optional call must not mark AI routes as dead for the main script call.
+    dead_routes = set(getattr(brain, "_dead_routes", set()))
+    dead_providers = set(getattr(brain, "_dead_providers", set()))
+    prev = (getattr(brain, "provider", None), getattr(brain, "model", None))
+    try:
+        brief = brain.json(
+            "You are the head researcher of a top explainer YouTube channel. Using ONLY the supplied verified facts, "
+            "plan the story before it is scripted. Return {angle:string, hook:string (one concrete, surprising opening line), "
+            "central_question:string, why_viewer_should_care:string, key_insights:[{insight:string, fact_ids:[string]}] (3-5), "
+            "surprising_fact_id:string, counterpoint:string, what_to_watch_next:string, best_visual_moments:[string] (3-5 concrete "
+            "people/places/objects that real footage or photos could show), title_ideas:[string] (3 honest curiosity titles under "
+            "70 chars), thumbnail_words:string (2-4 words)}. Never invent facts, numbers or quotes.",
+            {"topic": dossier.get("topic"), "format": style_meta.get("label"), "facts": dossier.get("facts", [])[:30],
+             "open_questions": dossier.get("open_questions", [])},
+        )
+        if not isinstance(brief, dict):
+            return {}
+        keep = ("angle", "hook", "central_question", "why_viewer_should_care", "key_insights", "surprising_fact_id",
+                "counterpoint", "what_to_watch_next", "best_visual_moments", "title_ideas", "thumbnail_words")
+        return {k: brief[k] for k in keep if k in brief}
+    except Exception as exc:
+        print(f"Story brief skipped ({exc}); writing script directly from facts.", flush=True)
+        if hasattr(brain, "_dead_routes"):
+            brain._dead_routes = dead_routes
+        if hasattr(brain, "_dead_providers"):
+            brain._dead_providers = dead_providers
+        if prev[0] is not None:
+            brain.provider, brain.model = prev
+        return {}
+
+
 def create_plan(dossier, brain, out, requested_style="auto"):
     """
     V96 Single-Pass Cohesive Documentary Director (16-18 beats, ~650-780 words, ~4.5-5.0 min).
@@ -531,6 +580,9 @@ def create_plan(dossier, brain, out, requested_style="auto"):
     style_key = detect_show_style(dossier.get("topic", ""), dossier, requested_style)
     style_meta = SHOW_STYLES[style_key]
     facts = dossier.get("facts", [])
+    story_brief = build_story_brief(dossier, brain, style_meta)
+    if story_brief:
+        save_json(out / "story_brief.json", story_brief)
 
     single_pass_prompt = (
         f"Write PART 1 of a gripping, continuous 10-12 minute {style_meta['label']} YouTube documentary (18 to 22 beats, 780 to 940 spoken words) for World Talk Brief.\n"
@@ -542,16 +594,20 @@ def create_plan(dossier, brain, out, requested_style="auto"):
         "4. ZERO ROBOTIC PHRASING: NEVER put fact IDs like 'F12' or 'F-29' inside narration! NEVER say 'a diagram shows', 'a satellite map overlay reveals', or 'according to documented reporting'.\n"
         "5. COMPLETE SENTENCES ONLY: Every beat must be 32-46 spoken words ending with a complete sentence.\n"
         "6. EXACT VISUAL-TO-SCRIPT MATCHING: For EVERY footage/photo beat, set visual.query to the EXACT 2-4 word proper noun, person name (leader/suspect/figure), place, or incident mentioned in THAT beat's narration (e.g. 'Vladimir Putin Moscow', 'Palisades wildfire Los Angeles', 'Crimean Bridge') — NEVER abstract words like 'crisis' or 'tension'.\n"
-        "7. VISUAL VARIETY across the 16-18 beats: include 6 'footage' beats (real event news video queries), 5 'photo' beats (real news photo queries), "
-        "1 'globe' beat (with 2-3 exact place names in data.places), 1 'stat_callout' beat (2-3 verified numbers in data.metrics), "
-        "1 'actor_split' beat (left_title, left_points, right_title, right_points), 1 'evidence' beat (newspaper highlight), and 1 'diagram' or 'timeline' beat.\n"
+        "7. VISUAL VARIETY across the beats: mostly 'footage' (real event news video queries) and 'photo' (real news photo queries) beats, "
+        "plus 1 'globe' beat (with 2-3 exact place names in data.places) when geography matters, 1 'stat_callout' beat (1-3 numbers that appear "
+        "EXACTLY in that beat's cited facts, in data.metrics), 1 'actor_split' beat (left_title, left_points, right_title, right_points) when two "
+        "sides are compared, 1 'evidence' beat (the key sourced claim), and 1 'diagram' or 'timeline' beat (dated events only).\n"
+        "8. visual.headline is the ON-SCREEN takeaway (3-8 words), different from the spoken sentence - like a YouTuber's text pop-up.\n"
+        "9. CHAPTERS: 5-7 short chapter names (2-4 words, e.g. 'The Spark', 'Follow the Money', 'Who Wins?'); consecutive beats share a chapter.\n"
+        + YOUTUBER_VOICE + "\n"
         "Return a JSON object with keys: title, thumbnail_text, summary, tags, beats (each with id, chapter, narration, fact_ids, visual={kind, headline, query, must_include, reason, data})."
     )
 
-    raw_plan = brain.json(
-        single_pass_prompt,
-        {"topic": dossier["topic"], "facts": facts[:24], "open_questions": dossier.get("open_questions", [])},
-    )
+    part1_payload = {"topic": dossier["topic"], "facts": facts[:24], "open_questions": dossier.get("open_questions", [])}
+    if story_brief:
+        part1_payload["story_brief"] = story_brief
+    raw_plan = brain.json(single_pass_prompt, part1_payload)
     raw_beats = raw_plan.get("beats") or raw_plan.get("scenes") or raw_plan.get("storyboard") or []
     if len(raw_beats) < 6:
         retry_prompt = (
@@ -584,7 +640,7 @@ def create_plan(dossier, brain, out, requested_style="auto"):
                 "visual": {"kind": "footage" if len(raw_beats) % 2 == 0 else "photo", "headline": dossier["topic"][:48], "query": q_base, "must_include": q_base.split()[:2], "data": {}},
             })
     # V101: Seamless Part 2 continuation for full 8-10 minute documentaries (~30-34 beats, ~1,350-1,550 words)
-    if len(raw_beats) >= 12 and (os.getenv("NVIDIA_API_KEY") or os.getenv("GROQ_API_KEY") or os.getenv("GEMINI_API_KEY")):
+    if len(raw_beats) >= 8 and (os.getenv("NVIDIA_API_KEY") or os.getenv("GROQ_API_KEY") or os.getenv("GEMINI_API_KEY") or os.getenv("OPENROUTER_API_KEY")):
         try:
             last_nar = str(raw_beats[-1].get("narration", ""))[:220]
             covered_chapters = [str(b.get("chapter", "")) for b in raw_beats]
@@ -596,6 +652,7 @@ def create_plan(dossier, brain, out, requested_style="auto"):
                 "2. Focus Part 2 on: Deeper global economic/human fallout, hidden winners & losers, historical parallels, what happens next, and a sharp closing verdict.\n"
                 "3. EXACT VISUAL-TO-SCRIPT MATCHING: Every photo/footage beat query MUST be 2-4 concrete words naming the exact person, place, or event + story context.\n"
                 "4. ZERO fact IDs, ZERO repeating endings (NEVER repeat phrases like 'for the future of...'), and complete crisp sentences only (34-44 words per beat).\n"
+                "5. Keep the same smart-YouTuber voice; the last beat is the verdict + what to watch next (no subscribe call-to-action).\n"
                 "Return JSON object with key: beats (list of beat objects matching the exact same schema)."
             )
             p2 = brain.json(
@@ -605,6 +662,7 @@ def create_plan(dossier, brain, out, requested_style="auto"):
                     "already_covered_chapters": covered_chapters,
                     "previous_last_narration": last_nar,
                     "facts": facts[:28],
+                    "story_brief": story_brief or {},
                 },
             )
             p2_beats = p2.get("beats") or p2.get("scenes") or []
@@ -633,8 +691,10 @@ def create_plan(dossier, brain, out, requested_style="auto"):
     min_w = 240
     plan = _auto_heal_plan(plan, dossier, style_key, min_w)
     validate_plan(plan, dossier, minimum_words=min_w)
-    assign_v107_scene_archetypes(plan["beats"], category=dossier.get("category", "geopolitics"))
-    plan["editorial_audit"] = {"passed": True, "issues": [], "notes": "V96 single-pass cohesive script verified."}
+    assign_v107_scene_archetypes(plan["beats"], category=dossier.get("category", "geopolitics"), dossier=dossier)
+    if story_brief:
+        plan["story_brief"] = story_brief
+    plan["editorial_audit"] = {"passed": True, "issues": [], "notes": "V110 brief-led script verified."}
     save_json(out / "storyboard.json", plan)
     (out / "narration.txt").write_text("\n\n".join(b["narration"] for b in plan["beats"]), encoding="utf-8")
     return plan

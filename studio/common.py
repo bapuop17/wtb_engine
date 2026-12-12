@@ -72,9 +72,9 @@ def public_url(url):
 def request(method, url, *, retries=2, **kwargs):
     import requests
     last = "connection failed"
+    _to = kwargs.pop("timeout", (12, 90))  # keep the caller's timeout on every retry
     for attempt in range(retries + 1):
         try:
-            _to = kwargs.pop("timeout", (12, 90))
             r = requests.request(method, url, timeout=_to, **kwargs)
             if r.status_code in (408, 429, 500, 502, 503, 504):
                 last = f"HTTP {r.status_code}"

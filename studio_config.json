@@ -22,5 +22,19 @@
   "contains_synthetic_media": false,
   "music_file": "",
   "music_credit": "",
-  "auto_soundtrack": true
+  "auto_soundtrack": true,
+  "channel_name": "World Talk Brief",
+  "channel_handle": "@WorldTalkBrief",
+  "channel_tagline": "Global stories. Clearly explained.",
+  "channel_outro": true,
+  "short_cta": true,
+  "subscribe_nudge": true,
+  "channel_bug": true,
+  "burn_long_captions": true,
+  "upload_captions": true,
+  "sfx": true,
+  "music_volume": 0.12,
+  "sfx_volume": 0.9,
+  "max_vision_checks": 14,
+  "legacy_gate_hacks": false
 }

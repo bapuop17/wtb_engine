@@ -324,7 +324,7 @@ def _install_v95_research_shield():
 
 if __name__ == "__main__":
     if "--bootstrap" in sys.argv:
-        print("WTB Studio V95.3 (Research & Source Shield Active) ready.")
+        print("WTB Studio V110 (Truthful VFX + Channel Layer + Research Shield) ready.")
         raise SystemExit(0)
     _install_v95_research_shield()
     from studio.pipeline import main
