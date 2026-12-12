@@ -328,6 +328,13 @@
       "title": "Why Nvidia's China Strategy Angers US Lawmakers",
       "style": "think_school",
       "utc": "2026-12-11T19:05:05.055480+00:00"
+    },
+    {
+      "topic": "Scientists try to solve mystery of skeletons unearthed at Tower of London",
+      "long_id": "t9ab5m3pH2A",
+      "title": "Tower of London's 600-Year Secret Uncovered",
+      "style": "think_school",
+      "utc": "2026-12-12T11:23:12.176367+00:00"
     }
   ],
   "uploads": {
@@ -882,6 +889,18 @@
       "video_id": "Qjz2bVtnhks",
       "title": "Why Nvidia's China Strategy Angers US Lawmakers #Shorts",
       "uploaded_utc": "2026-12-11T19:05:08.099019+00:00"
+    },
+    "b02c7cfa3138f85b2bb0-long": {
+      "status": "uploaded",
+      "video_id": "t9ab5m3pH2A",
+      "title": "Tower of London's 600-Year Secret Uncovered",
+      "uploaded_utc": "2026-12-12T11:23:09.455652+00:00"
+    },
+    "b02c7cfa3138f85b2bb0-short": {
+      "status": "uploaded",
+      "video_id": "EK_QNs7cTUc",
+      "title": "Tower of London's 600-Year Secret Uncovered #Shorts",
+      "uploaded_utc": "2026-12-12T11:23:17.563821+00:00"
     }
   },
   "legacy_titles": [
@@ -967,6 +986,7 @@
     "The Ocean Current That Could Freeze Europe",
     "Why Doctors Are Terrified of Your AI Health Advice",
     "Germany's Far-Right Surge Shakes Europe's Center",
-    "Nairobi's Water Clock Is Ticking Down"
+    "Nairobi's Water Clock Is Ticking Down",
+    "Why Nvidia's China Strategy Angers US Lawmakers"
   ]
 }
