@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-12T12:30:23.696996+00:00",
-  "last_upload_epoch": 1797078623,
+  "updated_at": "2026-12-13T03:58:46.459508+00:00",
+  "last_upload_epoch": 1797134326,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9410,6 +9410,12 @@
       "title": "Why Scientists Are Shocked by the 2027 Heat Record",
       "topic": "Why Met office scientists 'truly shocked' by record 2027 heat forecast",
       "published_at": "2026-12-12T12:30:23.696996+00:00"
+    },
+    {
+      "video_id": "dkfAu5iyWTg",
+      "title": "1.7M Passports Stolen: The Changi Breach No One Explained",
+      "topic": "Data of 1.7 million passengers stolen in Singapore Changi airport hack",
+      "published_at": "2026-12-13T03:58:46.459508+00:00"
     }
   ]
 }

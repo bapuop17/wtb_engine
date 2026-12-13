@@ -335,6 +335,13 @@
       "title": "Why Scientists Are Shocked by the 2027 Heat Record",
       "style": "abhi_niyu",
       "utc": "2026-12-12T12:30:23.695587+00:00"
+    },
+    {
+      "topic": "Data of 1.7 million passengers stolen in Singapore Changi airport hack",
+      "long_id": "dkfAu5iyWTg",
+      "title": "1.7M Passports Stolen: The Changi Breach No One Explained",
+      "style": "nitish_rajput",
+      "utc": "2026-12-13T03:58:46.457927+00:00"
     }
   ],
   "uploads": {
@@ -901,6 +908,18 @@
       "video_id": "sNOSa5XTOYQ",
       "title": "Why Scientists Are Shocked by the 2027 Heat Record #Shorts",
       "uploaded_utc": "2026-12-12T12:30:27.220354+00:00"
+    },
+    "dd0c3b1a8417a4ef84f5-long": {
+      "status": "uploaded",
+      "video_id": "dkfAu5iyWTg",
+      "title": "1.7M Passports Stolen: The Changi Breach No One Explained",
+      "uploaded_utc": "2026-12-13T03:58:43.484689+00:00"
+    },
+    "dd0c3b1a8417a4ef84f5-short": {
+      "status": "uploaded",
+      "video_id": "TwoaqfXj5zw",
+      "title": "1.7M Passports Stolen: The Changi Breach No One Explained #Shorts",
+      "uploaded_utc": "2026-12-13T03:58:50.641740+00:00"
     }
   },
   "legacy_titles": [
@@ -987,6 +1006,7 @@
     "Why Doctors Are Terrified of Your AI Health Advice",
     "Germany's Far-Right Surge Shakes Europe's Center",
     "Nairobi's Water Clock Is Ticking Down",
-    "Why Nvidia's China Strategy Angers US Lawmakers"
+    "Why Nvidia's China Strategy Angers US Lawmakers",
+    "Why Scientists Are Shocked by the 2027 Heat Record"
   ]
 }
