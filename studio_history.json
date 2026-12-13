@@ -342,6 +342,13 @@
       "title": "1.7M Passports Stolen: The Changi Breach No One Explained",
       "style": "nitish_rajput",
       "utc": "2026-12-13T03:58:46.457927+00:00"
+    },
+    {
+      "topic": "How Ukrainians Seized Professor Molchanov, a Russian Research Vessel",
+      "long_id": "Pbll5ytpi7g",
+      "title": "Why Ukraine Just Seized a Russian Ship in the Arctic",
+      "style": "think_school",
+      "utc": "2026-12-13T21:28:24.268132+00:00"
     }
   ],
   "uploads": {
@@ -920,6 +927,18 @@
       "video_id": "TwoaqfXj5zw",
       "title": "1.7M Passports Stolen: The Changi Breach No One Explained #Shorts",
       "uploaded_utc": "2026-12-13T03:58:50.641740+00:00"
+    },
+    "001d74e0d56d5e274495-long": {
+      "status": "uploaded",
+      "video_id": "Pbll5ytpi7g",
+      "title": "Why Ukraine Just Seized a Russian Ship in the Arctic",
+      "uploaded_utc": "2026-12-13T21:28:20.914269+00:00"
+    },
+    "001d74e0d56d5e274495-short": {
+      "status": "uploaded",
+      "video_id": "bttXILjmNuY",
+      "title": "Why Ukraine Just Seized a Russian Ship in the Arctic #Shorts",
+      "uploaded_utc": "2026-12-13T21:28:27.162944+00:00"
     }
   },
   "legacy_titles": [
@@ -1007,6 +1026,7 @@
     "Germany's Far-Right Surge Shakes Europe's Center",
     "Nairobi's Water Clock Is Ticking Down",
     "Why Nvidia's China Strategy Angers US Lawmakers",
-    "Why Scientists Are Shocked by the 2027 Heat Record"
+    "Why Scientists Are Shocked by the 2027 Heat Record",
+    "1.7M Passports Stolen: The Changi Breach No One Explained"
   ]
 }

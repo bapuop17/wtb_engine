@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-13T03:58:46.459508+00:00",
-  "last_upload_epoch": 1797134326,
+  "updated_at": "2026-12-13T21:28:24.269262+00:00",
+  "last_upload_epoch": 1797197304,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9416,6 +9416,12 @@
       "title": "1.7M Passports Stolen: The Changi Breach No One Explained",
       "topic": "Data of 1.7 million passengers stolen in Singapore Changi airport hack",
       "published_at": "2026-12-13T03:58:46.459508+00:00"
+    },
+    {
+      "video_id": "Pbll5ytpi7g",
+      "title": "Why Ukraine Just Seized a Russian Ship in the Arctic",
+      "topic": "How Ukrainians Seized Professor Molchanov, a Russian Research Vessel",
+      "published_at": "2026-12-13T21:28:24.269262+00:00"
     }
   ]
 }
