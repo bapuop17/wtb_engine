@@ -242,6 +242,53 @@ def load_cover_image(path: str, width: int, height: int, overscan: float = 1.12)
     return np.stack([r, g, b], axis=-1)
 
 
+
+_FACE_ANCHOR_CACHE: Dict[Tuple[int, int, int], float] = {}
+_FACE_CASCADE = None
+
+
+def _detect_face_anchor_y(src_rgb: np.ndarray) -> float:
+    """Returns normalized vertical focus center [0.24..0.50] so human heads are NEVER cropped."""
+    global _FACE_CASCADE
+    sh, sw = src_rgb.shape[:2]
+    sig = (sh, sw, int(src_rgb[:: max(1, sh // 8), :: max(1, sw // 8), 0].sum()))
+    if sig in _FACE_ANCHOR_CACHE:
+        return _FACE_ANCHOR_CACHE[sig]
+    anchor_y = 0.42 if sh >= sw * 0.85 else 0.48
+    try:
+        if _FACE_CASCADE is None:
+            cp = cv2.data.haarcascades + "haarcascade_frontalface_default.xml"
+            _FACE_CASCADE = cv2.CascadeClassifier(cp) if os.path.isfile(cp) else False
+        if _FACE_CASCADE:
+            small = cv2.resize(cv2.cvtColor(src_rgb, cv2.COLOR_RGB2GRAY), (320, max(120, int(320 * sh / max(1, sw)))))
+            faces = _FACE_CASCADE.detectMultiScale(small, scaleFactor=1.15, minNeighbors=4, minSize=(24, 24))
+            if len(faces) > 0:
+                top_ys = [(fy + fh * 0.35) / float(small.shape[0]) for (_, fy, _, fh) in faces]
+                anchor_y = clamp(min(top_ys) + 0.08, 0.24, 0.50)
+    except Exception:
+        pass
+    _FACE_ANCHOR_CACHE[sig] = anchor_y
+    return anchor_y
+
+
+def apply_cinema_cut_fx(im: Image.Image, local_t: float, accent: Tuple[int, int, int] = ACCENT_AMBER, dur: float = 0.24) -> Image.Image:
+    """Modern 2026 documentary 1D horizontal whip-pan motion blur + subtle warm anamorphic light-leak on cuts."""
+    if local_t < 0.0 or local_t >= dur:
+        return im
+    arr = np.array(im, dtype=np.float32)
+    strength = (1.0 - clamp(local_t / dur)) ** 1.7
+    ksize = max(3, int(round(3 + 22 * strength)) | 1)
+    kernel = np.zeros((1, ksize), dtype=np.float32)
+    kernel[0, :] = 1.0 / ksize
+    blurred = cv2.filter2D(arr, -1, kernel)
+    w = arr.shape[1]
+    x_grad = np.linspace(0.0, 1.0, w, dtype=np.float32)[None, :]
+    leak = np.exp(-((x_grad - 0.14) ** 2) / 0.07) * (0.24 * strength)
+    for c in range(3):
+        blurred[:, :, c] = np.clip(blurred[:, :, c] + leak * accent[c], 0, 255)
+    return Image.fromarray(blurred.astype(np.uint8), mode="RGB")
+
+
 def grade_live_backdrop(
     src_rgb: Optional[np.ndarray],
     width: int,
@@ -274,8 +321,9 @@ def grade_live_backdrop(
             crop_w = int(round(crop_h * target_ar))
         else:
             crop_h = int(round(crop_w / target_ar))
-        cx = sw * (0.5 + (-0.015 + 0.030 * p))
-        cy = sh * (0.5 + (0.008 - 0.016 * p))
+        face_y = _detect_face_anchor_y(src_rgb)
+        cx = sw * (0.5 + (-0.018 + 0.036 * p))
+        cy = sh * (face_y + (0.008 - 0.016 * p))
         x0 = int(clamp(cx - crop_w / 2, 0, max(0, sw - crop_w)))
         y0 = int(clamp(cy - crop_h / 2, 0, max(0, sh - crop_h)))
         frame = cv2.resize(src_rgb[y0 : y0 + crop_h, x0 : x0 + crop_w], (width, height), interpolation=cv2.INTER_LINEAR)
@@ -284,7 +332,9 @@ def grade_live_backdrop(
         k = int(blur_sigma * 4) | 1
         frame = cv2.GaussianBlur(frame, (k, k), blur_sigma)
     arr = frame.astype(np.float32)
-    arr *= (1.0 - clamp(darken, 0.0, 0.92))
+    arr = np.clip((arr - 126.0) * 1.12 + 126.0, 0.0, 255.0)
+    eff_darken = min(darken, 0.32) if blur_sigma <= 0.5 else min(darken, 0.54)
+    arr *= (1.0 - clamp(eff_darken, 0.0, 0.65))
 
     if vignette > 0:
         yy = np.linspace(-1.0, 1.0, height, dtype=np.float32)[:, None]
@@ -560,6 +610,8 @@ def _extract_key_number(text: str) -> Optional[Tuple[str, float, str]]:
 
     Returns None when there is no number. (The old version silently returned 80% here, which is how
     invented "80%" graphics reached published videos.)"""
+    text = re.sub(r"\b(?:January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\.?\s+\d{1,2}(?:st|nd|rd|th)?\b", " ", str(text or ""), flags=re.I)
+    text = re.sub(r"\b\d{1,2}(?:st|nd|rd|th)?\s+(?:January|February|March|April|May|June|July|August|September|October|November|December)\b", " ", text, flags=re.I)
     m = re.search(r"([$€£]?)(\d[\d,]*(?:\.\d+)?)\s*(%|trillion|billion|million|T|B|M|K)?", text or "", re.I)
     if not m:
         return None
@@ -1030,13 +1082,25 @@ def render_v107_beat_frame(
         lx = int(width * 0.07 - (1 - sp) * 80)
         rx = int(width * 0.53 + (1 - sp) * 80)
         ab = int(255 * sp)
-        for bx, title_s, pts_s, col in [(lx, lt, lp, accent), (rx, rt, rp, secondary)]:
-            d.rounded_rectangle([bx, cy, bx + cw, cy + ch], radius=18, fill=CARD_DARK + (int(235 * sp),), outline=col + (ab,), width=3)
-            d.rounded_rectangle([bx + 32, cy + 32, bx + 96, cy + 38], radius=3, fill=col + (ab,))
-            d.text((bx + 32, cy + 58), title_s, font=get_font("bold", int(height * 0.042)), fill=TEXT_WHITE + (ab,))
+        half_t = max(1.8, dur * 0.48)
+        right_active = t_now >= half_t
+        for side_i, (bx, title_s, pts_s, col) in enumerate([(lx, lt, lp, accent), (rx, rt, rp, secondary)]):
+            is_focus = (side_i == 1) if right_active else (side_i == 0)
+            dim_f = 1.0 if is_focus else 0.52
+            bw_outline = 5 if is_focus else 2
+            a_card = int(242 * sp * (0.95 if is_focus else 0.72))
+            a_txt = int(255 * sp * dim_f)
+            d.rounded_rectangle([bx, cy, bx + cw, cy + ch], radius=18, fill=CARD_DARK + (a_card,), outline=col + (a_txt,), width=bw_outline)
+            d.rounded_rectangle([bx + 32, cy + 32, bx + 96, cy + 38], radius=3, fill=col + (a_txt,))
+            d.text((bx + 32, cy + 58), title_s, font=get_font("bold", int(height * 0.042)), fill=TEXT_WHITE + (a_txt,))
             py = cy + 140
-            for pt in pts_s:
-                d.text((bx + 32, py), f"•  {pt[:44]}", font=get_font("reg", int(height * 0.028)), fill=TEXT_MUTED + (ab,))
+            base_delay = 0.25 if side_i == 0 else (half_t + 0.10)
+            for p_i, pt in enumerate(pts_s):
+                bp = ease_out_cubic((t_now - base_delay - p_i * 0.35) / 0.35)
+                if bp <= 0.02:
+                    continue
+                b_alpha = int(255 * bp * (1.0 if is_focus else 0.55))
+                d.text((bx + 32 + int((1.0 - bp) * 18), py), f"•  {pt[:44]}", font=get_font("reg", int(height * 0.028)), fill=(TEXT_WHITE if is_focus else TEXT_MUTED) + (b_alpha,))
                 py += 68
         # VS badge in center
         d.ellipse([width // 2 - 36, cy + ch // 2 - 36, width // 2 + 36, cy + ch // 2 + 36], fill=accent + (ab,))
