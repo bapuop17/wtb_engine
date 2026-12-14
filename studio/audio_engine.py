@@ -191,6 +191,57 @@ def render_sfx_track(path, duration_sec, sfx_events):
     return _write_stereo_wav(path, np.stack([left, right], axis=1))
 
 
+
+def build_synced_voice_track(beats, audio_by_id, out_wav, sample_rate=SR):
+    """V111.1 Sample-exact voice concatenation: pads/trims each beat WAV to exact beat['duration']
+    so long-form & Shorts voiceover never drifts from rendered video frames, captions, or SFX."""
+    out_wav = Path(out_wav)
+    out_wav.parent.mkdir(parents=True, exist_ok=True)
+    chunks = []
+    for b in beats:
+        dur = max(0.05, float(b.get("duration") or 0.0))
+        target_n = max(1, int(round(dur * sample_rate)))
+        a_info = (audio_by_id or {}).get(b["id"]) or {}
+        wav_path = a_info.get("path")
+        arr = np.zeros(target_n, dtype=np.float32)
+        if wav_path and Path(wav_path).exists():
+            try:
+                with wave.open(str(wav_path), "rb") as w:
+                    ch = w.getnchannels()
+                    sw = w.getsampwidth()
+                    fr = w.getframerate()
+                    raw = w.readframes(w.getnframes())
+                if sw == 2 and raw:
+                    pcm = np.frombuffer(raw, dtype="<i2").astype(np.float32) / 32768.0
+                    if ch > 1:
+                        pcm = pcm.reshape(-1, ch).mean(axis=1)
+                    if fr != sample_rate and len(pcm) > 1:
+                        new_len = max(1, int(round(len(pcm) * sample_rate / fr)))
+                        pcm = np.interp(
+                            np.linspace(0, len(pcm) - 1, new_len, dtype=np.float32),
+                            np.arange(len(pcm), dtype=np.float32),
+                            pcm,
+                        ).astype(np.float32)
+                    copy_n = min(len(pcm), target_n)
+                    arr[:copy_n] = pcm[:copy_n]
+                    if len(pcm) > target_n:
+                        fade_n = min(int(0.012 * sample_rate), target_n)
+                        if fade_n > 1:
+                            arr[-fade_n:] *= np.linspace(1.0, 0.0, fade_n, dtype=np.float32)
+            except Exception:
+                pass
+        chunks.append(arr)
+    full = np.concatenate(chunks) if chunks else np.zeros(sample_rate, dtype=np.float32)
+    clipped = np.clip(full, -0.98, 0.98)
+    pcm16 = (clipped * 32767.0).astype("<i2")
+    with wave.open(str(out_wav), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(sample_rate)
+        w.writeframes(pcm16.tobytes())
+    return out_wav
+
+
 def master_video_with_sound_design(video_in, voice_in, score_wav, output_mp4, is_short=False, sfx_wav=None, sfx_volume=0.9, score_volume=None):
     """
     Broadcast-grade FFmpeg mastering:
