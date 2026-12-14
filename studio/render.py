@@ -909,7 +909,8 @@ def caption_frame(im, cues, t, portrait=False):
 _HANDOFF_ARCHETYPES = {
     "filmstrip_chapter", "kinetic_statement_stack", "market_shock_curve", "ranking_bar_race", "tile_flip_matrix",
     "network_node_web", "process_flow_steps", "split_versus_panel", "giant_counting_number", "two_stat_split_screen",
-    "news_evidence_card", "vertical_event_timeline",
+    "news_evidence_card", "vertical_event_timeline", "pull_quote_highlight", "radar_alert_sweep",
+    "floating_breakdown_bar", "floating_checklist",
 }
 
 
@@ -935,8 +936,8 @@ def _beat_still_arrays(beat, w, h, limit=4):
     return arrays
 
 
-def _still_shot(arrays, t, duration, min_shot=3.4, xfade=0.35):
-    """Pick (background array, local Ken Burns progress) for time t, cross-fading between photos."""
+def _still_shot(arrays, t, duration, min_shot=2.65, xfade=0.28):
+    """Pick (background array, local Ken Burns progress) for time t with brisk 2.65s multi-shot cuts."""
     n_use = max(1, min(len(arrays), int(duration // min_shot) or 1))
     shot = duration / n_use
     idx = min(n_use - 1, int(t / shot))
@@ -945,7 +946,10 @@ def _still_shot(arrays, t, duration, min_shot=3.4, xfade=0.35):
     if idx > 0 and local < xfade and arrays[idx - 1].shape == bg.shape:
         a = local / xfade
         bg = (arrays[idx - 1].astype(np.float32) * (1.0 - a) + bg.astype(np.float32) * a).astype(np.uint8)
-    return bg, max(0.0, min(1.0, local / max(0.1, shot)))
+    p = max(0.0, min(1.0, local / max(0.1, shot)))
+    if idx % 2 == 1:
+        p = 1.0 - p
+    return bg, p
 
 
 def _drift(im, progress, amount=0.025):
@@ -961,7 +965,7 @@ def _drift(im, progress, amount=0.025):
 
 def render_beat(beat, dossier, audio, out, cfg, portrait=False):
     from . import wtb_brand
-    from .v107_minimal_cinema import get_category_theme, resolve_render_archetype
+    from .v107_minimal_cinema import apply_cinema_cut_fx, get_category_theme, resolve_render_archetype
     w, h = (1080, 1920) if portrait else (cfg["width"], cfg["height"])
     fps = cfg["fps"]
     target = max(float(audio["duration"]), float(beat.get("duration") or 0.0))
@@ -1008,8 +1012,8 @@ def render_beat(beat, dossier, audio, out, cfg, portrait=False):
         resolved = resolve_render_archetype(str(vis.get("v107_archetype")), vis, has_media) if use_v107 else None
         handoff = None
         spot_beat = None
-        if use_v107 and has_media and resolved in _HANDOFF_ARCHETYPES and duration > 7.0:
-            handoff = min(6.0, max(3.8, duration * 0.45))
+        if use_v107 and has_media and resolved in _HANDOFF_ARCHETYPES and duration > 6.2:
+            handoff = min(4.8, max(3.4, duration * 0.40))
             spot_beat = dict(beat)
             spot_beat["visual"] = dict(vis, v107_archetype="spotlight_zoom_frame")
         outro_bg = None
@@ -1040,10 +1044,11 @@ def render_beat(beat, dossier, audio, out, cfg, portrait=False):
                         local = t_now - handoff
                         im = render_v107_beat_frame(spot_beat, dossier, local, max(0.5, duration - handoff), bg_arr, w, h,
                                                     frame_idx=frame, is_live_video=live, bg_progress=bg_prog)
-                        if local < 0.45:
+                        if local < 0.35:
                             prev = render_v107_beat_frame(beat, dossier, t_now, duration, bg_arr, w, h,
                                                           frame_idx=frame, is_live_video=live, bg_progress=bg_prog)
-                            im = Image.blend(prev, im, local / 0.45)
+                            im = Image.blend(prev, im, local / 0.35)
+                            im = apply_cinema_cut_fx(im, local, accent=accent, dur=0.24)
                     else:
                         im = render_v107_beat_frame(beat, dossier, t_now, duration, bg_arr, w, h,
                                                     frame_idx=frame, is_live_video=live, bg_progress=bg_prog)
@@ -1056,10 +1061,23 @@ def render_beat(beat, dossier, audio, out, cfg, portrait=False):
                     if burn_captions:
                         im = wtb_brand.draw_long_captions(im, chunks, t_now)
                 else:
-                    # Canvas graphics (real maps, 3D container, legacy beats) already carry the channel name.
+                    # Canvas graphics (real maps, 3D container): smooth progressive push-in so maps NEVER sit frozen!
                     im = canvas.frame(t_now, duration, data)
-                    im = caption_frame(im, cues, t_now, portrait)
-                if t_now < 0.18:
+                    if not portrait:
+                        im = _drift(im, t_now / max(0.1, duration), amount=0.14)
+                        if nudge_at is not None:
+                            im = wtb_brand.draw_subscribe_nudge(im, t_now - float(nudge_at))
+                        if show_bug:
+                            im = wtb_brand.draw_channel_bug(im, accent, channel_name)
+                        if burn_captions:
+                            im = wtb_brand.draw_long_captions(im, chunks, t_now)
+                        else:
+                            im = caption_frame(im, cues, t_now, portrait)
+                    else:
+                        im = caption_frame(im, cues, t_now, portrait)
+                if t_now < 0.22 and use_v107:
+                    im = apply_cinema_cut_fx(im, t_now, accent=accent, dur=0.22)
+                elif t_now < 0.18:
                     fade_a = t_now / 0.18
                     im = Image.blend(Image.new("RGB", (w, h), canvas.ink), im, fade_a)
                 encoder.stdin.write(im.tobytes())
@@ -1106,33 +1124,57 @@ def _legacy_sine_soundtrack_unused(path, duration_sec=60.0, style="think_school"
     return path
 
 
-def concatenate(paths, output, music=None, sfx=None, music_volume=0.08, sfx_volume=0.9):
+def concatenate(paths, output, music=None, sfx=None, music_volume=0.08, sfx_volume=0.9, voice_wav=None):
     listing = Path(output).with_suffix(".concat.txt")
     listing.write_text(
         "\n".join("file '" + p.resolve().as_posix().replace("'", "'\\''") + "'" for p in paths),
         encoding="utf-8",
     )
-    if music:
-        inputs = ["-f", "concat", "-safe", "0", "-i", listing, "-stream_loop", "-1", "-i", music]
-        graph = (
-            f"[0:a]asplit=2[voice][side];[1:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,"
-            f"volume={float(music_volume)}[m];"
-            "[m][side]sidechaincompress=threshold=0.015:ratio=8:attack=25:release=350[duck];"
-        )
+    use_master_voice = bool(voice_wav and Path(voice_wav).is_file())
+    if music or sfx:
+        inputs = ["-f", "concat", "-safe", "0", "-i", listing]
+        next_idx = 1
+        if use_master_voice:
+            inputs += ["-i", voice_wav]
+            v_ref = f"[{next_idx}:a]"
+            next_idx += 1
+        else:
+            v_ref = "[0:a]"
+        voice_chain = f"{v_ref}aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,asplit=2[voice][side];"
+        mix_refs = ["[voice]"]
+        graph = voice_chain
+        if music:
+            inputs += ["-stream_loop", "-1", "-i", music]
+            m_idx = next_idx
+            next_idx += 1
+            graph += (
+                f"[{m_idx}:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,"
+                f"volume={float(music_volume)}[m];"
+                "[m][side]sidechaincompress=threshold=0.015:ratio=8:attack=25:release=350[duck];"
+            )
+            mix_refs.append("[duck]")
         if sfx:
             # SFX stem is mixed after the ducking stage, so cues stay audible under narration.
             inputs += ["-i", sfx]
-            graph += (f"[2:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,volume={float(sfx_volume)}[fx];"
-                      "[voice][duck][fx]amix=inputs=3:duration=first:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=9[a]")
-        else:
-            graph += "[voice][duck]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=9[a]"
+            s_idx = next_idx
+            next_idx += 1
+            graph += f"[{s_idx}:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,volume={float(sfx_volume)}[fx];"
+            mix_refs.append("[fx]")
+        graph += f"{''.join(mix_refs)}amix=inputs={len(mix_refs)}:duration=first:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=9[a]"
         run_ff(
             [
                 *inputs,
                 "-filter_complex", graph,
-                "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", output,
+                "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+                "-shortest", "-movflags", "+faststart", output,
             ]
         )
+    elif use_master_voice:
+        run_ff([
+            "-f", "concat", "-safe", "0", "-i", listing, "-i", voice_wav,
+            "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+            "-shortest", "-movflags", "+faststart", output,
+        ])
     else:
         run_ff(["-f", "concat", "-safe", "0", "-i", listing, "-c", "copy", "-movflags", "+faststart", output])
 
