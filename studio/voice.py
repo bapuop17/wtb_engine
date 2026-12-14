@@ -9,13 +9,18 @@ from .common import StudioError, digest, load_json, request, run_ff, save_json
 
 
 def _normalize_tts_text(text):
-    """V100 TTS Normalizer: prevents Kokoro/Edge from misreading acronyms like COP31 as '31 Colombian pesos'."""
+    """V111.1 TTS Normalizer: prevents Kokoro/Edge from misreading acronyms like COP31, UN, EU, IMF, GDP, LNG."""
     import re as _re
     s = str(text or "")
     s = _re.sub(r"\bCOP\s*(\d+)\b", r"Cop \1", s)
     s = _re.sub(r"\bG(\d+)\b", r"G \1", s)
-    s = _re.sub(r"\bUN\b", "U.N.", s)
-    s = _re.sub(r"\bEU\b", "E.U.", s)
+    for acr, spoken in (
+        ("UN", "U.N."), ("EU", "E.U."), ("UK", "U.K."), ("UAE", "U.A.E."),
+        ("IMF", "I.M.F."), ("WTO", "W.T.O."), ("GDP", "G.D.P."),
+        ("LNG", "L.N.G."), ("ICJ", "I.C.J."), ("ICC", "I.C.C."),
+        ("CEO", "C.E.O."), ("AI", "A.I."),
+    ):
+        s = _re.sub(rf"\b{acr}\b", spoken, s)
     return s
 
 
@@ -162,11 +167,17 @@ class Voice:
 
 
 
+_WHISPER_MODEL_CACHE = None
+
+
 def _align_words_whisper(wav_path):
-    """V99 Optional local faster-whisper word-exact timestamp alignment (zero cost, runs if faster-whisper is installed)."""
+    """V99/V111.1 Optional local faster-whisper word-exact timestamp alignment (cached once per run)."""
+    global _WHISPER_MODEL_CACHE
     try:
-        from faster_whisper import WhisperModel
-        model = WhisperModel(os.getenv("WTB_WHISPER_MODEL", "tiny.en"), device="cpu", compute_type="int8")
+        if _WHISPER_MODEL_CACHE is None:
+            from faster_whisper import WhisperModel
+            _WHISPER_MODEL_CACHE = WhisperModel(os.getenv("WTB_WHISPER_MODEL", "tiny.en"), device="cpu", compute_type="int8")
+        model = _WHISPER_MODEL_CACHE
         segments, _ = model.transcribe(str(wav_path), word_timestamps=True)
         out = []
         for seg in segments:
