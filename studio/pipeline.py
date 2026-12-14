@@ -241,13 +241,14 @@ def build(args):
             print(f"Rendering scene {i}/{len(plan['beats'])}", flush=True)
             path = out / (beat["id"] + ".mp4")
             audio = audio_by_id[beat["id"]]
-            render_beat(beat, dossier, audio, path, cfg)
+            actual_dur = render_beat(beat, dossier, audio, path, cfg)
+            beat["duration"] = actual_dur
             segments.append(path)
             for cue in captions(beat["narration"], audio):
                 srt.append(
                     f"{len(srt) + 1}\n{srt_time(elapsed + cue['start'])} --> {srt_time(elapsed + cue['end'])}\n{cue['text']}\n"
                 )
-            elapsed += beat["duration"]
+            elapsed += actual_dur
         (out / "captions.srt").write_text("\n".join(srt), encoding="utf-8")
         final = out / "documentary.mp4"
         music = None
@@ -255,11 +256,15 @@ def build(args):
             music = ROOT / cfg["music_file"]
             if not music.is_file() or not cfg.get("music_credit"):
                 raise StudioError("Music needs an existing file and rights/credit entry")
+        from .audio_engine import build_synced_voice_track, render_sfx_track
+        total_t = sum(float(b["duration"]) for b in plan["beats"])
+        master_voice = None
+        try:
+            master_voice = build_synced_voice_track(plan["beats"], audio_by_id, out / "master_voice.wav")
+        except Exception as exc:
+            report["warnings"].append(f"Master voice sync fallback: {exc}")
         sfx_track = None
         if not cfg.get("music_file") and cfg.get("auto_soundtrack"):
-            from .wtb_brand import build_sfx_events
-            from .audio_engine import render_sfx_track
-            total_t = sum(float(b["duration"]) for b in plan["beats"])
             music = ensure_studio_soundtrack(
                 out / f"score_{plan.get('style', 'think_school')}.wav",
                 max(30.0, total_t + 2.0),
@@ -267,16 +272,20 @@ def build(args):
                 sfx_events=None,
                 is_short=False,
             )
-            if cfg.get("sfx", True):
-                try:
-                    sfx_track = render_sfx_track(out / "sfx_stem.wav", total_t + 2.0, build_sfx_events(plan["beats"]))
-                except Exception as exc:
-                    report["warnings"].append(f"SFX stem skipped: {exc}")
-        if music:
+        if cfg.get("sfx", True):
+            try:
+                from .wtb_brand import build_sfx_events
+                sfx_track = render_sfx_track(out / "sfx_stem.wav", total_t + 2.0, build_sfx_events(plan["beats"]))
+            except Exception as exc:
+                report["warnings"].append(f"SFX stem skipped: {exc}")
+        if music or sfx_track:
             concatenate(segments, final, music, sfx=sfx_track,
-                        music_volume=float(cfg.get("music_volume", 0.12)), sfx_volume=float(cfg.get("sfx_volume", 0.9)))
+                        music_volume=float(cfg.get("music_volume", 0.12)), sfx_volume=float(cfg.get("sfx_volume", 0.9)),
+                        voice_wav=master_voice)
         else:
-            concatenate(segments, final, music)
+            concatenate(segments, final, music, voice_wav=master_voice)
+        if master_voice and Path(master_voice).exists():
+            Path(master_voice).unlink(missing_ok=True)
         make_thumbnail(plan, dossier, out / "thumbnail.jpg")
         qc = check_video(final, plan["beats"], cfg, out / "quality_report.json")
         if not qc["passed"]:
