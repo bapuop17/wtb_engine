@@ -356,6 +356,13 @@
       "title": "Why Serbia's 'Safest' Munitions Plant Just Triggered an Earthquake",
       "style": "bbc_dispatch",
       "utc": "2026-12-14T06:20:20.022757+00:00"
+    },
+    {
+      "topic": "The hunt for missing flight MH370 is back on - but will finding it solve the mystery?",
+      "long_id": "7kGsbgXl2Ms",
+      "title": "MH370: The $70 Million Gamble to Find a Ghost",
+      "style": "think_school",
+      "utc": "2026-12-14T10:05:53.195785+00:00"
     }
   ],
   "uploads": {
@@ -958,6 +965,18 @@
       "video_id": "VJ0EZbi3aII",
       "title": "Why Serbia's 'Safest' Munitions Plant Just Triggered an Earthquake #Shorts",
       "uploaded_utc": "2026-12-14T06:20:23.957931+00:00"
+    },
+    "65a19a8589c755316638-long": {
+      "status": "uploaded",
+      "video_id": "7kGsbgXl2Ms",
+      "title": "MH370: The $70 Million Gamble to Find a Ghost",
+      "uploaded_utc": "2026-12-14T10:05:49.782885+00:00"
+    },
+    "65a19a8589c755316638-short": {
+      "status": "uploaded",
+      "video_id": "HXgQqwbaOnY",
+      "title": "MH370: The $70 Million Gamble to Find a Ghost #Shorts",
+      "uploaded_utc": "2026-12-14T10:05:55.783005+00:00"
     }
   },
   "legacy_titles": [
@@ -1047,6 +1066,7 @@
     "Why Nvidia's China Strategy Angers US Lawmakers",
     "Why Scientists Are Shocked by the 2027 Heat Record",
     "1.7M Passports Stolen: The Changi Breach No One Explained",
-    "Why Ukraine Just Seized a Russian Ship in the Arctic"
+    "Why Ukraine Just Seized a Russian Ship in the Arctic",
+    "Why Serbia's 'Safest' Munitions Plant Just Triggered an Earthquake"
   ]
 }
