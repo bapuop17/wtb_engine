@@ -130,12 +130,22 @@ _FIG_RE = re.compile(
 )
 
 
+_CAL_DATE_RE = re.compile(
+    r"\b(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|"
+    r"Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\.?\s+\d{1,2}(?:st|nd|rd|th)?\b|"
+    r"\b\d{1,2}(?:st|nd|rd|th)?\s+(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|"
+    r"Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\.?\b|"
+    r"\b(?:Article|Section|Chapter|Part|Phase|Clause|Paragraph)\s+\d{1,3}\b",
+    re.I,
+)
+
+
 def find_verified_figure(narration, evidence_text):
     """Return the first spoken figure that also appears in the cited evidence, or None.
 
-    Years (1900-2100) and zero are ignored: they make weak 'giant number' graphics."""
+    Years (1900-2100), calendar day dates ('August 31'), legal sections ('Article 5'), and zero are ignored."""
     ev = numbers_in(evidence_text)
-    text = str(narration or "")
+    text = _CAL_DATE_RE.sub(" ", str(narration or ""))
     for m in _FIG_RE.finditer(text):
         raw = m.group("num").replace(",", "")
         if raw not in ev:
