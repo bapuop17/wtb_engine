@@ -349,6 +349,13 @@
       "title": "Why Ukraine Just Seized a Russian Ship in the Arctic",
       "style": "think_school",
       "utc": "2026-12-13T21:28:24.268132+00:00"
+    },
+    {
+      "topic": "Serbia explosion death toll rises to 14 as thousands still displaced",
+      "long_id": "YBBnU3NzOTs",
+      "title": "Why Serbia's 'Safest' Munitions Plant Just Triggered an Earthquake",
+      "style": "bbc_dispatch",
+      "utc": "2026-12-14T06:20:20.022757+00:00"
     }
   ],
   "uploads": {
@@ -939,6 +946,18 @@
       "video_id": "bttXILjmNuY",
       "title": "Why Ukraine Just Seized a Russian Ship in the Arctic #Shorts",
       "uploaded_utc": "2026-12-13T21:28:27.162944+00:00"
+    },
+    "d24cc066f8f3cfb35a1a-long": {
+      "status": "uploaded",
+      "video_id": "YBBnU3NzOTs",
+      "title": "Why Serbia's 'Safest' Munitions Plant Just Triggered an Earthquake",
+      "uploaded_utc": "2026-12-14T06:20:16.884897+00:00"
+    },
+    "d24cc066f8f3cfb35a1a-short": {
+      "status": "uploaded",
+      "video_id": "VJ0EZbi3aII",
+      "title": "Why Serbia's 'Safest' Munitions Plant Just Triggered an Earthquake #Shorts",
+      "uploaded_utc": "2026-12-14T06:20:23.957931+00:00"
     }
   },
   "legacy_titles": [
@@ -1027,6 +1046,7 @@
     "Nairobi's Water Clock Is Ticking Down",
     "Why Nvidia's China Strategy Angers US Lawmakers",
     "Why Scientists Are Shocked by the 2027 Heat Record",
-    "1.7M Passports Stolen: The Changi Breach No One Explained"
+    "1.7M Passports Stolen: The Changi Breach No One Explained",
+    "Why Ukraine Just Seized a Russian Ship in the Arctic"
   ]
 }

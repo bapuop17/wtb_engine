@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-13T21:28:24.269262+00:00",
-  "last_upload_epoch": 1797197304,
+  "updated_at": "2026-12-14T06:20:20.023910+00:00",
+  "last_upload_epoch": 1797229220,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9422,6 +9422,12 @@
       "title": "Why Ukraine Just Seized a Russian Ship in the Arctic",
       "topic": "How Ukrainians Seized Professor Molchanov, a Russian Research Vessel",
       "published_at": "2026-12-13T21:28:24.269262+00:00"
+    },
+    {
+      "video_id": "YBBnU3NzOTs",
+      "title": "Why Serbia's 'Safest' Munitions Plant Just Triggered an Earthquake",
+      "topic": "Serbia explosion death toll rises to 14 as thousands still displaced",
+      "published_at": "2026-12-14T06:20:20.023910+00:00"
     }
   ]
 }
