@@ -4,7 +4,7 @@ import subprocess
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageOps
 from .common import ffmpeg, save_json
-from .audio_engine import generate_documentary_score, master_video_with_sound_design, render_sfx_track
+from .audio_engine import build_synced_voice_track, generate_documentary_score, master_video_with_sound_design, render_sfx_track
 from . import wtb_brand
 from .render import Canvas, ease, font, wrap, text_block, WHITE, STYLE_THEMES
 
@@ -104,16 +104,11 @@ def render_dedicated_short(short_beats, dossier, audio_by_id, out_mp4, cfg, styl
     voice_concat = out_mp4.with_suffix(".voice.wav")
     score_wav = out_mp4.with_suffix(".score.wav")
 
-    # Concatenate beat voiceovers cleanly into one voice track
-    v_list = out_mp4.with_suffix(".vlist.txt")
-    v_list.write_text(
-        "\n".join("file '" + Path(audio_by_id[b["id"]]["path"]).resolve().as_posix().replace("'", "'\\''") + "'" for b in short_beats),
-        encoding="utf-8",
-    )
-    subprocess.run(
-        [ffmpeg(), "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(v_list), "-ar", "48000", "-ac", "1", "-c:a", "pcm_s16le", str(voice_concat)],
-        check=True,
-    )
+    # V111.1 Sample-exact voice concatenation locked to exact beat durations (zero A/V or caption drift)
+    v_list = None
+    for b in short_beats:
+        b["duration"] = max(1, int(round(float(b["duration"]) * fps))) / float(fps)
+    build_synced_voice_track(short_beats, audio_by_id, voice_concat)
 
     total_dur = sum(float(b["duration"]) for b in short_beats)
     sfx_events = [{"time": 0.05, "kind": "impact_boom", "gain": 0.85}]
@@ -161,6 +156,23 @@ def render_dedicated_short(short_beats, dossier, audio_by_id, out_mp4, cfg, styl
                     stderr=subprocess.DEVNULL,
                 )
 
+            # V111: Preload all beat photos for fast 2.5s vertical multi-shot cuts with face-aware crop & whip-pan FX
+            from .v107_minimal_cinema import apply_cinema_cut_fx, grade_live_backdrop, load_cover_image
+            short_stills = []
+            if decoder is None and beat["visual"].get("kind") in {"photo", "footage"}:
+                p_paths = []
+                if asset.get("kind") == "photo" and asset.get("path") and Path(asset["path"]).exists():
+                    p_paths.append(asset["path"])
+                for ea in beat.get("extra_assets") or []:
+                    ep = ea.get("path") if isinstance(ea, dict) else None
+                    if ea and ea.get("kind") == "photo" and ep and Path(ep).exists() and ep not in p_paths:
+                        p_paths.append(ep)
+                for pp in p_paths[:4]:
+                    try:
+                        short_stills.append(load_cover_image(pp, w, h, overscan=1.12))
+                    except Exception:
+                        pass
+
             try:
                 for f_i in range(nframes):
                     t_local = f_i / float(fps)
@@ -170,7 +182,25 @@ def render_dedicated_short(short_beats, dossier, audio_by_id, out_mp4, cfg, styl
                         raw_f = decoder.stdout.read(frame_bytes)
                         if len(raw_f) == frame_bytes:
                             v_data = raw_f
-                    im = canvas.frame(t_local, dur, v_data)
+                    if short_stills:
+                        n_s = max(1, min(len(short_stills), int(dur // 2.5) or 1))
+                        shot_d = dur / n_s
+                        s_idx = min(n_s - 1, int(t_local / shot_d))
+                        s_loc = t_local - s_idx * shot_d
+                        s_prog = max(0.0, min(1.0, s_loc / max(0.1, shot_d)))
+                        if s_idx % 2 == 1:
+                            s_prog = 1.0 - s_prog
+                        im = grade_live_backdrop(short_stills[s_idx], w, h, s_prog, is_live_video=False, darken=0.22, vignette=0.48, grain_seed=f_i)
+                        if s_loc < 0.20:
+                            im = apply_cinema_cut_fx(im, s_loc, accent=accent, dur=0.20)
+                    else:
+                        im = canvas.frame(t_local, dur, v_data)
+                        if v_data is None and beat["visual"].get("kind") == "globe":
+                            z = 1.0 + 0.15 * min(1.0, t_local / max(0.5, dur))
+                            cw_z, ch_z = int(w / z), int(h / z)
+                            im = im.crop(((w - cw_z) // 2, (h - ch_z) // 2, (w + cw_z) // 2, (h + ch_z) // 2)).resize((w, h), Image.Resampling.BILINEAR)
+                        if t_local < 0.20 and b_idx > 0:
+                            im = apply_cinema_cut_fx(im, t_local, accent=accent, dur=0.20)
                     # Sleek top retention progress bar across full Short duration
                     d = ImageDraw.Draw(im)
                     d.rectangle((0, 0, w, 10), fill=(15, 23, 42))
@@ -179,8 +209,6 @@ def render_dedicated_short(short_beats, dossier, audio_by_id, out_mp4, cfg, styl
                         im = wtb_brand.draw_short_cta(im, t_local, dur, accent, cfg)
                     # Active word-by-word highlighted vertical captions
                     im = draw_shorts_word_highlight_captions(im, cues, t_local, accent_color=(250, 204, 21))
-                    if b_idx > 0 and t_local < 0.14:
-                        im = Image.blend(Image.new("RGB", (w, h), theme["ink"]), im, t_local / 0.14)
                     encoder.stdin.write(im.tobytes())
             finally:
                 if decoder:
