@@ -48,6 +48,64 @@ def anchored(candidate, phrases):
     return any(re.sub(r"[^\w]+", " ", p.lower()).strip() in text for p in phrases if len(p.strip()) >= 3)
 
 
+
+_STUDIO_BLOCK_RE = re.compile(
+    r"\b(wion|dw\s*news|firstpost|gravitas|palki|cnn|al\s*jazeera|bbc\s*news|sky\s*news|"
+    r"france\s*24|msnbc|fox\s*news|ndtv|republic\s*tv|times\s*now|india\s*today|"
+    r"news\s*update|breaking\s*news|live\s*stream|debate|panel|podcast|interview|"
+    r"press\s*conference|newsroom|studio|anchor|full\s*episode|highlights)\b",
+    re.I,
+)
+
+
+def _is_clean_broll_clip(mp4_path):
+    """Rejects TV news-anchor talking-head studios, flat grey bumpers, and ticker-heavy clips."""
+    try:
+        import cv2
+        import numpy as np
+        cap = cv2.VideoCapture(str(mp4_path))
+        total = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
+        if total < 10:
+            cap.release()
+            return False
+        cascade_path = cv2.data.haarcascades + "haarcascade_frontalface_default.xml"
+        face_det = cv2.CascadeClassifier(cascade_path) if Path(cascade_path).exists() else None
+        face_hits = 0
+        flat_hits = 0
+        ticker_hits = 0
+        for frac in (0.20, 0.50, 0.80):
+            cap.set(cv2.CAP_PROP_POS_FRAMES, int(total * frac))
+            ok, bgr = cap.read()
+            if not ok or bgr is None:
+                continue
+            h, w = bgr.shape[:2]
+            gray = cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY)
+            # 1) Reject flat grey/black fade bumpers (like the 00:05 grey screen!)
+            if float(gray.std()) < 16.0:
+                flat_hits += 1
+            # 2) Reject centered talking-head news anchors (large frontal face in studio)
+            if face_det is not None:
+                small = cv2.resize(gray, (480, 270))
+                faces = face_det.detectMultiScale(small, scaleFactor=1.15, minNeighbors=5, minSize=(48, 48))
+                for (fx, fy, fw, fh) in faces:
+                    area_ratio = (fw * fh) / float(480 * 270)
+                    if area_ratio > 0.045 and 0.22 <= (fx + fw * 0.5) / 480.0 <= 0.78:
+                        face_hits += 1
+                        break
+            # 3) Reject solid red/blue/yellow TV news lower-third banner bars in bottom 16%
+            bot = bgr[int(h * 0.84):, :]
+            hsv = cv2.cvtColor(bot, cv2.COLOR_BGR2HSV)
+            high_sat = float((hsv[:, :, 1] > 175).mean())
+            if high_sat > 0.32:
+                ticker_hits += 1
+        cap.release()
+        if face_hits >= 2 or flat_hits >= 2 or ticker_hits >= 2:
+            return False
+        return True
+    except Exception:
+        return True
+
+
 def youtube_event_clips(query, work_dir, max_clips=3):
     """Fetches real event/news footage clips using yt-dlp with android/ios client fallback for cloud runners."""
     yt_dlp_bin = shutil.which("yt-dlp")
@@ -56,7 +114,7 @@ def youtube_event_clips(query, work_dir, max_clips=3):
     clean_q = re.sub(r"[^\w\s-]", " ", str(query or "")).strip()
     if not clean_q:
         return []
-    search_q = f"ytsearch5:{clean_q} news footage"
+    search_q = f"ytsearch8:{clean_q} documentary b-roll aerial footage -anchor -debate -live"
     results = []
     try:
         proc = subprocess.run(
@@ -82,10 +140,12 @@ def youtube_event_clips(query, work_dir, max_clips=3):
         for entry in entries[:max_clips]:
             vid = entry.get("id") or ""
             title = entry.get("title") or clean_q
+            uploader = entry.get("channel") or entry.get("uploader") or "Documentary Footage"
             if not vid or "#shorts" in title.lower():
                 continue
+            if _STUDIO_BLOCK_RE.search(f"{title} {uploader}"):
+                continue
             url = f"https://www.youtube.com/watch?v={vid}"
-            uploader = entry.get("channel") or entry.get("uploader") or "News Broadcast"
             out_raw = Path(work_dir) / f"yt_{vid}.mp4"
             out_clean = Path(work_dir) / f"yt_{vid}_clean.mp4"
             if not out_clean.exists():
@@ -120,6 +180,9 @@ def youtube_event_clips(query, work_dir, max_clips=3):
                     out_clean.unlink(missing_ok=True)
                     continue
             if out_clean.exists() and out_clean.stat().st_size > 50_000:
+                if not _is_clean_broll_clip(out_clean):
+                    out_clean.unlink(missing_ok=True)
+                    continue
                 results.append({
                     "provider": "Broadcast News Clip",
                     "kind": "footage",
@@ -568,7 +631,12 @@ def generate_ai_documentary_scene(prompt_text, work_dir, beat_id="B01"):
         r = _req.get(url, timeout=35, headers={"User-Agent": "WorldTalkBriefStudio/3.0"})
         if r.status_code == 200 and len(r.content) > 20_000:
             im = Image.open(io.BytesIO(r.content)).convert("RGB")
-            im = im.resize((1920, 1080), Image.Resampling.LANCZOS)
+            pw, ph = im.size
+            # Cleanly crop bottom 10% (and matching sides to preserve 16:9) so zero corner watermark survives
+            crop_h = int(ph * 0.90)
+            crop_w = min(pw, int(round(crop_h * 16.0 / 9.0)))
+            x0 = max(0, (pw - crop_w) // 2)
+            im = im.crop((x0, 0, x0 + crop_w, crop_h)).resize((1920, 1080), Image.Resampling.LANCZOS)
             im.save(out_path, quality=93)
             return {
                 "provider": "AI Documentary Illustration",
@@ -1002,7 +1070,8 @@ class Media:
                         continue
             self.cache[key] = found
 
-        candidates = [a for a in self.cache[key] if self.uses.get(a["url"], 0) < self.cfg.get("max_same_asset_uses", 2)]
+        fresh_cands = [a for a in self.cache[key] if self.uses.get(a["url"], 0) == 0]
+        candidates = fresh_cands if fresh_cands else [a for a in self.cache[key] if self.uses.get(a["url"], 0) < self.cfg.get("max_same_asset_uses", 2)]
         anc = [a for a in candidates if anchored(a, must_inc)]
         pool = anc if anc else candidates
 
