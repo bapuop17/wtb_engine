@@ -370,6 +370,13 @@
       "title": "Why This Impossible Cyclone Just Broke Earth's Rules",
       "style": "think_school",
       "utc": "2026-12-15T04:47:48.746291+00:00"
+    },
+    {
+      "topic": "Did Russia really try to hack the UK’s energy network, and how do we know?",
+      "long_id": "l4UtpN6hLlY",
+      "title": "Why Russia Just Targeted the UK Energy Grid",
+      "style": "nitish_rajput",
+      "utc": "2026-12-15T10:01:39.411876+00:00"
     }
   ],
   "uploads": {
@@ -996,6 +1003,18 @@
       "video_id": "22DspM34BVY",
       "title": "Why This Impossible Cyclone Just Broke Earth's Rules #Shorts",
       "uploaded_utc": "2026-12-15T04:47:54.419789+00:00"
+    },
+    "4a45dc24644ff6b84d3d-long": {
+      "status": "uploaded",
+      "video_id": "l4UtpN6hLlY",
+      "title": "Why Russia Just Targeted the UK Energy Grid",
+      "uploaded_utc": "2026-12-15T10:01:34.872330+00:00"
+    },
+    "4a45dc24644ff6b84d3d-short": {
+      "status": "uploaded",
+      "video_id": "SHvWZxx9g5g",
+      "title": "Why Russia Just Targeted the UK Energy Grid #Shorts",
+      "uploaded_utc": "2026-12-15T10:01:43.596333+00:00"
     }
   },
   "legacy_titles": [
@@ -1087,6 +1106,7 @@
     "1.7M Passports Stolen: The Changi Breach No One Explained",
     "Why Ukraine Just Seized a Russian Ship in the Arctic",
     "Why Serbia's 'Safest' Munitions Plant Just Triggered an Earthquake",
-    "MH370: The $70 Million Gamble to Find a Ghost"
+    "MH370: The $70 Million Gamble to Find a Ghost",
+    "Why This Impossible Cyclone Just Broke Earth's Rules"
   ]
 }

@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-15T04:47:48.747763+00:00",
-  "last_upload_epoch": 1797310068,
+  "updated_at": "2026-12-15T10:01:39.413107+00:00",
+  "last_upload_epoch": 1797328899,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9440,6 +9440,12 @@
       "title": "Why This Impossible Cyclone Just Broke Earth's Rules",
       "topic": "Tropical cyclone in Indian Ocean makes meteorological history",
       "published_at": "2026-12-15T04:47:48.747763+00:00"
+    },
+    {
+      "video_id": "l4UtpN6hLlY",
+      "title": "Why Russia Just Targeted the UK Energy Grid",
+      "topic": "Did Russia really try to hack the UK’s energy network, and how do we know?",
+      "published_at": "2026-12-15T10:01:39.413107+00:00"
     }
   ]
 }
