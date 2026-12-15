@@ -363,6 +363,13 @@
       "title": "MH370: The $70 Million Gamble to Find a Ghost",
       "style": "think_school",
       "utc": "2026-12-14T10:05:53.195785+00:00"
+    },
+    {
+      "topic": "Tropical cyclone in Indian Ocean makes meteorological history",
+      "long_id": "OOkGISajJqE",
+      "title": "Why This Impossible Cyclone Just Broke Earth's Rules",
+      "style": "think_school",
+      "utc": "2026-12-15T04:47:48.746291+00:00"
     }
   ],
   "uploads": {
@@ -977,6 +984,18 @@
       "video_id": "HXgQqwbaOnY",
       "title": "MH370: The $70 Million Gamble to Find a Ghost #Shorts",
       "uploaded_utc": "2026-12-14T10:05:55.783005+00:00"
+    },
+    "8d4d9dfb9b0ac0cfb1ba-long": {
+      "status": "uploaded",
+      "video_id": "OOkGISajJqE",
+      "title": "Why This Impossible Cyclone Just Broke Earth's Rules",
+      "uploaded_utc": "2026-12-15T04:47:45.417651+00:00"
+    },
+    "8d4d9dfb9b0ac0cfb1ba-short": {
+      "status": "uploaded",
+      "video_id": "22DspM34BVY",
+      "title": "Why This Impossible Cyclone Just Broke Earth's Rules #Shorts",
+      "uploaded_utc": "2026-12-15T04:47:54.419789+00:00"
     }
   },
   "legacy_titles": [
@@ -1067,6 +1086,7 @@
     "Why Scientists Are Shocked by the 2027 Heat Record",
     "1.7M Passports Stolen: The Changi Breach No One Explained",
     "Why Ukraine Just Seized a Russian Ship in the Arctic",
-    "Why Serbia's 'Safest' Munitions Plant Just Triggered an Earthquake"
+    "Why Serbia's 'Safest' Munitions Plant Just Triggered an Earthquake",
+    "MH370: The $70 Million Gamble to Find a Ghost"
   ]
 }
