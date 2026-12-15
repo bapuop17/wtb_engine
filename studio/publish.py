@@ -10,30 +10,31 @@ from .common import ROOT, StudioError, digest, load_json, save_json
 
 def description(plan,dossier,beats,assets,credits_url,linked_long=None,cfg=None):
     from .wtb_brand import channel
+    import re as _re
     ch=channel(cfg)
-    head=[plan["summary"],""]
+    summary=str(plan.get("summary") or plan.get("title") or "").strip()
+    head=[summary,""]
     if linked_long:head += ["▶ Watch the full video: "+linked_long,""]
-    head += [f"{ch['name']} | Global stories, clearly explained.",
-             f"🔔 Subscribe for the next story: https://www.youtube.com/{ch['handle']}?sub_confirmation=1",""]
+    head += [f"{ch['name']} | {ch['tagline']}",
+             f"🔔 Subscribe for the next deep dive: https://www.youtube.com/{ch['handle']}?sub_confirmation=1",""]
     chapters=[]
     elapsed=0
     seen=set()
     for b in beats:
-        if b["chapter"] not in seen:
-            seconds=int(elapsed);chapters.append(f"{seconds//60:02}:{seconds%60:02} {b['chapter']}")
-            seen.add(b["chapter"])
-        elapsed+=b["duration"]
-    tail=["", "Complete media credits, licenses and research: "+credits_url,
-          "Archive and stock images are labeled as context; they are not authenticated footage of the reported event.",
-          "Narration is synthesized. Graphics are explanatory. AI-assisted evidence checks can make mistakes.",
-          "", "#WorldTalkBrief #Explained #WorldNews"]
-    sources=[f"{s['id']} {s['url']}" for s in dossier["sources"]]
-    # Never fail a finished render on description length: drop source lines (they stay on the credits page).
-    while True:
-        lines=head+chapters+(["", "Research sources:"]+sources if sources else [])+tail
-        text="\n".join(lines)
-        if len(text)<=4900 or not sources:break
-        sources=sources[:-1]
+        chap=str(b.get("chapter") or "").strip()
+        if chap and chap not in seen:
+            seconds=int(elapsed);chapters.append(f"{seconds//60:02}:{seconds%60:02} {chap}")
+            seen.add(chap)
+        elapsed+=float(b.get("duration") or 0.0)
+    extra_tags=[]
+    for t in (plan.get("tags") or [])[:5]:
+        clean="".join(_re.findall(r"[A-Za-z0-9]+", str(t)))
+        if clean and clean.lower() not in {"worldtalkbrief","explained","worldnews","bbc","reuters","cnn"}:
+            extra_tags.append("#"+clean)
+    hashtags=" ".join(["#WorldTalkBrief","#Explained","#WorldNews"]+extra_tags[:4])
+    tail=["", "What is your take on this story? Share your thoughts in the comments below.", "", hashtags]
+    lines=head+(chapters if len(chapters)>=2 else [])+tail
+    text="\n".join(lines).strip()
     if len(text)>4900:text=text[:4900]
     return text
 

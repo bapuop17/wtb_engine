@@ -380,12 +380,12 @@ def _draw_cursor(d, x, y, s, alpha):
 # Outro end-card (long-form) and Shorts CTA
 # ---------------------------------------------------------------------------
 OUTRO_LINES = [
-    "That is the full picture for now. If this breakdown helped you, subscribe to {name} and turn on notifications, "
-    "so you never miss the next story. All our sources are linked in the description.",
-    "And that is where this story stands today. Subscribe to {name} for clear, sourced explainers on the stories "
-    "shaping our world, and check the description for every source we used.",
-    "That is the brief. If you learned something new, hit subscribe and join {name} for the next deep dive. "
-    "Every source is linked below, so you can check the facts yourself.",
+    "That is the full picture for now. If this breakdown helped you, subscribe to {name} and turn on notifications "
+    "so you never miss the next deep dive.",
+    "And that is where this story stands today. Subscribe to {name} for clear, sharp explainers on the biggest "
+    "stories shaping our world.",
+    "That is the brief. If you learned something new, hit subscribe and join {name} for the next episode, "
+    "and let us know your thoughts in the comments below.",
 ]
 SHORT_CTA_LINES = [
     "Want the full story? The complete video is on {name}. Tap our channel name below to watch it.",

@@ -33,7 +33,7 @@ STYLE_THEMES = {
         "panel": (20, 30, 46),
         "accent": (225, 29, 72),
         "secondary": (56, 189, 248),
-        "badge": "BBC GLOBAL DISPATCH • LIVE",
+        "badge": "WORLD TALK BRIEF • GLOBAL DISPATCH",
     },
     "think_school": {
         "ink": (9, 18, 32),
@@ -218,33 +218,21 @@ class Canvas:
                 for e in self.facts[fid]["evidence"]:
                     if e["source_id"] not in source_ids:
                         source_ids.append(e["source_id"])
-        names = "  •  ".join(self.sources[x].get("domain", x) for x in source_ids[:3] if x in self.sources)
-        if not names:
-            names = "VERIFIED BROADCAST DOSSIER"
-        asset = self.beat.get("asset")
-        label = (
-            asset["label"]
-            if asset
-            else {
-                "chart": "VERIFIED DATA SCALE",
-                "stat_callout": "KEY IMPACT METRICS",
-                "actor_split": "HEAD-TO-HEAD STRATEGIC COMPARISON",
-                "evidence_board": "FORENSIC EVIDENCE NETWORK",
-                "evidence": "PRIMARY SOURCE RECORD",
-                "timeline": "DOCUMENTED CHRONOLOGY",
-                "diagram": "CAUSAL MECHANISM CHAIN",
-                "globe": "208-COUNTRY TACTICAL CARTOGRAPHY",
-                "model3d": "3D TELEMETRY MODEL",
-            }.get(kind, "VERIFIED SOURCE RECORD")
-        )
+        label = {
+            "chart": "DATA ANALYSIS",
+            "stat_callout": "KEY FIGURES",
+            "actor_split": "STRATEGIC COMPARISON",
+            "evidence_board": "INVESTIGATION BRIEF",
+            "evidence": "KEY RECORD",
+            "timeline": "TIMELINE",
+            "diagram": "HOW IT WORKS",
+            "globe": "GLOBAL MAP",
+            "model3d": "3D MODEL",
+        }.get(kind, "SPECIAL REPORT")
         if self.portrait:
-            # Shorts: the bottom ~20% is covered by YouTube's title/channel UI, so credit sits above the captions.
-            text_block(layer, f"{label}  |  {names}", (p, int(h * 0.655), w - p * 2, int(h * 0.03)), 17 * s, self.secondary, True, 1)
+            text_block(layer, f"WORLD TALK BRIEF  •  {label}", (p, int(h * 0.655), w - p * 2, int(h * 0.03)), 17 * s, self.secondary, True, 1)
             return layer
-        text_block(layer, f"{label}   |   SOURCES: {names}", (p, int(h * 0.935), w - p * 2, int(h * 0.045)), 18 * s, self.secondary, True, 1)
-        if asset and asset.get("creator"):
-            credit = f"{asset['creator'][:80]} ({asset.get('license', 'Verified')})"
-            text_block(layer, credit, (p, int(h * 0.895), w - p * 2, int(h * 0.035)), 16 * s, MUTED, False, 1)
+        text_block(layer, f"WORLD TALK BRIEF  •  {label}", (p, int(h * 0.935), w - p * 2, int(h * 0.045)), 18 * s, self.secondary, True, 1)
         return layer
 
     def _camera_shot(self, img_src, local_t, shot_dur, shot_idx):
@@ -960,7 +948,7 @@ def _drift(im, progress, amount=0.025):
     w, h = im.size
     cw, ch = int(w / z), int(h / z)
     x0, y0 = (w - cw) // 2, (h - ch) // 2
-    return im.crop((x0, y0, x0 + cw, y0 + ch)).resize((w, h), Image.Resampling.BILINEAR)
+    return im.crop((x0, y0, x0 + cw, y0 + ch)).resize((w, h), Image.Resampling.BICUBIC)
 
 
 def render_beat(beat, dossier, audio, out, cfg, portrait=False):

@@ -7,7 +7,7 @@
   "width": 1920,
   "height": 1080,
   "fps": 24,
-  "crf": 19,
+  "crf": 18,
   "preset": "fast",
   "run_minutes": 155,
   "max_ai_calls": 250,
@@ -35,6 +35,6 @@
   "sfx": true,
   "music_volume": 0.12,
   "sfx_volume": 0.9,
-  "max_vision_checks": 14,
+  "max_vision_checks": 24,
   "legacy_gate_hacks": false
 }

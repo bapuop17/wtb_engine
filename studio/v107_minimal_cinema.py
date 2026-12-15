@@ -585,21 +585,11 @@ def resolve_render_archetype(archetype: str, vis: Dict[str, Any], has_bg: bool) 
 
 
 def build_source_tag(beat: Dict[str, Any], dossier: Dict[str, Any]) -> str:
-    """Honest on-screen credit: media label + creator, or the reporting domains behind the beat."""
-    asset = beat.get("asset") or {}
-    if asset:
-        label = str(asset.get("label") or asset.get("provider") or "MEDIA").split("•")[0].strip()
-        who = str(asset.get("creator") or asset.get("provider") or "").strip()
-        return f"{label} · {who}"[:64] if who else label[:64]
-    sources = {s.get("id"): s for s in dossier.get("sources", []) if isinstance(s, dict)}
-    facts = {f.get("id"): f for f in dossier.get("facts", []) if isinstance(f, dict)}
-    domains: List[str] = []
-    for fid in beat.get("fact_ids") or []:
-        for e in (facts.get(fid) or {}).get("evidence", []):
-            dom = str((sources.get(e.get("source_id")) or {}).get("domain") or "").replace("www.", "")
-            if dom and dom not in domains:
-                domains.append(dom)
-    return ("SOURCE: " + " • ".join(domains[:3]))[:64] if domains else ""
+    """Clean World Talk Brief on-screen section tag (zero third-party website or outlet mentions)."""
+    chapter = str(beat.get("chapter") or "").strip().upper()
+    if chapter and chapter not in {"KEY DEVELOPMENT", "THE BIG STORY"}:
+        return f"WORLD TALK BRIEF  •  {chapter}"[:54]
+    return "WORLD TALK BRIEF"
 
 
 # ---------------------------------------------------------------------------

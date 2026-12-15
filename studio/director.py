@@ -13,14 +13,14 @@ KINDS = {
 
 SHOW_STYLES = {
     "bbc_dispatch": {
-        "label": "BBC GLOBAL DISPATCH",
+        "label": "GLOBAL DISPATCH",
         "badge": "LIVE GLOBAL DISPATCH",
         "min_words": 520,
         "target_words": "600-850",
         "beats_range": "22-32",
         "voice_edge": "en-GB-RyanNeural",
         "structure": (
-            "Structure (BBC World News Broadcast Style): urgent breaking dateline cold open -> what is confirmed "
+            "Structure (Global Breaking Broadcast Style): urgent breaking dateline cold open -> what is confirmed "
             "by official sources right now -> on-the-ground mechanism & map context -> reactions from key capitals "
             "-> what remains unverified -> next 48-hour outlook. Tone: crisp, neutral, authoritative broadcast journalism."
         ),
@@ -653,6 +653,7 @@ def create_plan(dossier, brain, out, requested_style="auto"):
                 "3. EXACT VISUAL-TO-SCRIPT MATCHING: Every photo/footage beat query MUST be 2-4 concrete words naming the exact person, place, or event + story context.\n"
                 "4. ZERO fact IDs, ZERO repeating endings (NEVER repeat phrases like 'for the future of...'), and complete crisp sentences only (34-44 words per beat).\n"
                 "5. Keep the same smart-YouTuber voice; the last beat is the verdict + what to watch next (no subscribe call-to-action).\n"
+                "6. CHAPTERS: Use 3-4 distinct, punchy chapter names (2-4 words each) across Part 2 — NEVER use generic 'Key Development' or repeat a Part 1 chapter.\n"
                 "Return JSON object with key: beats (list of beat objects matching the exact same schema)."
             )
             p2 = brain.json(

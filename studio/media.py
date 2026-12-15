@@ -52,8 +52,15 @@ def anchored(candidate, phrases):
 _STUDIO_BLOCK_RE = re.compile(
     r"\b(wion|dw\s*news|firstpost|gravitas|palki|cnn|al\s*jazeera|bbc\s*news|sky\s*news|"
     r"france\s*24|msnbc|fox\s*news|ndtv|republic\s*tv|times\s*now|india\s*today|"
+    r"newsnation|abc\s*news|cbs\s*news|nbc\s*news|sunrise|7news|9news|on\s*balance|"
+    r"banfield|cuomo|newsmax|gb\s*news|global\s*news|ctv\s*news|cbc\s*news|euronews|"
+    r"reuters\s*tv|associated\s*press|happening\s*now|"
     r"news\s*update|breaking\s*news|live\s*stream|debate|panel|podcast|interview|"
     r"press\s*conference|newsroom|studio|anchor|full\s*episode|highlights)\b",
+    re.I,
+)
+_PHOTO_GRAPHIC_BLOCK_RE = re.compile(
+    r"\b(infographic|timeline\s+of|bbc\s*news|getty\s*images|alamy|shutterstock|dreamstime|istock|watermark)\b",
     re.I,
 )
 
@@ -106,6 +113,68 @@ def _is_clean_broll_clip(mp4_path):
         return True
 
 
+
+def _probe_video_height(mp4_path):
+    """Returns native pixel height of a downloaded video clip (0 if unreadable)."""
+    try:
+        import cv2
+        cap = cv2.VideoCapture(str(mp4_path))
+        h = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT) or 0)
+        cap.release()
+        return h
+    except Exception:
+        return 0
+
+
+def _is_sharp_hd_image(pil_im, min_w=1280, min_h=720, min_sharpness=24.0):
+    """Strict HD + sharpness gate: rejects sub-720p thumbnails and blurry upscaled images."""
+    w, h = pil_im.size
+    if w < min_w or h < min_h:
+        return False
+    # Reject ultra-narrow banners or extreme vertical slivers that look pixelated when cropped to 16:9
+    aspect = w / max(1.0, float(h))
+    if aspect < 0.75 or aspect > 2.8:
+        return False
+    try:
+        import cv2
+        import numpy as np
+        sample = np.array(pil_im.resize((640, 360), Image.Resampling.BILINEAR).convert("L"), dtype=np.uint8)
+        lap_var = float(cv2.Laplacian(sample, cv2.CV_64F).var())
+        if lap_var < min_sharpness:
+            return False
+    except Exception:
+        pass
+    return True
+
+
+def _score_candidate(cand, query, must_inc, narration=""):
+    """Scores candidate by strict script accuracy + native 1080p HD resolution."""
+    cap = re.sub(r"[^\w]+", " ", (str(cand.get("caption") or "") + " " + str(cand.get("url") or "")).lower())
+    score = 0
+    for p in (must_inc or []):
+        pl = re.sub(r"[^\w]+", " ", str(p).lower()).strip()
+        if len(pl) >= 3 and pl in cap:
+            score += 45
+    q_kws = [w.lower() for w in re.findall(r"[A-Za-z0-9]{4,}", str(query or ""))]
+    for kw in q_kws[:6]:
+        if kw in cap:
+            score += 14
+    # Proper nouns / key nouns from narration
+    nar_kws = [w.lower() for w in re.findall(r"\b[A-Z][a-z]{3,}\b", str(narration or ""))]
+    for kw in set(nar_kws[:8]):
+        if kw in cap:
+            score += 10
+    w = int(cand.get("width") or 0)
+    h = int(cand.get("height") or 0)
+    if w >= 1800 and h >= 1000:
+        score += 40  # True 1080p+ priority!
+    elif w >= 1280 and h >= 720:
+        score += 18  # Crisp 720p+ HD
+    elif w and h and (w < 1280 or h < 720):
+        score -= 80  # Penalize low-res metadata
+    return score
+
+
 def youtube_event_clips(query, work_dir, max_clips=3):
     """Fetches real event/news footage clips using yt-dlp with android/ios client fallback for cloud runners."""
     yt_dlp_bin = shutil.which("yt-dlp")
@@ -154,7 +223,7 @@ def youtube_event_clips(query, work_dir, max_clips=3):
                         [
                             yt_dlp_bin, "--no-warnings", "--no-playlist",
                             "--extractor-args", "youtube:player_client=android,ios,web",
-                            "-f", "bestvideo[height<=1080][height>=480][ext=mp4]/best[height<=1080][ext=mp4]/best",
+                            "-f", "bestvideo[height>=1080][height<=2160][ext=mp4]/bestvideo[height>=720][height<=1080][ext=mp4]/best[height>=720][ext=mp4]",
                             "--download-sections", "*00:08-00:22",
                             "--force-keyframes-at-cuts",
                             "-o", str(out_raw),
@@ -162,14 +231,18 @@ def youtube_event_clips(query, work_dir, max_clips=3):
                         ],
                         capture_output=True, text=True, timeout=45,
                     )
-                    if dl.returncode != 0 or not out_raw.exists() or out_raw.stat().st_size < 50_000:
+                    if dl.returncode != 0 or not out_raw.exists() or out_raw.stat().st_size < 80_000:
+                        out_raw.unlink(missing_ok=True)
+                        continue
+                    raw_h = _probe_video_height(out_raw)
+                    if raw_h and raw_h < 720:
                         out_raw.unlink(missing_ok=True)
                         continue
                     run_ff(
                         [
                             "-i", str(out_raw), "-an", "-t", "12",
-                            "-vf", "crop=iw:ih*0.84:0:ih*0.04,scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,fps=24",
-                            "-c:v", "libx264", "-preset", "fast", "-crf", "20", "-pix_fmt", "yuv420p",
+                            "-vf", "crop=iw:ih*0.88:0:ih*0.03,scale=1920:1080:flags=lanczos:force_original_aspect_ratio=increase,crop=1920:1080,unsharp=5:5:0.45:3:3:0.0,fps=24",
+                            "-c:v", "libx264", "-preset", "fast", "-crf", "18", "-pix_fmt", "yuv420p",
                             str(out_clean),
                         ],
                         timeout=60,
@@ -219,7 +292,9 @@ def ddgs_news_photos(query, max_results=12):
             low_meta = (title + " " + img_url + " " + page_url).lower()
             if any(bad in dom for bad in BAD_IMG_DOMAINS) or any(jt in low_meta for jt in JUNK_MEDIA_TERMS):
                 continue
-            if w and h and (w < 380 or h < 300):
+            if _PHOTO_GRAPHIC_BLOCK_RE.search(low_meta) or "ichef.bbci.co.uk" in dom:
+                continue
+            if w and h and (w < 1280 or h < 720):
                 continue
             results.append({
                 "provider": "News Photo Archive",
@@ -232,6 +307,8 @@ def ddgs_news_photos(query, max_results=12):
                 "license_url": page_url,
                 "date": "recent",
                 "label": "EVENT PHOTO",
+                "width": w,
+                "height": h,
             })
     except Exception:
         pass
@@ -267,7 +344,7 @@ def serper_google_images(query, max_results=10):
             low_meta = (title + " " + img_url + " " + page_url).lower()
             if any(bad in dom for bad in BAD_IMG_DOMAINS) or any(jt in low_meta for jt in JUNK_MEDIA_TERMS):
                 continue
-            if w and h and (w < 420 or h < 300):
+            if w and h and (w < 1280 or h < 720):
                 continue
             results.append({
                 "provider": "Google Images (Serper)",
@@ -281,9 +358,12 @@ def serper_google_images(query, max_results=10):
                 "license_url": page_url,
                 "date": "recent",
                 "label": f"GOOGLE NEWS PHOTO • {title.upper()[:26]}",
+                "width": w,
+                "height": h,
             })
     except Exception:
         pass
+    results.sort(key=lambda x: (int(x.get("width") or 0) >= 1800, int(x.get("width") or 0) * int(x.get("height") or 0)), reverse=True)
     return results
 
 
@@ -302,7 +382,7 @@ def serper_google_videos(query, work_dir, max_clips=2):
             "POST",
             "https://google.serper.dev/videos",
             headers={"X-API-KEY": api_key, "Content-Type": "application/json"},
-            json={"q": f"{clean_q} news report footage", "num": 8},
+            json={"q": f"{clean_q} documentary b-roll aerial footage -anchor -debate -live", "num": 10},
             timeout=15,
             retries=1,
         ).json()
@@ -313,7 +393,8 @@ def serper_google_videos(query, work_dir, max_clips=2):
             title = str(item.get("title") or clean_q).strip()
             if not link.startswith("http") or "#shorts" in title.lower():
                 continue
-            if any(jt in title.lower() for jt in JUNK_MEDIA_TERMS):
+            ch_name = str(item.get("channel") or item.get("source") or "").strip()
+            if any(jt in title.lower() for jt in JUNK_MEDIA_TERMS) or _STUDIO_BLOCK_RE.search(f"{title} {ch_name} {link}"):
                 continue
             vid_key = digest(link)
             out_raw = Path(work_dir) / f"sv_{vid_key}.mp4"
@@ -324,7 +405,7 @@ def serper_google_videos(query, work_dir, max_clips=2):
                         [
                             yt_dlp_bin, "--no-warnings", "--no-playlist",
                             "--extractor-args", "youtube:player_client=tv_embedded,mweb,android",
-                            "-f", "bestvideo[height<=1080][height>=360][ext=mp4]/best[height<=1080][ext=mp4]/best",
+                            "-f", "bestvideo[height>=1080][height<=2160][ext=mp4]/bestvideo[height>=720][height<=1080][ext=mp4]/best[height>=720][ext=mp4]",
                             "--download-sections", "*00:08-00:20",
                             "--force-keyframes-at-cuts",
                             "-o", str(out_raw),
@@ -332,14 +413,18 @@ def serper_google_videos(query, work_dir, max_clips=2):
                         ],
                         capture_output=True, text=True, timeout=40,
                     )
-                    if dl.returncode != 0 or not out_raw.exists() or out_raw.stat().st_size < 40_000:
+                    if dl.returncode != 0 or not out_raw.exists() or out_raw.stat().st_size < 80_000:
+                        out_raw.unlink(missing_ok=True)
+                        continue
+                    raw_h = _probe_video_height(out_raw)
+                    if raw_h and raw_h < 720:
                         out_raw.unlink(missing_ok=True)
                         continue
                     run_ff(
                         [
                             "-i", str(out_raw), "-an", "-t", "11",
-                            "-vf", "crop=iw:ih*0.84:0:ih*0.04,scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,fps=24",
-                            "-c:v", "libx264", "-preset", "fast", "-crf", "20", "-pix_fmt", "yuv420p",
+                            "-vf", "crop=iw:ih*0.88:0:ih*0.03,scale=1920:1080:flags=lanczos:force_original_aspect_ratio=increase,crop=1920:1080,unsharp=5:5:0.45:3:3:0.0,fps=24",
+                            "-c:v", "libx264", "-preset", "fast", "-crf", "18", "-pix_fmt", "yuv420p",
                             str(out_clean),
                         ],
                         timeout=60,
@@ -350,6 +435,9 @@ def serper_google_videos(query, work_dir, max_clips=2):
                     out_clean.unlink(missing_ok=True)
                     continue
             if out_clean.exists() and out_clean.stat().st_size > 40_000:
+                if not _is_clean_broll_clip(out_clean):
+                    out_clean.unlink(missing_ok=True)
+                    continue
                 results.append({
                     "provider": "Google News Video (Serper)",
                     "kind": "footage",
@@ -547,7 +635,7 @@ def wikipedia_entity_photos(query, max_results=5):
             if not img_url or img_url.lower().endswith((".svg", ".tif", ".tiff", ".webp")):
                 continue
             w, h = int(orig.get("width") or 0), int(orig.get("height") or 0)
-            if w and h and (w < 380 or h < 280):
+            if w and h and (w < 1280 or h < 720):
                 continue
             title = str(pg.get("title") or clean_q).strip()
             page_url = pg.get("fullurl") or f"https://en.wikipedia.org/wiki/{title.replace(' ', '_')}"
@@ -576,7 +664,7 @@ def generate_ai_documentary_scene(prompt_text, work_dir, beat_id="B01"):
         return None
     full_prompt = (
         f"Editorial documentary photojournalism, 35mm cinema still, {clean_p}, "
-        "dramatic natural lighting, sharp focus, 16:9 widescreen, no text, no watermark, realistic Reuters BBC News style"
+        "dramatic natural lighting, sharp focus, 16:9 widescreen, no text, no watermark, cinematic documentary photography style"
     )
     out_path = Path(work_dir) / f"ai_{digest(beat_id + full_prompt)}.jpg"
     if out_path.exists() and out_path.stat().st_size > 25_000:
@@ -627,7 +715,7 @@ def generate_ai_documentary_scene(prompt_text, work_dir, beat_id="B01"):
     # 2. Try free Pollinations FLUX endpoint
     try:
         seed = abs(hash(beat_id + clean_p)) % 99999
-        url = f"https://image.pollinations.ai/prompt/{quote(full_prompt)}?width=1280&height=720&nologo=true&seed={seed}"
+        url = f"https://image.pollinations.ai/prompt/{quote(full_prompt)}?width=1920&height=1200&nologo=true&seed={seed}"
         r = _req.get(url, timeout=35, headers={"User-Agent": "WorldTalkBriefStudio/3.0"})
         if r.status_code == 200 and len(r.content) > 20_000:
             im = Image.open(io.BytesIO(r.content)).convert("RGB")
@@ -911,9 +999,9 @@ class Media:
             else:
                 with Image.open(path) as opened:
                     image = opened.convert("RGB")
-                if image.width < 400 or image.height < 260:
+                if not _is_sharp_hd_image(image, min_w=1280, min_h=720):
                     return None
-                image.save(path, quality=94)
+                image.save(path, quality=95)
 
             gray = image.resize((16, 16)).convert("L")
             px = list(gray.getdata())
@@ -987,18 +1075,27 @@ class Media:
                     except Exception:
                         pass
                 self.cache[photo_key] = found
-            for cand in self.cache[photo_key]:
+            nar_ctx = str(beat.get("narration") or "")
+            ranked_extra = sorted(
+                self.cache[photo_key],
+                key=lambda c: _score_candidate(c, alt_q, must_inc, nar_ctx),
+                reverse=True,
+            )
+            for cand in ranked_extra:
                 if len(results) >= count:
                     break
                 if self.uses.get(cand["url"], 0) >= 1:
+                    continue
+                if _score_candidate(cand, alt_q, must_inc, nar_ctx) < 12:
                     continue
                 reg = self._download_and_register(cand, beat["id"], alt_q)
                 if reg:
                     results.append(reg)
 
-        # 3. If still short of 2 visuals, generate a bespoke 1080p AI documentary scene!
+        # 3. If still short of 2 visuals, generate a bespoke true 1920x1080 AI documentary scene matching narration!
         if len(results) < min(2, count):
-            ai_asset = generate_ai_documentary_scene(f"{v.get('headline', '')} — {query}", self.dir, beat["id"])
+            nar_hint = str(beat.get("narration") or "")[:140]
+            ai_asset = generate_ai_documentary_scene(f"{v.get('headline', '')} — {query}. {nar_hint}", self.dir, beat["id"])
             if ai_asset:
                 self.ledger.append(ai_asset)
                 results.append(ai_asset)
@@ -1070,10 +1167,11 @@ class Media:
                         continue
             self.cache[key] = found
 
+        nar_ctx = str(beat.get("narration") or "")
         fresh_cands = [a for a in self.cache[key] if self.uses.get(a["url"], 0) == 0]
         candidates = fresh_cands if fresh_cands else [a for a in self.cache[key] if self.uses.get(a["url"], 0) < self.cfg.get("max_same_asset_uses", 2)]
         anc = [a for a in candidates if anchored(a, must_inc)]
-        pool = anc if anc else candidates
+        pool = sorted(anc if anc else candidates, key=lambda c: _score_candidate(c, query, must_inc, nar_ctx), reverse=True)
 
         vision_checks = 0
         for asset_raw in pool[:6]:
@@ -1095,7 +1193,7 @@ class Media:
                 self.vision_total += 1
                 try:
                     verdict = self.brain.json(
-                        "You are a strict documentary photo editor. Does this image plausibly depict the person, place, object or event in 'query' and 'narration' (a related archive/context photo is acceptable), without heavy watermarks, memes, posters, text-heavy graphics or unrelated content? Return JSON with boolean key pass and string key reason.",
+                        "You are a strict 1080p documentary photo editor. Does this image sharply and accurately depict the exact person, place, object or event in 'query' and 'narration' WITHOUT being blurry/pixelated, a TV news studio anchor, a watermarked photo, a chart/infographic/timeline, or unrelated content? Return JSON with boolean key pass and string key reason.",
                         {"query": query, "narration": str(beat.get("narration", ""))[:220]},
                         image=_jpeg_bytes(reg["path"]),
                     )
