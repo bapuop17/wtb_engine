@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-15T10:01:39.413107+00:00",
-  "last_upload_epoch": 1797328899,
+  "updated_at": "2026-12-16T04:43:13.107666+00:00",
+  "last_upload_epoch": 1797396193,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9446,6 +9446,12 @@
       "title": "Why Russia Just Targeted the UK Energy Grid",
       "topic": "Did Russia really try to hack the UK’s energy network, and how do we know?",
       "published_at": "2026-12-15T10:01:39.413107+00:00"
+    },
+    {
+      "video_id": "CNvEl0BO-2Y",
+      "title": "Cuba's Food System Just Hit Wartime Levels",
+      "topic": "Cuban Agriculture Collapses as U.S. Sanctions Cripple Farms",
+      "published_at": "2026-12-16T04:43:13.107666+00:00"
     }
   ]
 }

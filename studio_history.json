@@ -377,6 +377,13 @@
       "title": "Why Russia Just Targeted the UK Energy Grid",
       "style": "nitish_rajput",
       "utc": "2026-12-15T10:01:39.411876+00:00"
+    },
+    {
+      "topic": "Cuban Agriculture Collapses as U.S. Sanctions Cripple Farms",
+      "long_id": "CNvEl0BO-2Y",
+      "title": "Cuba's Food System Just Hit Wartime Levels",
+      "style": "abhi_niyu",
+      "utc": "2026-12-16T04:43:13.106305+00:00"
     }
   ],
   "uploads": {
@@ -1015,6 +1022,18 @@
       "video_id": "SHvWZxx9g5g",
       "title": "Why Russia Just Targeted the UK Energy Grid #Shorts",
       "uploaded_utc": "2026-12-15T10:01:43.596333+00:00"
+    },
+    "c763881d4d19b1f4cc5d-long": {
+      "status": "uploaded",
+      "video_id": "CNvEl0BO-2Y",
+      "title": "Cuba's Food System Just Hit Wartime Levels",
+      "uploaded_utc": "2026-12-16T04:43:09.401438+00:00"
+    },
+    "c763881d4d19b1f4cc5d-short": {
+      "status": "uploaded",
+      "video_id": "6vOP09XAg34",
+      "title": "Cuba's Food System Just Hit Wartime Levels #Shorts",
+      "uploaded_utc": "2026-12-16T04:43:16.150732+00:00"
     }
   },
   "legacy_titles": [
@@ -1107,6 +1126,7 @@
     "Why Ukraine Just Seized a Russian Ship in the Arctic",
     "Why Serbia's 'Safest' Munitions Plant Just Triggered an Earthquake",
     "MH370: The $70 Million Gamble to Find a Ghost",
-    "Why This Impossible Cyclone Just Broke Earth's Rules"
+    "Why This Impossible Cyclone Just Broke Earth's Rules",
+    "Why Russia Just Targeted the UK Energy Grid"
   ]
 }
