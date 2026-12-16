@@ -384,6 +384,13 @@
       "title": "Cuba's Food System Just Hit Wartime Levels",
       "style": "abhi_niyu",
       "utc": "2026-12-16T04:43:13.106305+00:00"
+    },
+    {
+      "topic": "US envoys Kushner and Witkoff attend largest Ukraine-Russia prisoner swap",
+      "long_id": "IJYvqDdhZ88",
+      "title": "Why Trump's Envoys Just Changed the War",
+      "style": "think_school",
+      "utc": "2026-12-16T17:13:02.981125+00:00"
     }
   ],
   "uploads": {
@@ -1034,6 +1041,18 @@
       "video_id": "6vOP09XAg34",
       "title": "Cuba's Food System Just Hit Wartime Levels #Shorts",
       "uploaded_utc": "2026-12-16T04:43:16.150732+00:00"
+    },
+    "ebeb691a017132b56027-long": {
+      "status": "uploaded",
+      "video_id": "IJYvqDdhZ88",
+      "title": "Why Trump's Envoys Just Changed the War",
+      "uploaded_utc": "2026-12-16T17:12:59.603532+00:00"
+    },
+    "ebeb691a017132b56027-short": {
+      "status": "uploaded",
+      "video_id": "aSIlozcxihc",
+      "title": "Why Trump's Envoys Just Changed the War #Shorts",
+      "uploaded_utc": "2026-12-16T17:13:13.797089+00:00"
     }
   },
   "legacy_titles": [
@@ -1127,6 +1146,7 @@
     "Why Serbia's 'Safest' Munitions Plant Just Triggered an Earthquake",
     "MH370: The $70 Million Gamble to Find a Ghost",
     "Why This Impossible Cyclone Just Broke Earth's Rules",
-    "Why Russia Just Targeted the UK Energy Grid"
+    "Why Russia Just Targeted the UK Energy Grid",
+    "Cuba's Food System Just Hit Wartime Levels"
   ]
 }

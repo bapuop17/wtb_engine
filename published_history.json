@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-16T04:43:13.107666+00:00",
-  "last_upload_epoch": 1797396193,
+  "updated_at": "2026-12-16T17:13:02.982688+00:00",
+  "last_upload_epoch": 1797441182,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9452,6 +9452,12 @@
       "title": "Cuba's Food System Just Hit Wartime Levels",
       "topic": "Cuban Agriculture Collapses as U.S. Sanctions Cripple Farms",
       "published_at": "2026-12-16T04:43:13.107666+00:00"
+    },
+    {
+      "video_id": "IJYvqDdhZ88",
+      "title": "Why Trump's Envoys Just Changed the War",
+      "topic": "US envoys Kushner and Witkoff attend largest Ukraine-Russia prisoner swap",
+      "published_at": "2026-12-16T17:13:02.982688+00:00"
     }
   ]
 }
