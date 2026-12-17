@@ -391,6 +391,13 @@
       "title": "Why Trump's Envoys Just Changed the War",
       "style": "think_school",
       "utc": "2026-12-16T17:13:02.981125+00:00"
+    },
+    {
+      "topic": "The key questions US Commerce Secretary Lutnick could face over Nvidia scandal",
+      "long_id": "3N3vR-SCwg0",
+      "title": "The Nvidia Scandal That Could End Lutnick's Career",
+      "style": "think_school",
+      "utc": "2026-12-17T00:33:16.826428+00:00"
     }
   ],
   "uploads": {
@@ -1053,6 +1060,18 @@
       "video_id": "aSIlozcxihc",
       "title": "Why Trump's Envoys Just Changed the War #Shorts",
       "uploaded_utc": "2026-12-16T17:13:13.797089+00:00"
+    },
+    "40077086dc5c7fe09c41-long": {
+      "status": "uploaded",
+      "video_id": "3N3vR-SCwg0",
+      "title": "The Nvidia Scandal That Could End Lutnick's Career",
+      "uploaded_utc": "2026-12-17T00:33:13.268951+00:00"
+    },
+    "40077086dc5c7fe09c41-short": {
+      "status": "uploaded",
+      "video_id": "wU9K_1a0RwA",
+      "title": "The Nvidia Scandal That Could End Lutnick's Career #Shorts",
+      "uploaded_utc": "2026-12-17T00:33:19.494602+00:00"
     }
   },
   "legacy_titles": [
@@ -1147,6 +1166,7 @@
     "MH370: The $70 Million Gamble to Find a Ghost",
     "Why This Impossible Cyclone Just Broke Earth's Rules",
     "Why Russia Just Targeted the UK Energy Grid",
-    "Cuba's Food System Just Hit Wartime Levels"
+    "Cuba's Food System Just Hit Wartime Levels",
+    "Why Trump's Envoys Just Changed the War"
   ]
 }

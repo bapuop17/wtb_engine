@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-16T17:13:02.982688+00:00",
-  "last_upload_epoch": 1797441182,
+  "updated_at": "2026-12-17T00:33:16.827639+00:00",
+  "last_upload_epoch": 1797467596,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9458,6 +9458,12 @@
       "title": "Why Trump's Envoys Just Changed the War",
       "topic": "US envoys Kushner and Witkoff attend largest Ukraine-Russia prisoner swap",
       "published_at": "2026-12-16T17:13:02.982688+00:00"
+    },
+    {
+      "video_id": "3N3vR-SCwg0",
+      "title": "The Nvidia Scandal That Could End Lutnick's Career",
+      "topic": "The key questions US Commerce Secretary Lutnick could face over Nvidia scandal",
+      "published_at": "2026-12-17T00:33:16.827639+00:00"
     }
   ]
 }
