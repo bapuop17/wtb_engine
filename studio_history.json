@@ -419,6 +419,13 @@
       "title": "Iran's $5.8B Gold Loophole",
       "style": "think_school",
       "utc": "2026-12-17T18:29:50.847440+00:00"
+    },
+    {
+      "topic": "Five countries first to receive cash from UN loss and damage climate fund",
+      "long_id": "uPiF6KtTOWA",
+      "title": "The UN Just Paid Out Its First Climate Cash",
+      "style": "abhi_niyu",
+      "utc": "2026-12-17T22:48:15.766391+00:00"
     }
   ],
   "uploads": {
@@ -1123,6 +1130,18 @@
       "video_id": "DFBI_syuLT0",
       "title": "Iran's $5.8B Gold Loophole",
       "uploaded_utc": "2026-12-17T18:29:47.896162+00:00"
+    },
+    "6e3e1eee603717430e2e-long": {
+      "status": "uploaded",
+      "video_id": "uPiF6KtTOWA",
+      "title": "The UN Just Paid Out Its First Climate Cash",
+      "uploaded_utc": "2026-12-17T22:48:11.849106+00:00"
+    },
+    "6e3e1eee603717430e2e-short": {
+      "status": "uploaded",
+      "video_id": "eI6WpTy0e1A",
+      "title": "The UN Just Paid Out Its First Climate Cash #Shorts",
+      "uploaded_utc": "2026-12-17T22:48:22.445356+00:00"
     }
   },
   "legacy_titles": [
@@ -1221,6 +1240,7 @@
     "Why Trump's Envoys Just Changed the War",
     "The Nvidia Scandal That Could End Lutnick's Career",
     "Europe's €260M Space Gamble",
-    "Why the EU Just Banned TikTok's Infinite Scroll"
+    "Why the EU Just Banned TikTok's Infinite Scroll",
+    "Iran's $5.8B Gold Loophole"
   ]
 }
