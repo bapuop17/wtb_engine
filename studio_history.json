@@ -398,6 +398,13 @@
       "title": "The Nvidia Scandal That Could End Lutnick's Career",
       "style": "think_school",
       "utc": "2026-12-17T00:33:16.826428+00:00"
+    },
+    {
+      "topic": "Europe takes €260m step towards becoming independent space power",
+      "long_id": "evDNu7qr38M",
+      "title": "Europe's €260M Space Gamble",
+      "style": "bbc_dispatch",
+      "utc": "2026-12-17T04:31:52.231550+00:00"
     }
   ],
   "uploads": {
@@ -1072,6 +1079,18 @@
       "video_id": "wU9K_1a0RwA",
       "title": "The Nvidia Scandal That Could End Lutnick's Career #Shorts",
       "uploaded_utc": "2026-12-17T00:33:19.494602+00:00"
+    },
+    "553bcd59a41c8554d94c-long": {
+      "status": "uploaded",
+      "video_id": "evDNu7qr38M",
+      "title": "Europe's €260M Space Gamble",
+      "uploaded_utc": "2026-12-17T04:31:48.246457+00:00"
+    },
+    "553bcd59a41c8554d94c-short": {
+      "status": "uploaded",
+      "video_id": "0KjQwN87KmI",
+      "title": "Europe's €260M Space Gamble #Shorts",
+      "uploaded_utc": "2026-12-17T04:32:01.049657+00:00"
     }
   },
   "legacy_titles": [
@@ -1167,6 +1186,7 @@
     "Why This Impossible Cyclone Just Broke Earth's Rules",
     "Why Russia Just Targeted the UK Energy Grid",
     "Cuba's Food System Just Hit Wartime Levels",
-    "Why Trump's Envoys Just Changed the War"
+    "Why Trump's Envoys Just Changed the War",
+    "The Nvidia Scandal That Could End Lutnick's Career"
   ]
 }

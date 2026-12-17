@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-17T00:33:16.827639+00:00",
-  "last_upload_epoch": 1797467596,
+  "updated_at": "2026-12-17T04:31:52.233294+00:00",
+  "last_upload_epoch": 1797481912,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9464,6 +9464,12 @@
       "title": "The Nvidia Scandal That Could End Lutnick's Career",
       "topic": "The key questions US Commerce Secretary Lutnick could face over Nvidia scandal",
       "published_at": "2026-12-17T00:33:16.827639+00:00"
+    },
+    {
+      "video_id": "evDNu7qr38M",
+      "title": "Europe's €260M Space Gamble",
+      "topic": "Europe takes €260m step towards becoming independent space power",
+      "published_at": "2026-12-17T04:31:52.233294+00:00"
     }
   ]
 }
