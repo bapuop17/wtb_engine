@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-17T04:31:52.233294+00:00",
-  "last_upload_epoch": 1797481912,
+  "updated_at": "2026-12-17T12:47:15.760858+00:00",
+  "last_upload_epoch": 1797511635,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9470,6 +9470,12 @@
       "title": "Europe's €260M Space Gamble",
       "topic": "Europe takes €260m step towards becoming independent space power",
       "published_at": "2026-12-17T04:31:52.233294+00:00"
+    },
+    {
+      "video_id": "z8Tmvtlm92w",
+      "title": "Why the EU Just Banned TikTok's Infinite Scroll",
+      "topic": "TikTok fined €1.9bn and told to stop 'addictive features'",
+      "published_at": "2026-12-17T12:47:15.760858+00:00"
     }
   ]
 }
