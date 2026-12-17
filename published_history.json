@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-17T12:47:15.760858+00:00",
-  "last_upload_epoch": 1797511635,
+  "updated_at": "2026-12-17T18:29:50.848695+00:00",
+  "last_upload_epoch": 1797532190,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9476,6 +9476,12 @@
       "title": "Why the EU Just Banned TikTok's Infinite Scroll",
       "topic": "TikTok fined €1.9bn and told to stop 'addictive features'",
       "published_at": "2026-12-17T12:47:15.760858+00:00"
+    },
+    {
+      "video_id": "DFBI_syuLT0",
+      "title": "Iran's $5.8B Gold Loophole",
+      "topic": "How Iran Uses Billions in Gold to Evade U.S. Sanctions",
+      "published_at": "2026-12-17T18:29:50.848695+00:00"
     }
   ]
 }

@@ -412,6 +412,13 @@
       "title": "Why the EU Just Banned TikTok's Infinite Scroll",
       "style": "think_school",
       "utc": "2026-12-17T12:47:15.759297+00:00"
+    },
+    {
+      "topic": "How Iran Uses Billions in Gold to Evade U.S. Sanctions",
+      "long_id": "DFBI_syuLT0",
+      "title": "Iran's $5.8B Gold Loophole",
+      "style": "think_school",
+      "utc": "2026-12-17T18:29:50.847440+00:00"
     }
   ],
   "uploads": {
@@ -1110,6 +1117,12 @@
       "video_id": "zIxE_SUCgWA",
       "title": "Why the EU Just Banned TikTok's Infinite Scroll #Shorts",
       "uploaded_utc": "2026-12-17T12:47:18.554356+00:00"
+    },
+    "79ba145afbffc8a79249-long": {
+      "status": "uploaded",
+      "video_id": "DFBI_syuLT0",
+      "title": "Iran's $5.8B Gold Loophole",
+      "uploaded_utc": "2026-12-17T18:29:47.896162+00:00"
     }
   },
   "legacy_titles": [
@@ -1207,6 +1220,7 @@
     "Cuba's Food System Just Hit Wartime Levels",
     "Why Trump's Envoys Just Changed the War",
     "The Nvidia Scandal That Could End Lutnick's Career",
-    "Europe's €260M Space Gamble"
+    "Europe's €260M Space Gamble",
+    "Why the EU Just Banned TikTok's Infinite Scroll"
   ]
 }
