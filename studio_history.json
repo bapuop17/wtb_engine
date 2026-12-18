@@ -433,6 +433,13 @@
       "title": "US Bans Chinese Cars Until 2042? Trump's Decision Looms",
       "style": "bbc_dispatch",
       "utc": "2026-12-18T05:14:21.861102+00:00"
+    },
+    {
+      "topic": "Google is ending unrestricted anonymous search after decades",
+      "long_id": "oVGLLrBkXPg",
+      "title": "The End of Anonymous Search: How Google is Changing the Web",
+      "style": "think_school",
+      "utc": "2026-12-18T15:06:08.046268+00:00"
     }
   ],
   "uploads": {
@@ -1161,6 +1168,18 @@
       "video_id": "s2FSKNYVg1c",
       "title": "US Bans Chinese Cars Until 2042? Trump's Decision Looms #Shorts",
       "uploaded_utc": "2026-12-18T05:14:26.167990+00:00"
+    },
+    "ca99f9866a4fd63410c5-long": {
+      "status": "uploaded",
+      "video_id": "oVGLLrBkXPg",
+      "title": "The End of Anonymous Search: How Google is Changing the Web",
+      "uploaded_utc": "2026-12-18T15:06:03.382553+00:00"
+    },
+    "ca99f9866a4fd63410c5-short": {
+      "status": "uploaded",
+      "video_id": "q0vNUDiKnSM",
+      "title": "The End of Anonymous Search: How Google is Changing the Web #Shorts",
+      "uploaded_utc": "2026-12-18T15:06:11.186456+00:00"
     }
   },
   "legacy_titles": [
@@ -1261,6 +1280,7 @@
     "Europe's €260M Space Gamble",
     "Why the EU Just Banned TikTok's Infinite Scroll",
     "Iran's $5.8B Gold Loophole",
-    "The UN Just Paid Out Its First Climate Cash"
+    "The UN Just Paid Out Its First Climate Cash",
+    "US Bans Chinese Cars Until 2042? Trump's Decision Looms"
   ]
 }

@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-18T05:14:21.863411+00:00",
-  "last_upload_epoch": 1797570861,
+  "updated_at": "2026-12-18T15:06:08.047524+00:00",
+  "last_upload_epoch": 1797606368,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9494,6 +9494,12 @@
       "title": "US Bans Chinese Cars Until 2042? Trump's Decision Looms",
       "topic": "US to ban Chinese car sales until at least 2042 if Trump signs bill into law",
       "published_at": "2026-12-18T05:14:21.863411+00:00"
+    },
+    {
+      "video_id": "oVGLLrBkXPg",
+      "title": "The End of Anonymous Search: How Google is Changing the Web",
+      "topic": "Google is ending unrestricted anonymous search after decades",
+      "published_at": "2026-12-18T15:06:08.047524+00:00"
     }
   ]
 }
