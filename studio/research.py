@@ -1,58 +1,93 @@
+import json
+import os
 import re
+import urllib.request
 from datetime import datetime, timezone
 from urllib.parse import urlparse
 from .common import ROOT, StudioError, download, digest, save_json
 
 
-
+# V113: US-First Real-Time Viral & High-Curiosity Topic Discovery
+# 6 rotating daily slots matching cron '0 */4 * * *' (6 Long-Form + 6 Shorts = 12 videos/day):
+# - 2 dedicated daily slots ('us_trending_now') spaced 12 hours apart for peak right-now US viral trends
+# - 4 diverse high-curiosity US-audience categories (Economy/Money, Tech/AI, US Geopolitics/Power, Science/Future)
 CATEGORY_FEEDS = {
-    "geopolitics": {
-        "label": "Geopolitics & World Affairs",
+    "us_trending_now": {
+        "label": "US Real-Time Viral Trends & Breaking Top Stories",
         "voice": "am_michael",
+        "max_age_hours": 36,
+        "serper_query": "breaking news United States trending today",
         "feeds": [
-            "https://feeds.bbci.co.uk/news/world/rss.xml",
-            "https://www.aljazeera.com/xml/rss/all.xml",
-            "https://www.theguardian.com/world/rss",
+            "https://trends.google.com/trending/rss?geo=US",
+            "https://news.google.com/rss?hl=en-US&gl=US&ceid=US:en",
+            "https://news.google.com/rss/headlines/section/topic/NATION?hl=en-US&gl=US&ceid=US:en",
+            "https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml",
+            "https://feeds.npr.org/1001/rss.xml",
         ],
     },
-    "business_economy": {
-        "label": "Global Business & Economy",
+    "us_economy_money": {
+        "label": "US Economy, Wall Street, Jobs & Money",
         "voice": "bm_george",
+        "max_age_hours": 48,
+        "serper_query": "US economy stock market inflation Nvidia Federal Reserve breaking news",
         "feeds": [
-            "https://feeds.bbci.co.uk/news/business/rss.xml",
-            "https://www.theguardian.com/uk/business/rss",
+            "https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=en-US&gl=US&ceid=US:en",
+            "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100003114",
+            "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=10001147",
             "https://rss.nytimes.com/services/xml/rss/nyt/Business.xml",
+            "https://trends.google.com/trending/rss?geo=US",
         ],
     },
-    "science_climate": {
-        "label": "Science, Space & Energy",
-        "voice": "am_adam",
-        "feeds": [
-            "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml",
-            "https://www.theguardian.com/science/rss",
-            "https://rss.nytimes.com/services/xml/rss/nyt/Science.xml",
-        ],
-    },
-    "tech_ai": {
-        "label": "Technology, AI & Cyber",
+    "tech_ai_viral": {
+        "label": "Viral Tech, AI, Big Tech & Cybersecurity",
         "voice": "am_fenrir",
+        "max_age_hours": 48,
+        "serper_query": "AI breakthrough OpenAI Apple Tesla Nvidia SpaceX cybersecurity breaking news",
         "feeds": [
-            "https://feeds.bbci.co.uk/news/technology/rss.xml",
-            "https://www.theguardian.com/uk/technology/rss",
+            "https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=en-US&gl=US&ceid=US:en",
+            "https://www.theverge.com/rss/index.xml",
+            "https://techcrunch.com/feed/",
             "https://rss.nytimes.com/services/xml/rss/nyt/Technology.xml",
+            "https://trends.google.com/trending/rss?geo=US",
         ],
     },
-    "global_society": {
-        "label": "Global Investigations & Society",
-        "voice": "bf_emma",
+    "us_geopolitics_power": {
+        "label": "US Foreign Policy, Pentagon, Defense & Global Power",
+        "voice": "am_michael",
+        "max_age_hours": 48,
+        "serper_query": "United States foreign policy White House Pentagon China Russia Middle East breaking news",
         "feeds": [
+            "https://news.google.com/rss/headlines/section/topic/WORLD?hl=en-US&gl=US&ceid=US:en",
+            "https://news.google.com/rss/headlines/section/topic/NATION?hl=en-US&gl=US&ceid=US:en",
             "https://rss.nytimes.com/services/xml/rss/nyt/World.xml",
-            "https://www.theguardian.com/world/rss",
-            "https://feeds.bbci.co.uk/news/world/rss.xml",
+            "https://rss.nytimes.com/services/xml/rss/nyt/Politics.xml",
+            "https://feeds.npr.org/1004/rss.xml",
+        ],
+    },
+    "science_future_viral": {
+        "label": "Viral Science, Space, Health & Mind-Blowing Discoveries",
+        "voice": "am_adam",
+        "max_age_hours": 60,
+        "serper_query": "NASA SpaceX science discovery medical breakthrough viral mystery news US",
+        "feeds": [
+            "https://news.google.com/rss/headlines/section/topic/SCIENCE?hl=en-US&gl=US&ceid=US:en",
+            "https://news.google.com/rss/headlines/section/topic/HEALTH?hl=en-US&gl=US&ceid=US:en",
+            "https://rss.nytimes.com/services/xml/rss/nyt/Science.xml",
+            "https://www.sciencedaily.com/rss/top/science.xml",
+            "https://feeds.npr.org/1007/rss.xml",
         ],
     },
 }
-CATEGORY_ORDER = ["geopolitics", "business_economy", "science_climate", "tech_ai", "global_society"]
+
+# 6 daily runs = 2 peak-time real-time US trending runs (indices 0 & 3, spaced 12h apart) + 4 diverse viral US pillars
+CATEGORY_ORDER = [
+    "us_trending_now",
+    "us_economy_money",
+    "tech_ai_viral",
+    "us_trending_now",
+    "us_geopolitics_power",
+    "science_future_viral",
+]
 
 
 def pick_rotating_category(history):
@@ -60,14 +95,81 @@ def pick_rotating_category(history):
     key = CATEGORY_ORDER[idx]
     return key, CATEGORY_FEEDS[key]
 
+
 FEEDS = [
-    "https://feeds.bbci.co.uk/news/world/rss.xml",
-    "https://feeds.bbci.co.uk/news/business/rss.xml",
-    "https://www.theguardian.com/world/rss",
-    "https://www.aljazeera.com/xml/rss/all.xml",
-    "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml",
-    "https://rss.nytimes.com/services/xml/rss/nyt/World.xml",
+    "https://trends.google.com/trending/rss?geo=US",
+    "https://news.google.com/rss?hl=en-US&gl=US&ceid=US:en",
+    "https://news.google.com/rss/headlines/section/topic/NATION?hl=en-US&gl=US&ceid=US:en",
+    "https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml",
+    "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100003114",
+    "https://www.theverge.com/rss/index.xml",
+    "https://feeds.npr.org/1001/rss.xml",
 ]
+
+
+# Filter out pure sports box-scores, games/puzzles, coupons, and dry non-US local bureaucratic filler
+_LOW_CTR_FILLER_RE = re.compile(
+    r"\b("
+    r"wordle|connections\s+hint|strands\s+hint|mini\s+crossword|horoscope|"
+    r"betting\s+odds|fantasy\s+football|box\s+score|injury\s+report|starting\s+lineup|"
+    r"powerball\s+numbers|mega\s+millions\s+numbers|winning\s+numbers|"
+    r"best\s+deals|promo\s+code|coupon|black\s+friday\s+sale|amazon\s+sale|"
+    r"uk\s+state\s+pension|parish\s+council|alberta\s+voters|local\s+council\s+vote|"
+    r"un\s+climate\s+fund|climate\s+fund\s+disburs|loss\s+and\s+damage\s+fund"
+    r")\b",
+    re.I,
+)
+
+
+def _clean_headline(title):
+    """Strip trailing ' - Outlet Name' / ' | Outlet Name' from Google News or RSS titles."""
+    t = re.sub(r"\s+", " ", str(title or "")).strip()
+    t = re.sub(r"\s+[-–—|]\s+[A-Z][A-Za-z0-9 .&'’]{1,36}$", "", t).strip()
+    return t
+
+
+def _fetch_serper_us_news(query, num=10):
+    """Fetch fresh past-24h United States top news via Serper.dev when SERPER_API_KEY is available."""
+    api_key = os.getenv("SERPER_API_KEY", "").strip()
+    if not api_key:
+        return []
+    try:
+        payload = json.dumps({
+            "q": query,
+            "gl": "us",
+            "hl": "en",
+            "tbs": "qdr:d",
+            "num": int(num),
+        }).encode("utf-8")
+        req = urllib.request.Request(
+            "https://google.serper.dev/news",
+            data=payload,
+            headers={
+                "X-API-KEY": api_key,
+                "Content-Type": "application/json",
+                "User-Agent": "WorldTalkBrief/1.0",
+            },
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            data = json.loads(resp.read().decode("utf-8", errors="ignore"))
+        out = []
+        for item in (data.get("news") or [])[:num]:
+            title = _clean_headline(item.get("title", ""))
+            link = str(item.get("link", "")).strip()
+            snippet = str(item.get("snippet", "")).strip()
+            if title and link:
+                out.append({
+                    "title": title,
+                    "url": link,
+                    "published": str(item.get("date", "today")),
+                    "summary": snippet,
+                    "source_signal": "serper_us_live_24h",
+                    "trending_traffic": "live_us_news",
+                })
+        return out
+    except Exception:
+        return []
 
 
 def words(text):
@@ -85,51 +187,120 @@ def discover(brain, history, cache):
     import feedparser
     candidates = []
     all_entries = []
+    seen_titles = set()
     previous = [x.get("topic", "") for x in history.get("videos", [])][-80:]
     previous += history.get("legacy_titles", [])
     cat_key, cat_meta = pick_rotating_category(history)
+    max_age_h = int(cat_meta.get("max_age_hours", 48))
     print(f'Category Rotation: {cat_meta["label"]} ({cat_key}) | Voice: {cat_meta["voice"]}', flush=True)
-    active_feeds = list(dict.fromkeys(cat_meta['feeds'] + FEEDS))
+
+    # 1) Optional live 24h US News boost via Serper.dev (direct article URLs + fresh US signals)
+    serper_q = cat_meta.get("serper_query") or "breaking news United States trending today"
+    for entry_obj in _fetch_serper_us_news(serper_q, num=10):
+        t_key = entry_obj["title"].lower()
+        if t_key in seen_titles:
+            continue
+        if any(similar(entry_obj["title"], old) > 0.70 for old in previous):
+            continue
+        seen_titles.add(t_key)
+        all_entries.append(entry_obj)
+        candidates.append(entry_obj)
+
+    # 2) Primary US Google Trends + Google News US + US Editorial RSS feeds
+    active_feeds = list(dict.fromkeys(cat_meta["feeds"] + FEEDS))
     for i, url in enumerate(active_feeds):
         try:
+            is_google_trends = "trends.google.com" in url
             path = download(url, cache / f"feed_{i}.xml", 3_000_000)
             for item in feedparser.parse(path.read_bytes()).entries[:20]:
-                title = getattr(item, "title", "") or item.get("title", "")
-                link = getattr(item, "link", "") or item.get("link", "")
+                raw_title = getattr(item, "title", "") or item.get("title", "")
+                raw_link = getattr(item, "link", "") or item.get("link", "")
+                traffic = str(item.get("ht_approx_traffic", "") or "").strip()
+                news_title = str(item.get("ht_news_item_title", "") or "").strip()
+                news_url = str(item.get("ht_news_item_url", "") or "").strip()
+
+                # For Google Trends US RSS, pair the viral search term with its real news headline & article URL
+                if is_google_trends and news_title:
+                    title = _clean_headline(news_title)
+                    link = news_url or raw_link
+                    summary_extra = f"Trending on Google Trends US ({traffic or 'high search spike'}): {raw_title}. "
+                else:
+                    title = _clean_headline(raw_title)
+                    link = raw_link
+                    summary_extra = f"Google Trends US ({traffic}): " if (is_google_trends and traffic) else ""
+
                 if not title or not link:
                     continue
-                if any(similar(title, old) > 0.73 for old in previous):
+                t_key = title.lower()
+                if t_key in seen_titles:
                     continue
+                if any(similar(title, old) > 0.70 for old in previous):
+                    continue
+                seen_titles.add(t_key)
+
+                clean_summary = re.sub(r"<[^>]+>", " ", str(item.get("summary", ""))).strip()
                 entry_obj = {
                     "title": title,
                     "url": link,
                     "published": item.get("published", "recent"),
-                    "summary": re.sub(r"<[^>]+>", " ", str(item.get("summary", ""))).strip(),
+                    "summary": (summary_extra + clean_summary).strip()[:450],
+                    "source_signal": "google_trends_us" if is_google_trends else ("google_news_us" if "news.google.com" in url else "us_rss"),
+                    "trending_traffic": traffic or ("trending" if is_google_trends else ""),
                 }
                 all_entries.append(entry_obj)
                 dt = item.get("published_parsed")
                 if dt:
                     age = datetime.now(timezone.utc).timestamp() - __import__("calendar").timegm(dt)
-                    if -3600 <= age <= 96 * 3600:
+                    if -3600 <= age <= max_age_h * 3600:
                         candidates.append(entry_obj)
                 else:
                     candidates.append(entry_obj)
         except Exception:
             continue
+
     if not candidates:
-        candidates = all_entries[:15]
+        candidates = all_entries[:25]
     if not candidates:
         raise StudioError("No fresh, non-repeating news candidates; no filler video generated")
+
+    # Soft-filter out low-CTR filler (sports box scores, puzzles, deals, dry non-US bureaucracy) when strong candidates exist
+    high_ctr_candidates = [
+        c for c in candidates
+        if not _LOW_CTR_FILLER_RE.search(f"{c.get('title', '')} {c.get('summary', '')}")
+    ]
+    if len(high_ctr_candidates) >= 5:
+        candidates = high_ctr_candidates
+
+    # Prioritize Google Trends US & live 24h US breaking items near the top of the LLM shortlist
+    signal_rank = {"google_trends_us": 0, "serper_us_live_24h": 1, "google_news_us": 2, "us_rss": 3}
+    candidates.sort(key=lambda c: signal_rank.get(c.get("source_signal", "us_rss"), 3))
+    shortlist = candidates[:28]
+
+    is_viral_slot = (cat_key == "us_trending_now")
+    slot_instruction = (
+        "THIS IS A PEAK REAL-TIME US VIRAL TRENDING SLOT. You MUST pick the single hottest, most-searched, "
+        "curiosity-driving story trending in the United States RIGHT NOW (prefer google_trends_us / serper_us_live_24h "
+        "or major US breaking headlines with massive public interest and millions-of-views YouTube potential)."
+        if is_viral_slot
+        else f"Target category: {cat_meta['label']}. Pick the single highest-curiosity, viral-potential story for a United States YouTube audience."
+    )
+
     choice = brain.json(
-        "Choose ONE well-supported globally relevant documentary topic. Prefer a concrete event "
-        "with an explainable mechanism, human stakes and available real visual material. Avoid rumor-only headlines. "
-        "Do not force a US angle onto local stories. Return {candidate_index: integer, reason: string}.",
-        {"candidates": candidates[:20], "recent_topics": previous[-15:]},
+        f"You are the Head of Content Strategy for a fast-growing United States YouTube documentary & explainer channel. "
+        f"{slot_instruction} "
+        "Selection rules for MAXIMUM US audience curiosity and CTR:\n"
+        "1. Pick ONE concrete, real-world breaking or trending story that makes an American viewer immediately stop scrolling and ask 'Wait, WHAT just happened and how does this affect me?'\n"
+        "2. Strongly prefer high-stakes stories with dramatic tension, massive money/power/tech/safety impact, shocking scandals, major White House/Wall Street/Big Tech/AI/Pentagon/NASA moves, or viral national debates.\n"
+        "3. STRICTLY REJECT dry bureaucratic or obscure foreign-committee headlines (such as UN climate fund disbursements, minor foreign parliamentary bills, routine diplomatic summits, local foreign pension debates, sports box scores, or shopping deals).\n"
+        "4. Ensure the story has real verifiable facts and rich visual potential (real footage/photos/data) for a 10-minute deep-dive documentary and a 60-second Short.\n"
+        "5. Avoid repeating anything close to recent_topics.\n"
+        "Return {candidate_index: integer, viral_hook_reason: string}.",
+        {"category": cat_key, "candidates": shortlist, "recent_topics": previous[-20:]},
     )
     index = choice.get("candidate_index", 0)
-    if not isinstance(index, int) or not 0 <= index < len(candidates):
+    if not isinstance(index, int) or not 0 <= index < len(shortlist):
         index = 0
-    return candidates[index]["title"], [candidates[index]["url"]]
+    return shortlist[index]["title"], [shortlist[index]["url"]]
 
 
 def _extract_html_fallback(raw_bytes, fallback_title=""):
@@ -375,7 +546,7 @@ def classify_story_format(topic, facts=None):
         style = "nitish_rajput" if re.search(r"\b(secret|plot|espionage|cyber|hack|breach|investigation|covert|mossad|cia)\b", text) else "think_school"
         return {"format": "DOCUMENTARY", "style": style, "make_short": True, "reason": "High strategic depth warrants a full documentary + companion Short."}
     if re.search(r"\b(price|inflation|consumer|food|climate|health|jobs|household|energy|bill|supermarket)\b", text):
-        return {"format": "NEWS_EXPLAINER", "style": "abhi_niyu", "make_short": True, "reason": "Direct human/economic impact suits an Abhi & Niyu style explainer + Short."}
+        return {"format": "NEWS_EXPLAINER", "style": "abhi_niyu", "make_short": True, "reason": "Direct human/economic impact suits an explainer + Short."}
     if fact_count and fact_count < 10:
         return {"format": "SHORT_ONLY", "style": "bbc_dispatch", "make_short": True, "reason": "Breaking fast-moving update best delivered as a high-retention Short."}
-    return {"format": "NEWS_EXPLAINER", "style": "bbc_dispatch", "make_short": True, "reason": "Global breaking event suited for a BBC Dispatch explainer + Short."}
+    return {"format": "NEWS_EXPLAINER", "style": "bbc_dispatch", "make_short": True, "reason": "Breaking US/global event suited for a World Talk Brief Dispatch explainer + Short."}
