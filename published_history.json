@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-18T15:06:08.047524+00:00",
-  "last_upload_epoch": 1797606368,
+  "updated_at": "2026-12-18T21:07:26.056991+00:00",
+  "last_upload_epoch": 1797628046,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9500,6 +9500,12 @@
       "title": "The End of Anonymous Search: How Google is Changing the Web",
       "topic": "Google is ending unrestricted anonymous search after decades",
       "published_at": "2026-12-18T15:06:08.047524+00:00"
+    },
+    {
+      "video_id": "T-dx-IasG0o",
+      "title": "Why This CEO’s Killer Is Being Called a Terrorist",
+      "topic": "Luigi Mangione sentencing live updates: Feds seek life for UnitedHealthcare CEO killing",
+      "published_at": "2026-12-18T21:07:26.056991+00:00"
     }
   ]
 }

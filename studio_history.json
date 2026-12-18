@@ -440,6 +440,13 @@
       "title": "The End of Anonymous Search: How Google is Changing the Web",
       "style": "think_school",
       "utc": "2026-12-18T15:06:08.046268+00:00"
+    },
+    {
+      "topic": "Luigi Mangione sentencing live updates: Feds seek life for UnitedHealthcare CEO killing",
+      "long_id": "T-dx-IasG0o",
+      "title": "Why This CEO’s Killer Is Being Called a Terrorist",
+      "style": "abhi_niyu",
+      "utc": "2026-12-18T21:07:26.054971+00:00"
     }
   ],
   "uploads": {
@@ -1180,6 +1187,18 @@
       "video_id": "q0vNUDiKnSM",
       "title": "The End of Anonymous Search: How Google is Changing the Web #Shorts",
       "uploaded_utc": "2026-12-18T15:06:11.186456+00:00"
+    },
+    "f9332174e117fdac410f-long": {
+      "status": "uploaded",
+      "video_id": "T-dx-IasG0o",
+      "title": "Why This CEO’s Killer Is Being Called a Terrorist",
+      "uploaded_utc": "2026-12-18T21:07:21.809997+00:00"
+    },
+    "f9332174e117fdac410f-short": {
+      "status": "uploaded",
+      "video_id": "zeaW014XInY",
+      "title": "Why This CEO’s Killer Is Being Called a Terrorist #Shorts",
+      "uploaded_utc": "2026-12-18T21:07:32.150014+00:00"
     }
   },
   "legacy_titles": [
@@ -1281,6 +1300,7 @@
     "Why the EU Just Banned TikTok's Infinite Scroll",
     "Iran's $5.8B Gold Loophole",
     "The UN Just Paid Out Its First Climate Cash",
-    "US Bans Chinese Cars Until 2042? Trump's Decision Looms"
+    "US Bans Chinese Cars Until 2042? Trump's Decision Looms",
+    "The End of Anonymous Search: How Google is Changing the Web"
   ]
 }
