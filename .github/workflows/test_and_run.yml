@@ -1,4 +1,4 @@
-name: WTB Studio V107 (20-Scene Adaptive Documentary Cinema + Real Web Footage + Kokoro-82M) - Global News & Geopolitics Automation
+name: WTB Studio V113 (US Viral Trends + 1080p Documentary Cinema + 6 Long & 6 Shorts Daily)
 
 on:
   workflow_dispatch:
@@ -9,16 +9,17 @@ on:
         options: [publish, preview, demo]
         default: publish
       style:
-        description: 'Broadcast format (auto selects BBC, Think School, Nitish Rajput, or Abhi & Niyu per story)'
+        description: 'Broadcast format (auto selects World Talk Brief Dispatch, Think School, Nitish Rajput, or Abhi & Niyu per story)'
         type: choice
         options: [auto, bbc_dispatch, think_school, nitish_rajput, abhi_niyu]
         default: auto
       topic:
-        description: 'Optional custom topic; leave blank for automatic global news discovery'
+        description: 'Optional custom topic; leave blank for automatic US viral & trending news discovery'
         type: string
         default: ''
   schedule:
-    - cron: '0 */3 * * *'
+    # 6 runs/day (every 4 hours) = 6 Long-Form + 6 Shorts = 12 videos/day
+    - cron: '0 */4 * * *'
 
 permissions:
   contents: write
@@ -85,12 +86,12 @@ jobs:
         run: |
           npm install --no-audit --no-fund
 
-      - name: Run Offline Regression & Render Checks (37 Tests)
+      - name: Run Offline Regression & Render Checks (51 Tests)
         run: |
           python3 -m unittest discover -s tests -v
           python3 -m unittest discover -s tests -p integration_render.py -v
 
-      - name: Build & Publish V98 Documentary (1080p Long + Vertical Short)
+      - name: Build & Publish V113 Documentary (1080p Long + Vertical Short)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
@@ -141,7 +142,7 @@ jobs:
           test ! -f published_history.json || git add published_history.json
           test ! -d docs/articles || git add docs/articles/
           if ! git diff --cached --quiet; then
-            git commit -m 'Save WTB Studio V98 (Kokoro-82M + Remotion + OpenCV Cinema FX) receipts and credits [skip ci]' || true
+            git commit -m 'Save WTB Studio V113 receipts and history [skip ci]' || true
             git pull --rebase -X theirs origin "$GITHUB_REF_NAME" || true
             git push origin "HEAD:$GITHUB_REF_NAME" || true
           fi
@@ -150,7 +151,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: WTB-Logs-V103-${{ github.run_number }}
+          name: WTB-Logs-V113-${{ github.run_number }}
           path: |
             output/**/quality_report.json
             output/**/short_quality_report.json
