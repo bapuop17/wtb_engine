@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-17T22:48:15.768007+00:00",
-  "last_upload_epoch": 1797547695,
+  "updated_at": "2026-12-18T05:14:21.863411+00:00",
+  "last_upload_epoch": 1797570861,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9488,6 +9488,12 @@
       "title": "The UN Just Paid Out Its First Climate Cash",
       "topic": "Five countries first to receive cash from UN loss and damage climate fund",
       "published_at": "2026-12-17T22:48:15.768007+00:00"
+    },
+    {
+      "video_id": "3s-Zuje7IGI",
+      "title": "US Bans Chinese Cars Until 2042? Trump's Decision Looms",
+      "topic": "US to ban Chinese car sales until at least 2042 if Trump signs bill into law",
+      "published_at": "2026-12-18T05:14:21.863411+00:00"
     }
   ]
 }

@@ -426,6 +426,13 @@
       "title": "The UN Just Paid Out Its First Climate Cash",
       "style": "abhi_niyu",
       "utc": "2026-12-17T22:48:15.766391+00:00"
+    },
+    {
+      "topic": "US to ban Chinese car sales until at least 2042 if Trump signs bill into law",
+      "long_id": "3s-Zuje7IGI",
+      "title": "US Bans Chinese Cars Until 2042? Trump's Decision Looms",
+      "style": "bbc_dispatch",
+      "utc": "2026-12-18T05:14:21.861102+00:00"
     }
   ],
   "uploads": {
@@ -1142,6 +1149,18 @@
       "video_id": "eI6WpTy0e1A",
       "title": "The UN Just Paid Out Its First Climate Cash #Shorts",
       "uploaded_utc": "2026-12-17T22:48:22.445356+00:00"
+    },
+    "7e8deeb7204b51ee541e-long": {
+      "status": "uploaded",
+      "video_id": "3s-Zuje7IGI",
+      "title": "US Bans Chinese Cars Until 2042? Trump's Decision Looms",
+      "uploaded_utc": "2026-12-18T05:14:18.152122+00:00"
+    },
+    "7e8deeb7204b51ee541e-short": {
+      "status": "uploaded",
+      "video_id": "s2FSKNYVg1c",
+      "title": "US Bans Chinese Cars Until 2042? Trump's Decision Looms #Shorts",
+      "uploaded_utc": "2026-12-18T05:14:26.167990+00:00"
     }
   },
   "legacy_titles": [
@@ -1241,6 +1260,7 @@
     "The Nvidia Scandal That Could End Lutnick's Career",
     "Europe's €260M Space Gamble",
     "Why the EU Just Banned TikTok's Infinite Scroll",
-    "Iran's $5.8B Gold Loophole"
+    "Iran's $5.8B Gold Loophole",
+    "The UN Just Paid Out Its First Climate Cash"
   ]
 }
