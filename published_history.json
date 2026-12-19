@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-19T17:11:58.301689+00:00",
-  "last_upload_epoch": 1797700318,
+  "updated_at": "2026-12-19T23:55:15.582763+00:00",
+  "last_upload_epoch": 1797724515,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9524,6 +9524,12 @@
       "title": "Why Five Major Outlets Just Ran the Exact Same Vague Headline",
       "topic": "Trump says he’ll meet with Kim Jong Un ‘sometime next year,’ threatens to pull troops from South Korea",
       "published_at": "2026-12-19T17:11:58.301689+00:00"
+    },
+    {
+      "video_id": "eEMcbfrIohM",
+      "title": "Why Nvidia's Board Called Washington Before Reinstating Its CEO",
+      "topic": "Nvidia board consulted US national security officials before Huang's return",
+      "published_at": "2026-12-19T23:55:15.582763+00:00"
     }
   ]
 }

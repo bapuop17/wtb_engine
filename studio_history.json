@@ -468,6 +468,13 @@
       "title": "Why Five Major Outlets Just Ran the Exact Same Vague Headline",
       "style": "think_school",
       "utc": "2026-12-19T17:11:58.300034+00:00"
+    },
+    {
+      "topic": "Nvidia board consulted US national security officials before Huang's return",
+      "long_id": "eEMcbfrIohM",
+      "title": "Why Nvidia's Board Called Washington Before Reinstating Its CEO",
+      "style": "think_school",
+      "utc": "2026-12-19T23:55:15.580652+00:00"
     }
   ],
   "uploads": {
@@ -1256,6 +1263,18 @@
       "video_id": "EPa_97SOOvc",
       "title": "Why Five Major Outlets Just Ran the Exact Same Vague Headline #Shorts",
       "uploaded_utc": "2026-12-19T17:12:01.540203+00:00"
+    },
+    "00723b2aa4b0483a6b8d-long": {
+      "status": "uploaded",
+      "video_id": "eEMcbfrIohM",
+      "title": "Why Nvidia's Board Called Washington Before Reinstating Its CEO",
+      "uploaded_utc": "2026-12-19T23:55:12.167962+00:00"
+    },
+    "00723b2aa4b0483a6b8d-short": {
+      "status": "uploaded",
+      "video_id": "fBFHikmddDI",
+      "title": "Why Nvidia's Board Called Washington Before Reinstating Its CEO #Shorts",
+      "uploaded_utc": "2026-12-19T23:55:20.276677+00:00"
     }
   },
   "legacy_titles": [
@@ -1361,6 +1380,7 @@
     "The End of Anonymous Search: How Google is Changing the Web",
     "Why This CEO’s Killer Is Being Called a Terrorist",
     "Why Estonia Says Russia Is Already Preparing to Attack NATO",
-    "China's Superconductor: The 'Sort Of' That Changes Everything"
+    "China's Superconductor: The 'Sort Of' That Changes Everything",
+    "Why Five Major Outlets Just Ran the Exact Same Vague Headline"
   ]
 }
