@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-18T21:07:26.056991+00:00",
-  "last_upload_epoch": 1797628046,
+  "updated_at": "2026-12-19T04:01:41.232265+00:00",
+  "last_upload_epoch": 1797652901,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9506,6 +9506,12 @@
       "title": "Why This CEO’s Killer Is Being Called a Terrorist",
       "topic": "Luigi Mangione sentencing live updates: Feds seek life for UnitedHealthcare CEO killing",
       "published_at": "2026-12-18T21:07:26.056991+00:00"
+    },
+    {
+      "video_id": "kyIPb2vJi3s",
+      "title": "Why Estonia Says Russia Is Already Preparing to Attack NATO",
+      "topic": "A NATO Country's Defense Minister Says Moscow Has 'Begun Preparations For a Possible Attack Against NATO'",
+      "published_at": "2026-12-19T04:01:41.232265+00:00"
     }
   ]
 }
