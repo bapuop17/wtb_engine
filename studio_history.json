@@ -461,6 +461,13 @@
       "title": "China's Superconductor: The 'Sort Of' That Changes Everything",
       "style": "think_school",
       "utc": "2026-12-19T10:32:30.205695+00:00"
+    },
+    {
+      "topic": "Trump says he’ll meet with Kim Jong Un ‘sometime next year,’ threatens to pull troops from South Korea",
+      "long_id": "dfYaPKtWGeg",
+      "title": "Why Five Major Outlets Just Ran the Exact Same Vague Headline",
+      "style": "think_school",
+      "utc": "2026-12-19T17:11:58.300034+00:00"
     }
   ],
   "uploads": {
@@ -1237,6 +1244,18 @@
       "video_id": "1A2QkNOMgAw",
       "title": "China's Superconductor: The 'Sort Of' That Changes Everything #Shorts",
       "uploaded_utc": "2026-12-19T10:32:33.208686+00:00"
+    },
+    "48d8a5ade4e172168e2d-long": {
+      "status": "uploaded",
+      "video_id": "dfYaPKtWGeg",
+      "title": "Why Five Major Outlets Just Ran the Exact Same Vague Headline",
+      "uploaded_utc": "2026-12-19T17:11:54.895288+00:00"
+    },
+    "48d8a5ade4e172168e2d-short": {
+      "status": "uploaded",
+      "video_id": "EPa_97SOOvc",
+      "title": "Why Five Major Outlets Just Ran the Exact Same Vague Headline #Shorts",
+      "uploaded_utc": "2026-12-19T17:12:01.540203+00:00"
     }
   },
   "legacy_titles": [
@@ -1341,6 +1360,7 @@
     "US Bans Chinese Cars Until 2042? Trump's Decision Looms",
     "The End of Anonymous Search: How Google is Changing the Web",
     "Why This CEO’s Killer Is Being Called a Terrorist",
-    "Why Estonia Says Russia Is Already Preparing to Attack NATO"
+    "Why Estonia Says Russia Is Already Preparing to Attack NATO",
+    "China's Superconductor: The 'Sort Of' That Changes Everything"
   ]
 }

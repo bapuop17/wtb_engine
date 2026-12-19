@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-19T10:32:30.207389+00:00",
-  "last_upload_epoch": 1797676350,
+  "updated_at": "2026-12-19T17:11:58.301689+00:00",
+  "last_upload_epoch": 1797700318,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9518,6 +9518,12 @@
       "title": "China's Superconductor: The 'Sort Of' That Changes Everything",
       "topic": "China Achieves ‘Room-Temperature’ Superconductivity, Sort Of",
       "published_at": "2026-12-19T10:32:30.207389+00:00"
+    },
+    {
+      "video_id": "dfYaPKtWGeg",
+      "title": "Why Five Major Outlets Just Ran the Exact Same Vague Headline",
+      "topic": "Trump says he’ll meet with Kim Jong Un ‘sometime next year,’ threatens to pull troops from South Korea",
+      "published_at": "2026-12-19T17:11:58.301689+00:00"
     }
   ]
 }
