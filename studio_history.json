@@ -482,6 +482,13 @@
       "title": "The 1% Lie: Why a $22k Market Says GTA 6 Online is Dead",
       "style": "think_school",
       "utc": "2026-12-20T03:30:56.386473+00:00"
+    },
+    {
+      "topic": "Chips Export Controls Pass Senate, Head to House for Votes",
+      "long_id": "rNmlCQ1rGb4",
+      "title": "The $280B Chip Gamble: Why It Changes Everything",
+      "style": "bbc_dispatch",
+      "utc": "2026-12-20T17:17:29.205486+00:00"
     }
   ],
   "uploads": {
@@ -1294,6 +1301,18 @@
       "video_id": "QiHgvFwG6wk",
       "title": "The 1% Lie: Why a $22k Market Says GTA 6 Online is Dead #Shorts",
       "uploaded_utc": "2026-12-20T03:31:00.128334+00:00"
+    },
+    "73a017aa3510266c0e7a-long": {
+      "status": "uploaded",
+      "video_id": "rNmlCQ1rGb4",
+      "title": "The $280B Chip Gamble: Why It Changes Everything",
+      "uploaded_utc": "2026-12-20T17:17:24.767137+00:00"
+    },
+    "73a017aa3510266c0e7a-short": {
+      "status": "uploaded",
+      "video_id": "-r8tB8I5D98",
+      "title": "The $280B Chip Gamble: Why It Changes Everything #Shorts",
+      "uploaded_utc": "2026-12-20T17:17:32.881624+00:00"
     }
   },
   "legacy_titles": [
@@ -1401,6 +1420,7 @@
     "Why Estonia Says Russia Is Already Preparing to Attack NATO",
     "China's Superconductor: The 'Sort Of' That Changes Everything",
     "Why Five Major Outlets Just Ran the Exact Same Vague Headline",
-    "Why Nvidia's Board Called Washington Before Reinstating Its CEO"
+    "Why Nvidia's Board Called Washington Before Reinstating Its CEO",
+    "The 1% Lie: Why a $22k Market Says GTA 6 Online is Dead"
   ]
 }
