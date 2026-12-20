@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-20T17:17:29.207044+00:00",
-  "last_upload_epoch": 1797787049,
+  "updated_at": "2026-12-20T23:52:00.341328+00:00",
+  "last_upload_epoch": 1797810720,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9542,6 +9542,12 @@
       "title": "The $280B Chip Gamble: Why It Changes Everything",
       "topic": "Chips Export Controls Pass Senate, Head to House for Votes",
       "published_at": "2026-12-20T17:17:29.207044+00:00"
+    },
+    {
+      "video_id": "4auO4vX0dwM",
+      "title": "Why the World's Gas Superpower Just Shut Down Its Own Government",
+      "topic": "Iran orders government shutdown on Tuesday to save energy as U.S. sanctions tighten",
+      "published_at": "2026-12-20T23:52:00.341328+00:00"
     }
   ]
 }

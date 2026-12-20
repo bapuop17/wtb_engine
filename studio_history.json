@@ -489,6 +489,13 @@
       "title": "The $280B Chip Gamble: Why It Changes Everything",
       "style": "bbc_dispatch",
       "utc": "2026-12-20T17:17:29.205486+00:00"
+    },
+    {
+      "topic": "Iran orders government shutdown on Tuesday to save energy as U.S. sanctions tighten",
+      "long_id": "4auO4vX0dwM",
+      "title": "Why the World's Gas Superpower Just Shut Down Its Own Government",
+      "style": "think_school",
+      "utc": "2026-12-20T23:52:00.339627+00:00"
     }
   ],
   "uploads": {
@@ -1313,6 +1320,18 @@
       "video_id": "-r8tB8I5D98",
       "title": "The $280B Chip Gamble: Why It Changes Everything #Shorts",
       "uploaded_utc": "2026-12-20T17:17:32.881624+00:00"
+    },
+    "904d7e59c1d13110e8be-long": {
+      "status": "uploaded",
+      "video_id": "4auO4vX0dwM",
+      "title": "Why the World's Gas Superpower Just Shut Down Its Own Government",
+      "uploaded_utc": "2026-12-20T23:51:56.770174+00:00"
+    },
+    "904d7e59c1d13110e8be-short": {
+      "status": "uploaded",
+      "video_id": "DdTBubuoLbA",
+      "title": "Why the World's Gas Superpower Just Shut Down Its Own Government #Shorts",
+      "uploaded_utc": "2026-12-20T23:52:03.088237+00:00"
     }
   },
   "legacy_titles": [
@@ -1421,6 +1440,7 @@
     "China's Superconductor: The 'Sort Of' That Changes Everything",
     "Why Five Major Outlets Just Ran the Exact Same Vague Headline",
     "Why Nvidia's Board Called Washington Before Reinstating Its CEO",
-    "The 1% Lie: Why a $22k Market Says GTA 6 Online is Dead"
+    "The 1% Lie: Why a $22k Market Says GTA 6 Online is Dead",
+    "The $280B Chip Gamble: Why It Changes Everything"
   ]
 }
