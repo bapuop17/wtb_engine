@@ -503,6 +503,13 @@
       "title": "The RFK Jr. Measles Crisis: What the Headlines Aren't Telling You",
       "style": "think_school",
       "utc": "2026-12-21T03:45:32.453287+00:00"
+    },
+    {
+      "topic": "US Senate passes export-control legislation amid Nvidia concerns",
+      "long_id": "Bgnitn0J-I8",
+      "title": "Nvidia Scandal Triggers Chip Lockdown",
+      "style": "think_school",
+      "utc": "2026-12-21T05:06:06.473104+00:00"
     }
   ],
   "uploads": {
@@ -1351,6 +1358,18 @@
       "video_id": "4pOn9lgVNIQ",
       "title": "The RFK Jr. Measles Crisis: What the Headlines Aren't Telling You #Shorts",
       "uploaded_utc": "2026-12-21T03:45:35.091557+00:00"
+    },
+    "120e53ca591ac223a6d6-long": {
+      "status": "uploaded",
+      "video_id": "Bgnitn0J-I8",
+      "title": "Nvidia Scandal Triggers Chip Lockdown",
+      "uploaded_utc": "2026-12-21T05:06:01.769414+00:00"
+    },
+    "120e53ca591ac223a6d6-short": {
+      "status": "uploaded",
+      "video_id": "ZEDPR4LFYS8",
+      "title": "Nvidia Scandal Triggers Chip Lockdown #Shorts",
+      "uploaded_utc": "2026-12-21T05:06:09.737721+00:00"
     }
   },
   "legacy_titles": [
@@ -1461,6 +1480,10 @@
     "Why Nvidia's Board Called Washington Before Reinstating Its CEO",
     "The 1% Lie: Why a $22k Market Says GTA 6 Online is Dead",
     "The $280B Chip Gamble: Why It Changes Everything",
-    "Why the World's Gas Superpower Just Shut Down Its Own Government"
-  ]
+    "Why the World's Gas Superpower Just Shut Down Its Own Government",
+    "The RFK Jr. Measles Crisis: What the Headlines Aren't Telling You"
+  ],
+  "playlists": {
+    "US Breaking & Viral Trends | World Talk Brief": "PLVKkubiD_-PE"
+  }
 }
