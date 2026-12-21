@@ -551,8 +551,8 @@ def build_story_brief(dossier, brain, style_meta):
             "plan the story before it is scripted. Return {angle:string, hook:string (one concrete, surprising opening line), "
             "central_question:string, why_viewer_should_care:string, key_insights:[{insight:string, fact_ids:[string]}] (3-5), "
             "surprising_fact_id:string, counterpoint:string, what_to_watch_next:string, best_visual_moments:[string] (3-5 concrete "
-            "people/places/objects that real footage or photos could show), title_ideas:[string] (3 honest curiosity titles under "
-            "70 chars), thumbnail_words:string (2-4 words)}. Never invent facts, numbers or quotes.",
+            "people/places/objects that real footage or photos could show), title_ideas:[string] (3 punchy curiosity titles under "
+            "60 chars, hook words first, no ALL CAPS spam), thumbnail_words:string (2-3 punchy words that COMPLEMENT the title without repeating its words)}. Never invent facts, numbers or quotes.",
             {"topic": dossier.get("topic"), "format": style_meta.get("label"), "facts": dossier.get("facts", [])[:30],
              "open_questions": dossier.get("open_questions", [])},
         )
@@ -585,12 +585,14 @@ def create_plan(dossier, brain, out, requested_style="auto"):
         save_json(out / "story_brief.json", story_brief)
 
     single_pass_prompt = (
-        f"Write PART 1 of a gripping, continuous 10-12 minute {style_meta['label']} YouTube documentary (18 to 22 beats, 780 to 940 spoken words) for World Talk Brief.\n"
+        f"Write PART 1 of a tight, high-retention 6-8 minute {style_meta['label']} YouTube documentary (14 to 16 beats, 540 to 650 spoken words — ZERO fluff or padding) for World Talk Brief.\n"
         f"{style_meta['structure']}\n"
-        "STRICT QUALITY RULES (2026-2027 YOUTUBE RETENTION STANDARD):\n"
-        "1. TITLE: Write a high-CTR curiosity-gap title (under 75 chars, like Think School or Johnny Harris, e.g. 'Why [Actor] Just Made This Shocking Move').\n"
-        "2. THUMBNAIL_TEXT: 2 to 3 bold punchy words (e.g., 'WHY NOW?', 'THE 17-MILE TRAP').\n"
-        "3. ZERO REPETITION: Tell ONE seamless story from Beat B01 (hook) to Beat B17/B18 (sharp final verdict). NEVER restart the story halfway through.\n"
+        "STRICT QUALITY & RETENTION RULES (YOUTUBE SATISFACTION & 50%+ AVD STANDARD):\n"
+        "1. TITLE: Write a punchy, accurate curiosity-gap title UNDER 60 CHARS (mobile-safe, most important hook words FIRST, natural case — no ALL CAPS spam or emojis, e.g. 'Why Nvidia\'s Secret Deal Just Backfired').\n"
+        "2. THUMBNAIL_TEXT: 2 to 3 ultra-punchy words that COMPLEMENT the title and NEVER repeat the title\'s main words (e.g., '$4B MISTAKE?', 'CAUGHT OUT', 'IT BACKFIRED').\n"
+        "3. 0:00-0:30 INSTANT PROMISE HOOK (Beats B01-B02): Beat B01 MUST immediately confirm the exact Title + Thumbnail promise in sentence 1 (zero slow intros) and open a concrete curiosity gap that makes the viewer NEED the answer.\n"
+        "4. 1:30 RETENTION RE-HOOK (Beats B06-B07): Right around Beat B06-B07 (~1:30 mark, where viewers normally drop off), drop a major verified twist, shocking number, or stark contrast that resets attention and pulls viewers deep past the 3:40 mark.\n"
+        "5. ZERO PADDING OR REPETITION: Every single beat must advance the story with new concrete facts or stakes — never stretch weak facts just to make the video longer.\n"
         "4. ZERO ROBOTIC PHRASING: NEVER put fact IDs like 'F12' or 'F-29' inside narration! NEVER say 'a diagram shows', 'a satellite map overlay reveals', or 'according to documented reporting'.\n"
         "5. COMPLETE SENTENCES ONLY: Every beat must be 32-46 spoken words ending with a complete sentence.\n"
         "6. EXACT VISUAL-TO-SCRIPT MATCHING: For EVERY footage/photo beat, set visual.query to the EXACT 2-4 word proper noun, person name (leader/suspect/figure), place, or incident mentioned in THAT beat's narration (e.g. 'Vladimir Putin Moscow', 'Palisades wildfire Los Angeles', 'Crimean Bridge') — NEVER abstract words like 'crisis' or 'tension'.\n"
@@ -645,11 +647,11 @@ def create_plan(dossier, brain, out, requested_style="auto"):
             last_nar = str(raw_beats[-1].get("narration", ""))[:220]
             covered_chapters = [str(b.get("chapter", "")) for b in raw_beats]
             part2_prompt = (
-                f"Write PART 2 (18 to 22 MORE beats, IDs B{len(raw_beats)+1:02d} to B{len(raw_beats)+22:02d}, ~780-940 additional words so total video runs 10-12 minutes) "
+                f"Write PART 2 (10 to 12 MORE tight beats, IDs B{len(raw_beats)+1:02d} to B{len(raw_beats)+12:02d}, ~400-500 additional words so total video stays a crisp, zero-fluff 6-8 minutes) "
                 f"continuing this {style_meta['label']} documentary seamlessly from the last beat.\n"
-                "CRITICAL RULES:\n"
-                "1. NEVER re-introduce the topic or repeat Act 1! Continue directly from the last beat.\n"
-                "2. Focus Part 2 on: Deeper global economic/human fallout, hidden winners & losers, historical parallels, what happens next, and a sharp closing verdict.\n"
+                "CRITICAL RULES (MAX VIEWER SATISFACTION):\n"
+                "1. NEVER re-introduce the topic or repeat Part 1! Escalate directly from the previous beat with a fresh angle or deeper consequence.\n"
+                "2. Focus Part 2 on: Real-world stakes for everyday Americans/viewers, hidden winners & losers, the decisive turning point, and a genuinely satisfying final takeaway that makes viewers glad they watched to the end.\n"
                 "3. EXACT VISUAL-TO-SCRIPT MATCHING: Every photo/footage beat query MUST be 2-4 concrete words naming the exact person, place, or event + story context.\n"
                 "4. ZERO fact IDs, ZERO repeating endings (NEVER repeat phrases like 'for the future of...'), and complete crisp sentences only (34-44 words per beat).\n"
                 "5. Keep the same smart-YouTuber voice; the last beat is the verdict + what to watch next (no subscribe call-to-action).\n"
@@ -669,7 +671,7 @@ def create_plan(dossier, brain, out, requested_style="auto"):
             p2_beats = p2.get("beats") or p2.get("scenes") or []
             if len(p2_beats) >= 6:
                 seen_ids = {b.get("id") for b in raw_beats}
-                for b2 in p2_beats[:24]:
+                for b2 in p2_beats[:14]:
                     bid = b2.get("id") or f"B{len(raw_beats)+1:02d}"
                     if bid in seen_ids:
                         bid = f"B{len(raw_beats)+1:02d}"
