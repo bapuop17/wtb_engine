@@ -335,7 +335,16 @@ def build(args):
             {"title": plan["title"], "style": plan.get("style", "think_school"), "description": desc, "tags": plan["tags"], "privacy": cfg["privacy"]},
         )
         if args.publish:
-            long_id = upload(final, out / "thumbnail.jpg", plan["title"], desc, plan["tags"], cfg, qc, story_key + "-long", history)
+            # V117 YPP Compliance: auto-set contains_synthetic_media=True only when realistic AI visuals were actually used
+            used_ai_visual = any(
+                any(k in str((b.get("asset") or {}).get(field, "")).lower() for k in ("pollinations", "synthetic", "ai_generated", "ai-generated"))
+                for b in plan.get("beats", [])
+                for field in ("creator", "license", "source", "url", "label")
+            )
+            upload_cfg = dict(cfg)
+            if used_ai_visual:
+                upload_cfg["contains_synthetic_media"] = True
+            long_id = upload(final, out / "thumbnail.jpg", plan["title"], desc, plan["tags"], upload_cfg, qc, story_key + "-long", history)
             report["published"].append(long_id)
             if cfg.get("upload_captions", True):
                 try:
@@ -343,6 +352,18 @@ def build(args):
                     upload_captions(long_id, out / "captions.srt")
                 except Exception as exc:
                     report["warnings"].append(f"Caption track not uploaded (video is fine): {str(exc)[:160]}")
+            if cfg.get("auto_playlist", True):
+                try:
+                    from .publish import add_to_category_playlist
+                    add_to_category_playlist(long_id, dossier.get("category"), history)
+                except Exception as exc:
+                    report["warnings"].append(f"Playlist routing skipped (video is fine): {str(exc)[:140]}")
+            if cfg.get("auto_first_comment", True):
+                try:
+                    from .publish import post_engaging_comment
+                    post_engaging_comment(long_id, plan, dossier)
+                except Exception as exc:
+                    report["warnings"].append(f"First comment skipped (video is fine): {str(exc)[:140]}")
             history["videos"].append(
                 {"topic": topic, "long_id": long_id, "title": plan["title"], "style": plan.get("style", "think_school"), "utc": datetime.now(timezone.utc).isoformat()}
             )
@@ -354,7 +375,7 @@ def build(args):
             credits_page(plan, dossier, media.ledger, slug, long_id, cfg.get("music_credit", ""))
             if short_path and short_qc["passed"]:
                 sd = description(plan, dossier, short_beats, media.ledger, credits_url, "https://youtu.be/" + long_id, cfg=cfg)
-                short_id = upload(short_path, None, plan["title"][:90] + " #Shorts", sd, plan["tags"], cfg, short_qc, story_key + "-short", history)
+                short_id = upload(short_path, None, plan["title"][:90] + " #Shorts", sd, plan["tags"], upload_cfg, short_qc, story_key + "-short", history)
                 report["published"].append(short_id)
         report.update(
             status="published" if args.publish else "preview_ready",
