@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-20T23:52:00.341328+00:00",
-  "last_upload_epoch": 1797810720,
+  "updated_at": "2026-12-21T03:45:32.455191+00:00",
+  "last_upload_epoch": 1797824732,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9548,6 +9548,12 @@
       "title": "Why the World's Gas Superpower Just Shut Down Its Own Government",
       "topic": "Iran orders government shutdown on Tuesday to save energy as U.S. sanctions tighten",
       "published_at": "2026-12-20T23:52:00.341328+00:00"
+    },
+    {
+      "video_id": "sOJoOf32lw8",
+      "title": "The RFK Jr. Measles Crisis: What the Headlines Aren't Telling You",
+      "topic": "This Is the Measles Crisis That RFK Jr. Won’t Take Seriously",
+      "published_at": "2026-12-21T03:45:32.455191+00:00"
     }
   ]
 }

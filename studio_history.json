@@ -496,6 +496,13 @@
       "title": "Why the World's Gas Superpower Just Shut Down Its Own Government",
       "style": "think_school",
       "utc": "2026-12-20T23:52:00.339627+00:00"
+    },
+    {
+      "topic": "This Is the Measles Crisis That RFK Jr. Won’t Take Seriously",
+      "long_id": "sOJoOf32lw8",
+      "title": "The RFK Jr. Measles Crisis: What the Headlines Aren't Telling You",
+      "style": "think_school",
+      "utc": "2026-12-21T03:45:32.453287+00:00"
     }
   ],
   "uploads": {
@@ -1332,6 +1339,18 @@
       "video_id": "DdTBubuoLbA",
       "title": "Why the World's Gas Superpower Just Shut Down Its Own Government #Shorts",
       "uploaded_utc": "2026-12-20T23:52:03.088237+00:00"
+    },
+    "8c62cff282440dc0c870-long": {
+      "status": "uploaded",
+      "video_id": "sOJoOf32lw8",
+      "title": "The RFK Jr. Measles Crisis: What the Headlines Aren't Telling You",
+      "uploaded_utc": "2026-12-21T03:45:29.567960+00:00"
+    },
+    "8c62cff282440dc0c870-short": {
+      "status": "uploaded",
+      "video_id": "4pOn9lgVNIQ",
+      "title": "The RFK Jr. Measles Crisis: What the Headlines Aren't Telling You #Shorts",
+      "uploaded_utc": "2026-12-21T03:45:35.091557+00:00"
     }
   },
   "legacy_titles": [
@@ -1441,6 +1460,7 @@
     "Why Five Major Outlets Just Ran the Exact Same Vague Headline",
     "Why Nvidia's Board Called Washington Before Reinstating Its CEO",
     "The 1% Lie: Why a $22k Market Says GTA 6 Online is Dead",
-    "The $280B Chip Gamble: Why It Changes Everything"
+    "The $280B Chip Gamble: Why It Changes Everything",
+    "Why the World's Gas Superpower Just Shut Down Its Own Government"
   ]
 }
