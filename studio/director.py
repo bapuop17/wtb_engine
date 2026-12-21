@@ -585,14 +585,14 @@ def create_plan(dossier, brain, out, requested_style="auto"):
         save_json(out / "story_brief.json", story_brief)
 
     single_pass_prompt = (
-        f"Write PART 1 of a tight, high-retention 6-8 minute {style_meta['label']} YouTube documentary (14 to 16 beats, 540 to 650 spoken words — ZERO fluff or padding) for World Talk Brief.\n"
+        f"Write PART 1 of a tight, high-retention 8-9 minute (mid-roll ad sweet spot, zero fluff) {style_meta['label']} YouTube documentary (16 to 18 beats, 620 to 720 spoken words — original analytical commentary, ZERO news-wire reading or padding) for World Talk Brief.\n"
         f"{style_meta['structure']}\n"
         "STRICT QUALITY & RETENTION RULES (YOUTUBE SATISFACTION & 50%+ AVD STANDARD):\n"
         "1. TITLE: Write a punchy, accurate curiosity-gap title UNDER 60 CHARS (mobile-safe, most important hook words FIRST, natural case — no ALL CAPS spam or emojis, e.g. 'Why Nvidia\'s Secret Deal Just Backfired').\n"
         "2. THUMBNAIL_TEXT: 2 to 3 ultra-punchy words that COMPLEMENT the title and NEVER repeat the title\'s main words (e.g., '$4B MISTAKE?', 'CAUGHT OUT', 'IT BACKFIRED').\n"
         "3. 0:00-0:30 INSTANT PROMISE HOOK (Beats B01-B02): Beat B01 MUST immediately confirm the exact Title + Thumbnail promise in sentence 1 (zero slow intros) and open a concrete curiosity gap that makes the viewer NEED the answer.\n"
         "4. 1:30 RETENTION RE-HOOK (Beats B06-B07): Right around Beat B06-B07 (~1:30 mark, where viewers normally drop off), drop a major verified twist, shocking number, or stark contrast that resets attention and pulls viewers deep past the 3:40 mark.\n"
-        "5. ZERO PADDING OR REPETITION: Every single beat must advance the story with new concrete facts or stakes — never stretch weak facts just to make the video longer.\n"
+        "5. ORIGINAL COMMENTARY (YPP SAFE) & ZERO PADDING: Never sound like a bot reading a news article. Explain the hidden cause-and-effect, incentives, and real-world impact on everyday viewers in an original analytical voice — every beat must add new value.\n"
         "4. ZERO ROBOTIC PHRASING: NEVER put fact IDs like 'F12' or 'F-29' inside narration! NEVER say 'a diagram shows', 'a satellite map overlay reveals', or 'according to documented reporting'.\n"
         "5. COMPLETE SENTENCES ONLY: Every beat must be 32-46 spoken words ending with a complete sentence.\n"
         "6. EXACT VISUAL-TO-SCRIPT MATCHING: For EVERY footage/photo beat, set visual.query to the EXACT 2-4 word proper noun, person name (leader/suspect/figure), place, or incident mentioned in THAT beat's narration (e.g. 'Vladimir Putin Moscow', 'Palisades wildfire Los Angeles', 'Crimean Bridge') — NEVER abstract words like 'crisis' or 'tension'.\n"
@@ -647,7 +647,7 @@ def create_plan(dossier, brain, out, requested_style="auto"):
             last_nar = str(raw_beats[-1].get("narration", ""))[:220]
             covered_chapters = [str(b.get("chapter", "")) for b in raw_beats]
             part2_prompt = (
-                f"Write PART 2 (10 to 12 MORE tight beats, IDs B{len(raw_beats)+1:02d} to B{len(raw_beats)+12:02d}, ~400-500 additional words so total video stays a crisp, zero-fluff 6-8 minutes) "
+                f"Write PART 2 (12 to 14 MORE tight beats, IDs B{len(raw_beats)+1:02d} to B{len(raw_beats)+14:02d}, ~480-580 additional words so total video hits the crisp 8-9 minute mid-roll sweet spot with zero fluff) "
                 f"continuing this {style_meta['label']} documentary seamlessly from the last beat.\n"
                 "CRITICAL RULES (MAX VIEWER SATISFACTION):\n"
                 "1. NEVER re-introduce the topic or repeat Part 1! Escalate directly from the previous beat with a fresh angle or deeper consequence.\n"
