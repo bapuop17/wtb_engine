@@ -2,6 +2,7 @@
 import functools
 import math
 import os
+import re
 import subprocess
 import wave
 from pathlib import Path
@@ -1167,75 +1168,239 @@ def concatenate(paths, output, music=None, sfx=None, music_volume=0.08, sfx_volu
         run_ff(["-f", "concat", "-safe", "0", "-i", listing, "-c", "copy", "-movflags", "+faststart", output])
 
 
+def _score_thumbnail_candidate(pil_img):
+    """Score a candidate image for YouTube thumbnail impact: face presence, sharpness, resolution, color vibrancy."""
+    w, h = pil_img.size
+    res_score = min(1.0, (w * h) / (1280.0 * 720.0))
+    face_box = None
+    face_score = 0.0
+    sharp_score = 0.4
+    color_score = 0.4
+    try:
+        import cv2
+        arr = np.asarray(pil_img.convert("RGB"))
+        gray = cv2.cvtColor(arr, cv2.COLOR_RGB2GRAY)
+        lap_var = float(cv2.Laplacian(gray, cv2.CV_64F).var())
+        sharp_score = min(1.0, lap_var / 220.0)
+        hsv = cv2.cvtColor(arr, cv2.COLOR_RGB2HSV)
+        sat_mean = float(hsv[:, :, 1].mean()) / 255.0
+        val_std = float(hsv[:, :, 2].std()) / 90.0
+        color_score = min(1.0, 0.55 * sat_mean + 0.45 * val_std)
+        cascade_path = cv2.data.haarcascades + "haarcascade_frontalface_default.xml"
+        if Path(cascade_path).exists():
+            clf = cv2.CascadeClassifier(cascade_path)
+            faces = clf.detectMultiScale(gray, scaleFactor=1.12, minNeighbors=5, minSize=(max(48, w // 18), max(48, h // 18)))
+            if len(faces) > 0:
+                best_f = max(faces, key=lambda f: f[2] * f[3])
+                fx, fy, fw, fh = [int(v) for v in best_f]
+                area_ratio = (fw * fh) / float(max(1, w * h))
+                if 0.012 <= area_ratio <= 0.42:
+                    face_box = (fx, fy, fw, fh)
+                    # Ideal emotional close-up/medium face size: 4%-22% of frame
+                    face_score = 1.0 if 0.035 <= area_ratio <= 0.25 else 0.72
+    except Exception:
+        pass
+    total = (face_score * 3.2) + (sharp_score * 1.4) + (color_score * 1.1) + (res_score * 0.9)
+    return total, face_box
+
+
+def _pick_best_thumbnail_source(plan, dossier):
+    """Pick the single highest-impact real photo (or crisp video frame) across all beats for the thumbnail."""
+    best = None
+    candidates = []
+    for b in plan.get("beats") or []:
+        if b.get("is_outro"):
+            continue
+        asset = b.get("asset") or {}
+        p = Path(asset["path"]) if asset.get("path") else None
+        if asset.get("kind") == "photo" and p and p.exists():
+            candidates.append(("photo", p))
+    # If no photo beats exist, try extracting a clean frame from the first real footage beat
+    if not candidates:
+        for b in plan.get("beats") or []:
+            asset = b.get("asset") or {}
+            p = Path(asset["path"]) if asset.get("path") else None
+            if asset.get("kind") == "footage" and p and p.exists():
+                candidates.append(("footage", p))
+                if len(candidates) >= 2:
+                    break
+
+    for kind, p in candidates[:8]:
+        try:
+            if kind == "photo":
+                im = Image.open(p).convert("RGB")
+            else:
+                tmp_jpg = p.with_suffix(".thumb_probe.jpg")
+                if not tmp_jpg.exists():
+                    run_ff(["-ss", "1.0", "-i", p, "-frames:v", "1", "-q:v", "2", tmp_jpg], 30)
+                if not tmp_jpg.exists():
+                    continue
+                im = Image.open(tmp_jpg).convert("RGB")
+            score, face_box = _score_thumbnail_candidate(im)
+            if best is None or score > best[0]:
+                best = (score, im, face_box)
+        except Exception:
+            continue
+    if best is not None:
+        return best[1], best[2]
+    beat = (plan.get("beats") or [{}])[0]
+    return Canvas(beat, dossier, 1280, 720).frame(2, 5).convert("RGB"), None
+
+
+def _fit_rule_of_thirds(photo, face_box, target_w=1280, target_h=720):
+    """Crop & resize hero photo to 1280x720 using Rule of Thirds (face/subject placed cleanly on right or left third)."""
+    sw, sh = photo.size
+    target_ar = target_w / float(target_h)
+    src_ar = sw / float(sh)
+
+    # Compute largest 16:9 crop box inside source image
+    if src_ar > target_ar:
+        crop_h = sh
+        crop_w = int(round(sh * target_ar))
+    else:
+        crop_w = sw
+        crop_h = int(round(sw / target_ar))
+
+    if face_box:
+        fx, fy, fw, fh = face_box
+        fcx = fx + fw * 0.5
+        fcy = fy + fh * 0.44  # eye-line sits slightly above center of face box
+        # Try placing face on the RIGHT vertical third (x = 0.68 of crop) so left side stays open for giant hook text
+        x0 = int(round(fcx - crop_w * 0.68))
+        x0 = max(0, min(sw - crop_w, x0))
+        y0 = int(round(fcy - crop_h * 0.38))
+        y0 = max(0, min(sh - crop_h, y0))
+        final_fx = (fcx - x0) / float(max(1, crop_w))
+        # If face is still strictly on the far left (<0.42), place text on the right side instead of covering the face
+        text_side = "right" if final_fx < 0.42 else "left"
+        cropped = photo.crop((x0, y0, x0 + crop_w, y0 + crop_h))
+        return cropped.resize((target_w, target_h), Image.Resampling.LANCZOS), text_side
+
+    fcx, fcy = detect_face_focus_center(photo)
+    fitted = ImageOps.fit(photo, (target_w, target_h), method=Image.Resampling.LANCZOS, centering=(fcx, fcy))
+    text_side = "right" if fcx < 0.36 else "left"
+    return fitted, text_side
+
+
+def _format_thumbnail_hook(raw_hook, title=""):
+    """Clean 2-3 punchy words for instant mobile legibility (max 2 lines, zero clutter)."""
+    cleaned = re.sub(r"[^A-Za-z0-9$%?!'\-\s]", " ", str(raw_hook or "")).strip()
+    words_list = [w for w in cleaned.split() if w]
+    if not words_list:
+        fallback = re.sub(r"[^A-Za-z0-9$%?!'\-\s]", " ", str(title or "THE REAL STORY")).strip()
+        words_list = [w for w in fallback.split() if len(w) > 2][:3] or ["THE", "TRUTH"]
+    words_list = [w.upper() for w in words_list[:3]]
+    if len(words_list) == 1:
+        return [words_list[0]]
+    if len(words_list) == 2:
+        return [words_list[0], words_list[1]]
+    # 3 words: balance line widths (e.g. "THE $4B" / "MISTAKE?" or "WHY IT" / "BACKFIRED")
+    if len(words_list[0]) + len(words_list[1]) <= len(words_list[2]) + 3:
+        return [f"{words_list[0]} {words_list[1]}", words_list[2]]
+    return [words_list[0], f"{words_list[1]} {words_list[2]}"]
+
+
 def make_thumbnail(plan, dossier, path):
-    """V102 Viral High-CTR YouTube Thumbnail (1280x720): Vivid full-bleed event photo + face-aware framing + auto-fitted giant outlined text + red impact badge."""
+    """V114 YouTube Creators High-CTR Thumbnail (1280x720):
+    - Best hero face/subject auto-selected across all beats
+    - True Rule-of-Thirds composition (subject stays bright & unobstructed)
+    - Clean, uncluttered mobile-first typography (2-3 punchy words, zero noisy badges/footers)
+    - Strict YouTube bottom-right duration-pill safe zone
+    """
     from PIL import ImageEnhance
     style_key = plan.get("style") or dossier.get("style") or "think_school"
     theme = STYLE_THEMES.get(style_key, STYLE_THEMES["think_school"])
-    photo_beats = [b for b in plan["beats"] if b.get("asset", {}).get("kind") == "photo" and Path(b["asset"]["path"]).exists()]
-    beat = photo_beats[0] if photo_beats else plan["beats"][0]
 
-    im = Image.new("RGB", (1280, 720), theme["ink"])
-    if beat.get("asset", {}).get("kind") == "photo" and Path(beat["asset"]["path"]).exists():
-        photo = Image.open(beat["asset"]["path"]).convert("RGB")
-        fcx, fcy = detect_face_focus_center(photo)
-        im = ImageOps.fit(photo, (1280, 720), method=Image.Resampling.BICUBIC, centering=(fcx, fcy))
-        im = ImageEnhance.Color(im).enhance(1.26)
-        im = ImageEnhance.Contrast(im).enhance(1.22)
-        im = ImageEnhance.Sharpness(im).enhance(1.30)
-    else:
-        c = Canvas(beat, dossier, 1280, 720)
-        im = c.frame(2, 5)
+    raw_photo, face_box = _pick_best_thumbnail_source(plan, dossier)
+    im, text_side = _fit_rule_of_thirds(raw_photo, face_box, 1280, 720)
 
-    # Rich cinematic left-and-bottom vignette (keeps right 65% of the dramatic photo bright and clear!)
+    # Vivid mobile-pop color grade (crisp subject separation without oversaturating skin tones)
+    im = ImageEnhance.Color(im).enhance(1.24)
+    im = ImageEnhance.Contrast(im).enhance(1.18)
+    im = ImageEnhance.Sharpness(im).enhance(1.28)
+    im = im.convert("RGBA")
+
+    # Smooth single-side directional gradient (keeps hero subject 100% bright & clear, zero seam!)
     overlay = Image.new("RGBA", (1280, 720), (0, 0, 0, 0))
     od = ImageDraw.Draw(overlay)
-    for x in range(740):
-        a = int(218 * (max(0.0, 1.0 - x / 740.0) ** 1.35))
-        od.line((x, 0, x, 720), fill=(6, 10, 18, a))
-    for y in range(440, 720):
-        a = int(175 * (((y - 440) / 280.0) ** 1.4))
-        od.line((0, y, 1280, y), fill=(6, 10, 18, a))
-    im = Image.alpha_composite(im.convert("RGBA"), overlay)
-    d = ImageDraw.Draw(im)
-
-    # Crisp red/accent top-left impact pill badge
-    badge = str(theme.get("badge") or "SPECIAL REPORT").upper()[:24]
-    f_badge = font(26, True)
-    bb = d.textbbox((0, 0), badge, font=f_badge)
-    bw = (bb[2] - bb[0]) + 44
-    d.rounded_rectangle((56, 54, 56 + bw, 106), radius=8, fill=(220, 38, 38, 250))
-    d.text((78, 64), badge, font=f_badge, fill=(255, 255, 255, 255))
-
-    # Auto-fitted giant 2-line hook text (NEVER clips off screen!)
-    raw_hook = str(plan.get("thumbnail_text") or plan.get("title") or "INSIDE THE CRISIS").upper()
-    words = [w for w in raw_hook.replace(":", "").split() if len(w) > 1][:4]
-    if len(words) <= 2:
-        lines = [" ".join(words)]
+    grad_w = 720
+    if text_side == "left":
+        for x in range(grad_w):
+            t = max(0.0, 1.0 - x / float(grad_w))
+            a = int(224 * (t ** 1.45))
+            od.line((x, 0, x, 720), fill=(6, 10, 18, a))
     else:
-        mid = len(words) // 2
-        lines = [" ".join(words[:mid]), " ".join(words[mid:])]
+        for x in range(1280 - grad_w, 1280):
+            t = max(0.0, (x - (1280 - grad_w)) / float(grad_w))
+            a = int(224 * (t ** 1.45))
+            od.line((x, 0, x, 720), fill=(6, 10, 18, a))
+    im = Image.alpha_composite(im, overlay)
 
-    max_w = 780
-    fsize = 122
-    while fsize > 62:
-        f_big = font(fsize, True)
-        if all((d.textbbox((0, 0), ln, font=f_big)[2] - d.textbbox((0, 0), ln, font=f_big)[0]) <= max_w for ln in lines):
+    # Clean 2-3 word punchy curiosity hook (strictly mobile-readable even at 160px thumbnail width)
+    lines = _format_thumbnail_hook(plan.get("thumbnail_text"), plan.get("title"))
+    max_w = 560
+    fsize = 136
+    probe_d = ImageDraw.Draw(im)
+    while fsize > 74:
+        f_try = font(fsize, True)
+        if all((probe_d.textbbox((0, 0), ln, font=f_try)[2] - probe_d.textbbox((0, 0), ln, font=f_try)[0]) <= max_w for ln in lines):
             break
-        fsize -= 6
+        fsize -= 4
     f_big = font(fsize, True)
-    line_h = int(fsize * 1.18)
-    y_start = 220 if len(lines) == 2 else 285
+
+    # Measure exact visual glyph bounds (accounts for Pillow top ascender offset bb[1]!)
+    line_boxes = [probe_d.textbbox((0, 0), ln, font=f_big) for ln in lines]
+    vis_heights = [max(48, bb[3] - bb[1]) for bb in line_boxes]
+    vis_widths = [bb[2] - bb[0] for bb in line_boxes]
+    gap = 34
+    total_h = sum(vis_heights) + gap * (len(lines) - 1)
+
+    # Center vertically in upper-middle third (and strictly above y=580 so YouTube bottom-right duration pill is always safe!)
+    y_top_vis = max(145, min(255, int((630 - total_h) * 0.50)))
+    x_margin = 78
+
+    shadow_layer = Image.new("RGBA", (1280, 720), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(shadow_layer)
+    text_layer = Image.new("RGBA", (1280, 720), (0, 0, 0, 0))
+    td = ImageDraw.Draw(text_layer)
+
+    pill_red = (220, 38, 38, 255)
+    yellow_pop = (250, 204, 21, 255)
+
+    # Compute exact visual top & bottom of the entire text stack for the sleek vertical accent bar
+    curr_vis_y = y_top_vis
+    stack_top = y_top_vis - 4
+    stack_bottom = y_top_vis + total_h + (20 if len(lines) == 2 else 4)
+    if text_side == "left":
+        td.rounded_rectangle((34, stack_top, 45, stack_bottom), radius=5, fill=yellow_pop)
+    else:
+        td.rounded_rectangle((1280 - 45, stack_top, 1280 - 34, stack_bottom), radius=5, fill=yellow_pop)
 
     for idx_l, ln in enumerate(lines):
-        yy = y_start + idx_l * line_h
-        col = (250, 204, 21, 255) if idx_l == 0 else (255, 255, 255, 255)
-        # Hard shadow + thick crisp black stroke for instant mobile legibility
-        d.text((62, yy + 10), ln, font=f_big, fill=(0, 0, 0, 210))
-        d.text((56, yy), ln, font=f_big, fill=col, stroke_width=8, stroke_fill=(0, 0, 0, 255))
+        bb = line_boxes[idx_l]
+        lw = vis_widths[idx_l]
+        lh = vis_heights[idx_l]
+        bx = x_margin if text_side == "left" else (1280 - x_margin - lw)
+        # Shift draw_y by -bb[1] so the glyph's visual top sits at exact curr_vis_y!
+        draw_y = curr_vis_y - bb[1]
+        draw_x = bx - bb[0]
 
-    # Clean bottom accent strip + subtle channel mark
-    d.rectangle((0, 706, 1280, 720), fill=theme["accent"])
-    f_sub = font(24, True)
-    d.text((58, 648), "WORLD TALK BRIEF  •  DEEP INVESTIGATION", font=f_sub, fill=(226, 232, 240, 235), stroke_width=3, stroke_fill=(0, 0, 0, 220))
+        if len(lines) == 2 and idx_l == 1:
+            pad_x, pad_y = 22, 16
+            px0 = max(58, bx - pad_x)
+            py0 = curr_vis_y - pad_y
+            px1 = min(1222, bx + lw + pad_x)
+            py1 = curr_vis_y + lh + pad_y
+            sd.rounded_rectangle((px0 + 6, py0 + 10, px1 + 6, py1 + 10), radius=12, fill=(0, 0, 0, 195))
+            td.rounded_rectangle((px0, py0, px1, py1), radius=12, fill=pill_red)
+            td.text((draw_x, draw_y), ln, font=f_big, fill=(255, 255, 255, 255), stroke_width=2, stroke_fill=(120, 10, 10, 210))
+        else:
+            fill_col = yellow_pop if len(lines) == 1 else (255, 255, 255, 255)
+            sd.text((draw_x + 6, draw_y + 10), ln, font=f_big, fill=(0, 0, 0, 225))
+            td.text((draw_x, draw_y), ln, font=f_big, fill=fill_col, stroke_width=4, stroke_fill=(8, 12, 20, 240))
+        curr_vis_y += lh + gap
+
+    shadow_layer = shadow_layer.filter(ImageFilter.GaussianBlur(radius=9))
+    im = Image.alpha_composite(im, shadow_layer)
+    im = Image.alpha_composite(im, text_layer)
     im.convert("RGB").save(path, quality=95, optimize=True)
