@@ -510,6 +510,13 @@
       "title": "Nvidia Scandal Triggers Chip Lockdown",
       "style": "think_school",
       "utc": "2026-12-21T05:06:06.473104+00:00"
+    },
+    {
+      "topic": "Singapore launches new probe into Megaspeed, company at center of Nvidia scandal",
+      "long_id": "cd4zlCbtK_k",
+      "title": "Singapore's Nvidia Trap",
+      "style": "think_school",
+      "utc": "2026-12-21T11:55:14.024183+00:00"
     }
   ],
   "uploads": {
@@ -1370,6 +1377,18 @@
       "video_id": "ZEDPR4LFYS8",
       "title": "Nvidia Scandal Triggers Chip Lockdown #Shorts",
       "uploaded_utc": "2026-12-21T05:06:09.737721+00:00"
+    },
+    "230ddd6d9c8d9047c902-long": {
+      "status": "uploaded",
+      "video_id": "cd4zlCbtK_k",
+      "title": "Singapore's Nvidia Trap",
+      "uploaded_utc": "2026-12-21T11:55:09.521095+00:00"
+    },
+    "230ddd6d9c8d9047c902-short": {
+      "status": "uploaded",
+      "video_id": "RY8VET9qnYM",
+      "title": "Singapore's Nvidia Trap #Shorts",
+      "uploaded_utc": "2026-12-21T11:55:17.387717+00:00"
     }
   },
   "legacy_titles": [
@@ -1481,9 +1500,11 @@
     "The 1% Lie: Why a $22k Market Says GTA 6 Online is Dead",
     "The $280B Chip Gamble: Why It Changes Everything",
     "Why the World's Gas Superpower Just Shut Down Its Own Government",
-    "The RFK Jr. Measles Crisis: What the Headlines Aren't Telling You"
+    "The RFK Jr. Measles Crisis: What the Headlines Aren't Telling You",
+    "Nvidia Scandal Triggers Chip Lockdown"
   ],
   "playlists": {
-    "US Breaking & Viral Trends | World Talk Brief": "PLVKkubiD_-PE"
+    "US Breaking & Viral Trends | World Talk Brief": "PLVKkubiD_-PE",
+    "US Economy, Wall Street & Money | World Talk Brief": "PLW7I_2kxir-g"
   }
 }
