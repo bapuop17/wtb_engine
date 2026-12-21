@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-21T11:55:14.025305+00:00",
-  "last_upload_epoch": 1797854114,
+  "updated_at": "2026-12-21T21:12:35.154586+00:00",
+  "last_upload_epoch": 1797887555,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9566,6 +9566,12 @@
       "title": "Singapore's Nvidia Trap",
       "topic": "Singapore launches new probe into Megaspeed, company at center of Nvidia scandal",
       "published_at": "2026-12-21T11:55:14.025305+00:00"
+    },
+    {
+      "video_id": "FpI3bAtC80o",
+      "title": "Why Epic Games Banned AI Training on Fortnite",
+      "topic": "Tim Sweeney Defends Decision to Ban People From Using Fortnite Content to Train AI Models, Amid 'Hypocrite' Claims",
+      "published_at": "2026-12-21T21:12:35.154586+00:00"
     }
   ]
 }

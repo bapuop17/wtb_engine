@@ -517,6 +517,13 @@
       "title": "Singapore's Nvidia Trap",
       "style": "think_school",
       "utc": "2026-12-21T11:55:14.024183+00:00"
+    },
+    {
+      "topic": "Tim Sweeney Defends Decision to Ban People From Using Fortnite Content to Train AI Models, Amid 'Hypocrite' Claims",
+      "long_id": "FpI3bAtC80o",
+      "title": "Why Epic Games Banned AI Training on Fortnite",
+      "style": "think_school",
+      "utc": "2026-12-21T21:12:35.153245+00:00"
     }
   ],
   "uploads": {
@@ -1389,6 +1396,18 @@
       "video_id": "RY8VET9qnYM",
       "title": "Singapore's Nvidia Trap #Shorts",
       "uploaded_utc": "2026-12-21T11:55:17.387717+00:00"
+    },
+    "4f6295b9948b0fabaf82-long": {
+      "status": "uploaded",
+      "video_id": "FpI3bAtC80o",
+      "title": "Why Epic Games Banned AI Training on Fortnite",
+      "uploaded_utc": "2026-12-21T21:12:29.325004+00:00"
+    },
+    "4f6295b9948b0fabaf82-short": {
+      "status": "uploaded",
+      "video_id": "qTyFAIbDZCE",
+      "title": "Why Epic Games Banned AI Training on Fortnite #Shorts",
+      "uploaded_utc": "2026-12-21T21:12:38.322550+00:00"
     }
   },
   "legacy_titles": [
@@ -1501,10 +1520,12 @@
     "The $280B Chip Gamble: Why It Changes Everything",
     "Why the World's Gas Superpower Just Shut Down Its Own Government",
     "The RFK Jr. Measles Crisis: What the Headlines Aren't Telling You",
-    "Nvidia Scandal Triggers Chip Lockdown"
+    "Nvidia Scandal Triggers Chip Lockdown",
+    "Singapore's Nvidia Trap"
   ],
   "playlists": {
     "US Breaking & Viral Trends | World Talk Brief": "PLVKkubiD_-PE",
-    "US Economy, Wall Street & Money | World Talk Brief": "PLW7I_2kxir-g"
+    "US Economy, Wall Street & Money | World Talk Brief": "PLW7I_2kxir-g",
+    "AI, Big Tech & Cyber Investigations | World Talk Brief": "PLYEQMHwC0qbw"
   }
 }
