@@ -81,7 +81,7 @@ def upload(video,thumbnail,title,desc,tags,cfg,qc,key,state):
         if not any(c["id"]==os.environ["YOUTUBE_CHANNEL_ID"] for c in channel):raise StudioError("OAuth token belongs to a different channel")
     if cfg["privacy"] not in {"private","unlisted","public"}:raise StudioError("Invalid privacy setting")
     body={"snippet":{"title":title[:100],"description":desc,"tags":tags[:10],"categoryId":"25",
-                     "defaultLanguage":"en","defaultAudioLanguage":"en"},
+                     "defaultLanguage":"en-US","defaultAudioLanguage":"en-US"},
           "status":{"privacyStatus":cfg["privacy"],"selfDeclaredMadeForKids":False,
                     "containsSyntheticMedia":bool(cfg["contains_synthetic_media"])}}
     receipts[key]={"status":"uploading","title":title,"started_utc":datetime.now(timezone.utc).isoformat()}
@@ -114,7 +114,7 @@ def _youtube_client():
     return build("youtube","v3",credentials=creds,cache_discovery=False)
 
 
-def upload_captions(video_id,srt_path,language="en",name="English"):
+def upload_captions(video_id,srt_path,language="en-US",name="English (US)"):
     """V110: attach the exact narration subtitles (better accessibility + search). Needs a token with the
     youtube.force-ssl scope; with an upload-only token YouTube answers 403 and the caller just logs a warning."""
     srt_path=Path(srt_path)
@@ -125,4 +125,65 @@ def upload_captions(video_id,srt_path,language="en",name="English"):
     body={"snippet":{"videoId":video_id,"language":language,"name":name,"isDraft":False}}
     res=yt.captions().insert(part="snippet",body=body,
         media_body=MediaFileUpload(str(srt_path),mimetype="application/octet-stream",resumable=False)).execute()
+    return res.get("id")
+
+
+PLAYLIST_TITLES = {
+    "us_trending_now": "US Breaking & Viral Trends | World Talk Brief",
+    "us_economy_money": "US Economy, Wall Street & Money | World Talk Brief",
+    "tech_ai_viral": "AI, Big Tech & Cyber Investigations | World Talk Brief",
+    "us_geopolitics_power": "US Geopolitics & Global Power | World Talk Brief",
+    "science_future_viral": "Science, Space & Future Breakthroughs | World Talk Brief",
+}
+
+
+def add_to_category_playlist(video_id, category_key, state):
+    """V116: Auto-add uploaded long-form video to its topic playlist to boost binge session watch time."""
+    if not video_id or not os.getenv("YOUTUBE_TOKEN_JSON_B64"):
+        return None
+    pl_title = PLAYLIST_TITLES.get(category_key or "", "Deep Dive Documentaries | World Talk Brief")
+    pl_cache = state.setdefault("playlists", {})
+    pl_id = pl_cache.get(pl_title)
+    yt = _youtube_client()
+    if not pl_id:
+        existing = yt.playlists().list(part="id,snippet", mine=True, maxResults=50).execute().get("items", [])
+        for item in existing:
+            if (item.get("snippet") or {}).get("title", "").strip().lower() == pl_title.lower():
+                pl_id = item["id"]
+                break
+        if not pl_id:
+            created = yt.playlists().insert(
+                part="snippet,status",
+                body={
+                    "snippet": {"title": pl_title, "description": f"{pl_title} — curated episodes from World Talk Brief.", "defaultLanguage": "en-US"},
+                    "status": {"privacyStatus": "public"},
+                },
+            ).execute()
+            pl_id = created.get("id")
+        if pl_id:
+            pl_cache[pl_title] = pl_id
+            save_json(ROOT / "studio_history.json", state)
+    if not pl_id:
+        return None
+    yt.playlistItems().insert(
+        part="snippet",
+        body={"snippet": {"playlistId": pl_id, "resourceId": {"kind": "youtube#video", "videoId": video_id}}},
+    ).execute()
+    return pl_id
+
+
+def post_engaging_comment(video_id, plan, dossier):
+    """V116: Post a sharp, topic-specific first discussion question to spark viewer comments & satisfaction signals."""
+    if not video_id or not os.getenv("YOUTUBE_TOKEN_JSON_B64"):
+        return None
+    open_qs = [str(q).strip() for q in (dossier.get("open_questions") or []) if str(q).strip()]
+    q = open_qs[0] if open_qs else f"What is your take on {plan.get('title', 'this story')}?"
+    if not q.endswith("?"):
+        q = q.rstrip(".") + "?"
+    text = f"{q}\n\nDrop your take below — we read every comment."
+    yt = _youtube_client()
+    res = yt.commentThreads().insert(
+        part="snippet",
+        body={"snippet": {"videoId": video_id, "topLevelComment": {"snippet": {"textOriginal": text}}}},
+    ).execute()
     return res.get("id")
