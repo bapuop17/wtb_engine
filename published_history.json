@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-22T05:24:26.395599+00:00",
-  "last_upload_epoch": 1797917066,
+  "updated_at": "2026-12-22T16:00:37.854674+00:00",
+  "last_upload_epoch": 1797955237,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9578,6 +9578,12 @@
       "title": "Why the Epstein Files Are Missing from SCOTUS",
       "topic": "The lawsuits are starting. When could we see more Epstein files?",
       "published_at": "2026-12-22T05:24:26.395599+00:00"
+    },
+    {
+      "video_id": "UykudR6e14w",
+      "title": "Tehran's 'Painful Revenge' Threat Explained",
+      "topic": "Tehran vows ‘painful revenge’ after US strike kills three Iranians inside Iraq",
+      "published_at": "2026-12-22T16:00:37.854674+00:00"
     }
   ]
 }

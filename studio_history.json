@@ -531,6 +531,13 @@
       "title": "Why the Epstein Files Are Missing from SCOTUS",
       "style": "think_school",
       "utc": "2026-12-22T05:24:26.394179+00:00"
+    },
+    {
+      "topic": "Tehran vows ‘painful revenge’ after US strike kills three Iranians inside Iraq",
+      "long_id": "UykudR6e14w",
+      "title": "Tehran's 'Painful Revenge' Threat Explained",
+      "style": "think_school",
+      "utc": "2026-12-22T16:00:37.853107+00:00"
     }
   ],
   "uploads": {
@@ -1427,6 +1434,18 @@
       "video_id": "7FW2StymIMQ",
       "title": "Why the Epstein Files Are Missing from SCOTUS #Shorts",
       "uploaded_utc": "2026-12-22T05:24:29.217289+00:00"
+    },
+    "007ffda19a0255e26d1f-long": {
+      "status": "uploaded",
+      "video_id": "UykudR6e14w",
+      "title": "Tehran's 'Painful Revenge' Threat Explained",
+      "uploaded_utc": "2026-12-22T16:00:29.593125+00:00"
+    },
+    "007ffda19a0255e26d1f-short": {
+      "status": "uploaded",
+      "video_id": "-YZIzjt4e4o",
+      "title": "Tehran's 'Painful Revenge' Threat Explained #Shorts",
+      "uploaded_utc": "2026-12-22T16:00:40.591044+00:00"
     }
   },
   "legacy_titles": [
@@ -1541,11 +1560,13 @@
     "The RFK Jr. Measles Crisis: What the Headlines Aren't Telling You",
     "Nvidia Scandal Triggers Chip Lockdown",
     "Singapore's Nvidia Trap",
-    "Why Epic Games Banned AI Training on Fortnite"
+    "Why Epic Games Banned AI Training on Fortnite",
+    "Why the Epstein Files Are Missing from SCOTUS"
   ],
   "playlists": {
     "US Breaking & Viral Trends | World Talk Brief": "PLVKkubiD_-PE",
     "US Economy, Wall Street & Money | World Talk Brief": "PLW7I_2kxir-g",
-    "AI, Big Tech & Cyber Investigations | World Talk Brief": "PLYEQMHwC0qbw"
+    "AI, Big Tech & Cyber Investigations | World Talk Brief": "PLYEQMHwC0qbw",
+    "US Geopolitics & Global Power | World Talk Brief": "PLXV-85XewRf0"
   }
 }
