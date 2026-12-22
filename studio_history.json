@@ -538,6 +538,13 @@
       "title": "Tehran's 'Painful Revenge' Threat Explained",
       "style": "think_school",
       "utc": "2026-12-22T16:00:37.853107+00:00"
+    },
+    {
+      "topic": "NASA chief urges Space Force protection amid ‘threatening assets’",
+      "long_id": "mQNGkM9FdII",
+      "title": "Why NASA’s Moon Base Needs a Military Guard",
+      "style": "abhi_niyu",
+      "utc": "2026-12-22T21:53:09.140939+00:00"
     }
   ],
   "uploads": {
@@ -1446,6 +1453,18 @@
       "video_id": "-YZIzjt4e4o",
       "title": "Tehran's 'Painful Revenge' Threat Explained #Shorts",
       "uploaded_utc": "2026-12-22T16:00:40.591044+00:00"
+    },
+    "e46e94c7830ec8423df7-long": {
+      "status": "uploaded",
+      "video_id": "mQNGkM9FdII",
+      "title": "Why NASA’s Moon Base Needs a Military Guard",
+      "uploaded_utc": "2026-12-22T21:52:59.155507+00:00"
+    },
+    "e46e94c7830ec8423df7-short": {
+      "status": "uploaded",
+      "video_id": "swc7x-ZZy_s",
+      "title": "Why NASA’s Moon Base Needs a Military Guard #Shorts",
+      "uploaded_utc": "2026-12-22T21:53:12.273922+00:00"
     }
   },
   "legacy_titles": [
@@ -1561,12 +1580,14 @@
     "Nvidia Scandal Triggers Chip Lockdown",
     "Singapore's Nvidia Trap",
     "Why Epic Games Banned AI Training on Fortnite",
-    "Why the Epstein Files Are Missing from SCOTUS"
+    "Why the Epstein Files Are Missing from SCOTUS",
+    "Tehran's 'Painful Revenge' Threat Explained"
   ],
   "playlists": {
     "US Breaking & Viral Trends | World Talk Brief": "PLVKkubiD_-PE",
     "US Economy, Wall Street & Money | World Talk Brief": "PLW7I_2kxir-g",
     "AI, Big Tech & Cyber Investigations | World Talk Brief": "PLYEQMHwC0qbw",
-    "US Geopolitics & Global Power | World Talk Brief": "PLXV-85XewRf0"
+    "US Geopolitics & Global Power | World Talk Brief": "PLXV-85XewRf0",
+    "Science, Space & Future Breakthroughs | World Talk Brief": "PLDOaPNK-MSoc"
   }
 }

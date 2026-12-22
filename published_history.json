@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-22T16:00:37.854674+00:00",
-  "last_upload_epoch": 1797955237,
+  "updated_at": "2026-12-22T21:53:09.142732+00:00",
+  "last_upload_epoch": 1797976389,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9584,6 +9584,12 @@
       "title": "Tehran's 'Painful Revenge' Threat Explained",
       "topic": "Tehran vows ‘painful revenge’ after US strike kills three Iranians inside Iraq",
       "published_at": "2026-12-22T16:00:37.854674+00:00"
+    },
+    {
+      "video_id": "mQNGkM9FdII",
+      "title": "Why NASA’s Moon Base Needs a Military Guard",
+      "topic": "NASA chief urges Space Force protection amid ‘threatening assets’",
+      "published_at": "2026-12-22T21:53:09.142732+00:00"
     }
   ]
 }
