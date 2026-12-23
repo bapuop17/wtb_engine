@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-22T21:53:09.142732+00:00",
-  "last_upload_epoch": 1797976389,
+  "updated_at": "2026-12-23T04:31:45.647678+00:00",
+  "last_upload_epoch": 1798000305,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9590,6 +9590,12 @@
       "title": "Why NASA’s Moon Base Needs a Military Guard",
       "topic": "NASA chief urges Space Force protection amid ‘threatening assets’",
       "published_at": "2026-12-22T21:53:09.142732+00:00"
+    },
+    {
+      "video_id": "mJzl5jOCYeo",
+      "title": "Why SpaceX’s Double Catch Changes Everything",
+      "topic": "SpaceX scores its first double catch of Starship in Elon Musk’s drive for full rocket reusability",
+      "published_at": "2026-12-23T04:31:45.647678+00:00"
     }
   ]
 }

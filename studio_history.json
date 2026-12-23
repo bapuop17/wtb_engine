@@ -545,6 +545,13 @@
       "title": "Why NASA’s Moon Base Needs a Military Guard",
       "style": "abhi_niyu",
       "utc": "2026-12-22T21:53:09.140939+00:00"
+    },
+    {
+      "topic": "SpaceX scores its first double catch of Starship in Elon Musk’s drive for full rocket reusability",
+      "long_id": "mJzl5jOCYeo",
+      "title": "Why SpaceX’s Double Catch Changes Everything",
+      "style": "think_school",
+      "utc": "2026-12-23T04:31:45.646333+00:00"
     }
   ],
   "uploads": {
@@ -1465,6 +1472,18 @@
       "video_id": "swc7x-ZZy_s",
       "title": "Why NASA’s Moon Base Needs a Military Guard #Shorts",
       "uploaded_utc": "2026-12-22T21:53:12.273922+00:00"
+    },
+    "f1a3a8ff8e290ff56801-long": {
+      "status": "uploaded",
+      "video_id": "mJzl5jOCYeo",
+      "title": "Why SpaceX’s Double Catch Changes Everything",
+      "uploaded_utc": "2026-12-23T04:31:40.832356+00:00"
+    },
+    "f1a3a8ff8e290ff56801-short": {
+      "status": "uploaded",
+      "video_id": "G9oJ9YptsnY",
+      "title": "Why SpaceX’s Double Catch Changes Everything #Shorts",
+      "uploaded_utc": "2026-12-23T04:31:48.612431+00:00"
     }
   },
   "legacy_titles": [
@@ -1581,7 +1600,8 @@
     "Singapore's Nvidia Trap",
     "Why Epic Games Banned AI Training on Fortnite",
     "Why the Epstein Files Are Missing from SCOTUS",
-    "Tehran's 'Painful Revenge' Threat Explained"
+    "Tehran's 'Painful Revenge' Threat Explained",
+    "Why NASA’s Moon Base Needs a Military Guard"
   ],
   "playlists": {
     "US Breaking & Viral Trends | World Talk Brief": "PLVKkubiD_-PE",
