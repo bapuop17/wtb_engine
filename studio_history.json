@@ -552,6 +552,13 @@
       "title": "Why SpaceX’s Double Catch Changes Everything",
       "style": "think_school",
       "utc": "2026-12-23T04:31:45.646333+00:00"
+    },
+    {
+      "topic": "Universal Basic Capital: Billionaires Giving To ‘Trump Accounts’ Is Part Of Broader AI Plan",
+      "long_id": "HCTQ8QLkCmk",
+      "title": "Why Billionaires Are Adopting Entire States",
+      "style": "think_school",
+      "utc": "2026-12-23T11:57:06.516029+00:00"
     }
   ],
   "uploads": {
@@ -1484,6 +1491,18 @@
       "video_id": "G9oJ9YptsnY",
       "title": "Why SpaceX’s Double Catch Changes Everything #Shorts",
       "uploaded_utc": "2026-12-23T04:31:48.612431+00:00"
+    },
+    "57d223846481e3ce88ff-long": {
+      "status": "uploaded",
+      "video_id": "HCTQ8QLkCmk",
+      "title": "Why Billionaires Are Adopting Entire States",
+      "uploaded_utc": "2026-12-23T11:57:00.915637+00:00"
+    },
+    "57d223846481e3ce88ff-short": {
+      "status": "uploaded",
+      "video_id": "z8ahGN1tgD0",
+      "title": "Why Billionaires Are Adopting Entire States #Shorts",
+      "uploaded_utc": "2026-12-23T11:57:11.927305+00:00"
     }
   },
   "legacy_titles": [
@@ -1601,7 +1620,8 @@
     "Why Epic Games Banned AI Training on Fortnite",
     "Why the Epstein Files Are Missing from SCOTUS",
     "Tehran's 'Painful Revenge' Threat Explained",
-    "Why NASA’s Moon Base Needs a Military Guard"
+    "Why NASA’s Moon Base Needs a Military Guard",
+    "Why SpaceX’s Double Catch Changes Everything"
   ],
   "playlists": {
     "US Breaking & Viral Trends | World Talk Brief": "PLVKkubiD_-PE",

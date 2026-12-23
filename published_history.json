@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-23T04:31:45.647678+00:00",
-  "last_upload_epoch": 1798000305,
+  "updated_at": "2026-12-23T11:57:06.518123+00:00",
+  "last_upload_epoch": 1798027026,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9596,6 +9596,12 @@
       "title": "Why SpaceX’s Double Catch Changes Everything",
       "topic": "SpaceX scores its first double catch of Starship in Elon Musk’s drive for full rocket reusability",
       "published_at": "2026-12-23T04:31:45.647678+00:00"
+    },
+    {
+      "video_id": "HCTQ8QLkCmk",
+      "title": "Why Billionaires Are Adopting Entire States",
+      "topic": "Universal Basic Capital: Billionaires Giving To ‘Trump Accounts’ Is Part Of Broader AI Plan",
+      "published_at": "2026-12-23T11:57:06.518123+00:00"
     }
   ]
 }
