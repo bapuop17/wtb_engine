@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-23T11:57:06.518123+00:00",
-  "last_upload_epoch": 1798027026,
+  "updated_at": "2026-12-23T18:51:41.423600+00:00",
+  "last_upload_epoch": 1798051901,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9602,6 +9602,12 @@
       "title": "Why Billionaires Are Adopting Entire States",
       "topic": "Universal Basic Capital: Billionaires Giving To ‘Trump Accounts’ Is Part Of Broader AI Plan",
       "published_at": "2026-12-23T11:57:06.518123+00:00"
+    },
+    {
+      "video_id": "SCtXuOLNiIM",
+      "title": "Why Your Pixel is Tracking Your Taste",
+      "topic": "Pixel Now Playing app rolling out ‘Tap to explore this song’ - 9to5Google",
+      "published_at": "2026-12-23T18:51:41.423600+00:00"
     }
   ]
 }

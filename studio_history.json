@@ -559,6 +559,13 @@
       "title": "Why Billionaires Are Adopting Entire States",
       "style": "think_school",
       "utc": "2026-12-23T11:57:06.516029+00:00"
+    },
+    {
+      "topic": "Pixel Now Playing app rolling out ‘Tap to explore this song’ - 9to5Google",
+      "long_id": "SCtXuOLNiIM",
+      "title": "Why Your Pixel is Tracking Your Taste",
+      "style": "think_school",
+      "utc": "2026-12-23T18:51:41.421694+00:00"
     }
   ],
   "uploads": {
@@ -1503,6 +1510,18 @@
       "video_id": "z8ahGN1tgD0",
       "title": "Why Billionaires Are Adopting Entire States #Shorts",
       "uploaded_utc": "2026-12-23T11:57:11.927305+00:00"
+    },
+    "c8a12f47bd5bf2a3e01d-long": {
+      "status": "uploaded",
+      "video_id": "SCtXuOLNiIM",
+      "title": "Why Your Pixel is Tracking Your Taste",
+      "uploaded_utc": "2026-12-23T18:51:37.059194+00:00"
+    },
+    "c8a12f47bd5bf2a3e01d-short": {
+      "status": "uploaded",
+      "video_id": "QOGRrAeQF-s",
+      "title": "Why Your Pixel is Tracking Your Taste #Shorts",
+      "uploaded_utc": "2026-12-23T18:51:44.135117+00:00"
     }
   },
   "legacy_titles": [
@@ -1621,7 +1640,8 @@
     "Why the Epstein Files Are Missing from SCOTUS",
     "Tehran's 'Painful Revenge' Threat Explained",
     "Why NASA’s Moon Base Needs a Military Guard",
-    "Why SpaceX’s Double Catch Changes Everything"
+    "Why SpaceX’s Double Catch Changes Everything",
+    "Why Billionaires Are Adopting Entire States"
   ],
   "playlists": {
     "US Breaking & Viral Trends | World Talk Brief": "PLVKkubiD_-PE",
