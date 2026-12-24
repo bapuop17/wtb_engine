@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-24T00:33:42.041379+00:00",
-  "last_upload_epoch": 1798072422,
+  "updated_at": "2026-12-24T05:55:47.188216+00:00",
+  "last_upload_epoch": 1798091747,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9614,6 +9614,12 @@
       "title": "Why ICE Is Targeting Legal Refugees",
       "topic": "ICE prepares for nationwide arrests of Somali refugees following Rubio directive",
       "published_at": "2026-12-24T00:33:42.041379+00:00"
+    },
+    {
+      "video_id": "A4mnQp6JtJM",
+      "title": "Trump's 'No War Yet' Strategy Actually Escalates Risk",
+      "topic": "After \"great meeting\" with Eisenkot, Trump tells Axios Iran strikes \"not urgent\"",
+      "published_at": "2026-12-24T05:55:47.188216+00:00"
     }
   ]
 }
