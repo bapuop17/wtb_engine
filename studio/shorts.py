@@ -149,7 +149,7 @@ def render_dedicated_short(short_beats, dossier, audio_by_id, out_mp4, cfg, styl
                 decoder = subprocess.Popen(
                     [
                         ffmpeg(), "-v", "error", "-nostdin", "-stream_loop", "-1", "-i", str(asset["path"]),
-                        "-an", "-vf", f"scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},fps={fps}",
+                        "-an", "-vf", f"scale={w}:{h}:flags=lanczos:force_original_aspect_ratio=increase,crop={w}:{h},hqdn3d=1.0:1.0:3:3,unsharp=5:5:0.35:3:3:0.0,fps={fps}",
                         "-t", str(dur + 0.5), "-f", "rawvideo", "-pix_fmt", "rgb24", "pipe:1",
                     ],
                     stdout=subprocess.PIPE,

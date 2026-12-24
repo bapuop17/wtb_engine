@@ -975,7 +975,7 @@ def render_beat(beat, dossier, audio, out, cfg, portrait=False):
         decoder = subprocess.Popen(
             [
                 ffmpeg(), "-v", "error", "-nostdin", "-stream_loop", "-1", "-i", beat["asset"]["path"],
-                "-an", "-vf", f"scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},fps={fps}",
+                "-an", "-vf", f"scale={w}:{h}:flags=lanczos:force_original_aspect_ratio=increase,crop={w}:{h},hqdn3d=1.0:1.0:3:3,unsharp=5:5:0.35:3:3:0.0,fps={fps}",
                 "-t", str(duration), "-f", "rawvideo", "-pix_fmt", "rgb24", "pipe:1",
             ],
             stdout=subprocess.PIPE,
@@ -988,7 +988,7 @@ def render_beat(beat, dossier, audio, out, cfg, portrait=False):
                 ffmpeg(), "-v", "error", "-nostdin", "-y", "-f", "rawvideo", "-vcodec", "rawvideo",
                 "-s", f"{w}x{h}", "-r", str(fps), "-pix_fmt", "rgb24", "-i", "pipe:0", "-i", audio["path"],
                 "-map", "0:v:0", "-map", "1:a:0", "-c:v", "libx264", "-preset", cfg["preset"], "-crf", str(cfg["crf"]),
-                "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-af", "apad", "-t", str(duration),
+                "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "320k", "-af", "apad", "-t", str(duration),
                 "-movflags", "+faststart", str(out),
             ],
             stdin=subprocess.PIPE,
@@ -1154,14 +1154,14 @@ def concatenate(paths, output, music=None, sfx=None, music_volume=0.08, sfx_volu
             [
                 *inputs,
                 "-filter_complex", graph,
-                "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+                "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "320k",
                 "-shortest", "-movflags", "+faststart", output,
             ]
         )
     elif use_master_voice:
         run_ff([
             "-f", "concat", "-safe", "0", "-i", listing, "-i", voice_wav,
-            "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+            "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "320k",
             "-shortest", "-movflags", "+faststart", output,
         ])
     else:
@@ -1200,7 +1200,23 @@ def _score_thumbnail_candidate(pil_img):
                     face_score = 1.0 if 0.035 <= area_ratio <= 0.25 else 0.72
     except Exception:
         pass
-    total = (face_score * 3.2) + (sharp_score * 1.4) + (color_score * 1.1) + (res_score * 0.9)
+    # V118: Penalize pre-existing text-heavy graphics/memes/YouTube thumbnails (high white/flat area + dense sharp text edges)
+    text_clutter_penalty = 0.0
+    try:
+        import cv2
+        arr = np.asarray(pil_img.convert("RGB"))
+        gray = cv2.cvtColor(arr, cv2.COLOR_RGB2GRAY)
+        edges = cv2.Canny(gray, 110, 220)
+        # Check left & center bands where text-heavy web graphics concentrate high-contrast lettering
+        edge_density = float((edges > 0).mean())
+        near_white_ratio = float((gray > 235).mean())
+        if near_white_ratio > 0.28 and edge_density > 0.045:
+            text_clutter_penalty = 3.5  # strong penalty: avoids stacking our hook text over white-bg text graphics
+        elif edge_density > 0.14:
+            text_clutter_penalty = 1.8
+    except Exception:
+        pass
+    total = (face_score * 3.2) + (sharp_score * 1.4) + (color_score * 1.1) + (res_score * 0.9) - text_clutter_penalty
     return total, face_box
 
 

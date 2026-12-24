@@ -241,8 +241,8 @@ def youtube_event_clips(query, work_dir, max_clips=3):
                     run_ff(
                         [
                             "-i", str(out_raw), "-an", "-t", "12",
-                            "-vf", "crop=iw:ih*0.88:0:ih*0.03,scale=1920:1080:flags=lanczos:force_original_aspect_ratio=increase,crop=1920:1080,unsharp=5:5:0.45:3:3:0.0,fps=24",
-                            "-c:v", "libx264", "-preset", "fast", "-crf", "18", "-pix_fmt", "yuv420p",
+                            "-vf", "crop=iw:ih*0.88:0:ih*0.03,scale=1920:1080:flags=lanczos:force_original_aspect_ratio=increase,crop=1920:1080,hqdn3d=1.2:1.2:4:4,unsharp=5:5:0.5:3:3:0.0,fps=30",
+                            "-c:v", "libx264", "-preset", "slow", "-crf", "16", "-profile:v", "high", "-pix_fmt", "yuv420p",
                             str(out_clean),
                         ],
                         timeout=60,
@@ -423,8 +423,8 @@ def serper_google_videos(query, work_dir, max_clips=2):
                     run_ff(
                         [
                             "-i", str(out_raw), "-an", "-t", "11",
-                            "-vf", "crop=iw:ih*0.88:0:ih*0.03,scale=1920:1080:flags=lanczos:force_original_aspect_ratio=increase,crop=1920:1080,unsharp=5:5:0.45:3:3:0.0,fps=24",
-                            "-c:v", "libx264", "-preset", "fast", "-crf", "18", "-pix_fmt", "yuv420p",
+                            "-vf", "crop=iw:ih*0.88:0:ih*0.03,scale=1920:1080:flags=lanczos:force_original_aspect_ratio=increase,crop=1920:1080,hqdn3d=1.2:1.2:4:4,unsharp=5:5:0.5:3:3:0.0,fps=30",
+                            "-c:v", "libx264", "-preset", "slow", "-crf", "16", "-profile:v", "high", "-pix_fmt", "yuv420p",
                             str(out_clean),
                         ],
                         timeout=60,

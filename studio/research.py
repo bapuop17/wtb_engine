@@ -316,13 +316,19 @@ def _extract_html_fallback(raw_bytes, fallback_title=""):
         return fallback_title, ""
 
 
-def collect_sources(topic, seed_urls, cache, max_sources=8):
+def collect_sources(topic, seed_urls, cache, max_sources=14):
     from ddgs import DDGS
     import trafilatura
     urls = list(seed_urls)
     ddg_snippets = []
     try:
-        for query in [topic, topic + " official report data statement", topic + " analysis"]:
+        for query in [
+            topic,
+            topic + " official report data numbers billion million",
+            topic + " economic impact winners losers US consumers",
+            topic + " critics backlash controversy risk",
+            topic + " timeline history background",
+        ]:
             for r in DDGS(timeout=15).text(query, max_results=10):
                 if r.get("href"):
                     urls.append(r["href"])
@@ -475,7 +481,7 @@ def _auto_repair_facts(raw_facts, sources):
 
     # Ensure at least 18 verified facts by extracting additional verbatim sentences from sources if needed
     for s in sources:
-        if len(repaired) >= 22:
+        if len(repaired) >= 30:
             break
         for sent in source_sents.get(s["id"], []):
             if norm(sent) in used_quotes:
@@ -491,14 +497,14 @@ def _auto_repair_facts(raw_facts, sources):
                     "evidence": [{"source_id": s["id"], "quote": sub_q}],
                 })
                 used_quotes.add(norm(sub_q))
-                if len(repaired) >= 22:
+                if len(repaired) >= 30:
                     break
     return repaired
 
 
 def research(topic, sources, brain):
     result = brain.json(
-        "Extract 22-35 DISTINCT useful facts for an English documentary. Separate reported facts, "
+        "Extract 28-40 DISTINCT, deeply investigative facts for a high-retention US English documentary (include hard financial numbers, hidden winners/losers, official counter-arguments, and timeline milestones). Separate reported facts, "
         "attributed claims and uncertainty. Conflicting reports must remain attributed. Include a chronology, "
         "mechanism, exact useful numbers WITH units/periods, and what is not known. Do not pad weak reporting. "
         "Return {facts:[{id:'F1',claim:'paraphrase',status:'reported|attributed|uncertain', "

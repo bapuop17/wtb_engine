@@ -146,8 +146,8 @@ def build(args):
                         dur_c = max(6, int(math.ceil(b.get("duration", 8))))
                         run_ff([
                             "-loop", "1", "-i", b["asset"]["path"], "-t", str(dur_c),
-                            "-vf", f"scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,fps={cfg['fps']}",
-                            "-c:v", "libx264", "-preset", "ultrafast", "-crf", "20", "-pix_fmt", "yuv420p", mp4_clip
+                            "-vf", f"scale=1920:1080:flags=lanczos:force_original_aspect_ratio=increase,crop=1920:1080,hqdn3d=1.0:1.0:3:3,unsharp=5:5:0.35:3:3:0.0,fps={cfg['fps']}",
+                            "-c:v", "libx264", "-preset", str(cfg.get("preset", "slow")), "-crf", str(cfg.get("crf", 16)), "-profile:v", "high", "-pix_fmt", "yuv420p", mp4_clip
                         ])
                     b["visual"]["kind"] = "footage"
                     b["asset"]["kind"] = "footage"
@@ -223,8 +223,8 @@ def build(args):
                         dur_c = max(6, int(math.ceil(b.get("duration", 8))))
                         run_ff([
                             "-loop", "1", "-i", img_p, "-t", str(dur_c),
-                            "-vf", f"scale=1920:1080,fps={cfg['fps']}",
-                            "-c:v", "libx264", "-preset", "ultrafast", "-crf", "20", "-pix_fmt", "yuv420p", mp4_p
+                            "-vf", f"scale=1920:1080:flags=lanczos,fps={cfg['fps']}",
+                            "-c:v", "libx264", "-preset", str(cfg.get("preset", "slow")), "-crf", str(cfg.get("crf", 16)), "-profile:v", "high", "-pix_fmt", "yuv420p", mp4_p
                         ])
                         b["visual"]["kind"] = "footage"
                         b["asset"]["kind"] = "footage"

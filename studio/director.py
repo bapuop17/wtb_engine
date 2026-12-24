@@ -572,6 +572,87 @@ def build_story_brief(dossier, brain, style_meta):
         return {}
 
 
+
+
+def _polish_opening_retention(beats, dossier, brain):
+    """V119 Pass-2 Script Doctor: sharpens Beats 1-8 (0:00-2:00 drop-off zone) for human YouTube pacing & 1:30 twist while keeping 100% numeric evidence integrity."""
+    if not beats or len(beats) < 4:
+        return beats
+    facts_map = {f["id"]: f for f in dossier.get("facts", [])}
+    opening = beats[:8]
+    compact = [
+        {"id": b["id"], "chapter": b.get("chapter", ""), "narration": b.get("narration", ""), "fact_ids": b.get("fact_ids", [])}
+        for b in opening
+    ]
+    try:
+        res = brain.json(
+            "You are a senior YouTube Documentary Script Doctor (Vox / Johnny Harris / ColdFusion level). "
+            "Polish ONLY the spoken narration of these opening beats (0:00 to 2:00 — the critical viewer drop-off window).\n"
+            "RULES:\n"
+            "1. Beat 1 MUST open with immediate dramatic curiosity matching the story's core tension (ZERO generic news-anchor openers).\n"
+            "2. Beats 2-5 MUST flow like a gripping human storyteller with crisp active sentences (28-46 words each, complete sentences).\n"
+            "3. Beats 6-7 (~1:30 mark) MUST land a sharp pattern-interrupt twist or surprising stake that hooks viewers past 3:40.\n"
+            "4. STRICT FACT SAFETY: NEVER add ANY new numbers, dates, percentages, or statistics that are not already in the original beat narration. Keep every fact_id unchanged.\n"
+            "Return JSON: {rewrites: [{id: string, narration: string}]}.",
+            {"topic": dossier.get("topic", ""), "opening_beats": compact},
+        )
+        rw_map = {
+            str(r.get("id")): str(r.get("narration") or "").strip()
+            for r in (res.get("rewrites") or [])
+            if isinstance(r, dict) and r.get("id") and r.get("narration")
+        }
+        num_re = re.compile(r"(?<![\w.])-?\d[\d,]*(?:\.\d+)?")
+        for b in opening:
+            new_nar = rw_map.get(b["id"])
+            if not new_nar:
+                continue
+            wc = len(new_nar.split())
+            if not (14 <= wc <= 58):
+                continue
+            ev_text = " ".join(
+                facts_map[fid]["claim"] + " " + " ".join(e["quote"] for e in facts_map[fid]["evidence"])
+                for fid in (b.get("fact_ids") or []) if fid in facts_map
+            )
+            ev_nums = set(num_re.findall(ev_text.replace(",", "")))
+            new_nums = set(num_re.findall(new_nar.replace(",", "")))
+            if new_nums <= ev_nums:
+                b["narration"] = new_nar
+    except Exception as exc:
+        print(f"V119 Script Doctor skipped ({exc}); keeping verified draft.", flush=True)
+    return beats
+
+
+def _run_ctr_title_tournament(plan, dossier, brain):
+    """V119 5-Candidate CTR Tournament: generates 5 distinct US-audience Title + Thumbnail Hook angles and picks the #1 winner."""
+    try:
+        res = brain.json(
+            "You are a top United States YouTube Packaging Strategist. Run a 5-candidate CTR tournament for this documentary.\n"
+            "Generate 5 DIFFERENT high-curiosity packaging angles (1. Curiosity Gap, 2. Hidden Money/Stakes, 3. Shocking Twist, 4. Direct US Impact, 5. Counter-Intuitive Paradox).\n"
+            "STRICT RULES:\n"
+            "- Every title MUST be UNDER 58 characters (mobile-safe), natural Title/Sentence case (NO ALL CAPS spam, NO emojis), 100% truthful to the story.\n"
+            "- Every thumbnail_text MUST be 2 to 3 punchy uppercase words that COMPLEMENT the title and DO NOT repeat the title's main words.\n"
+            "- Pick the single highest-CTR winner for a US YouTube audience.\n"
+            "Return JSON: {winner_title: string, winner_thumbnail_text: string, alternatives: [string], reason: string}.",
+            {
+                "topic": dossier.get("topic", ""),
+                "draft_title": plan.get("title", ""),
+                "draft_thumbnail_text": plan.get("thumbnail_text", ""),
+                "summary": plan.get("summary", ""),
+            },
+        )
+        wt = str(res.get("winner_title") or "").strip()
+        wthumb = str(res.get("winner_thumbnail_text") or "").strip()
+        if 12 <= len(wt) <= 75:
+            plan["title"] = wt
+        if 2 <= len(wthumb.split()) <= 4:
+            plan["thumbnail_text"] = wthumb.upper()
+        alts = [str(a).strip() for a in (res.get("alternatives") or []) if 10 <= len(str(a).strip()) <= 85][:4]
+        if alts:
+            plan["title_alternatives"] = alts
+    except Exception as exc:
+        print(f"V119 CTR Tournament skipped ({exc}); keeping draft title.", flush=True)
+    return plan
+
 def create_plan(dossier, brain, out, requested_style="auto"):
     """
     V96 Single-Pass Cohesive Documentary Director (16-18 beats, ~650-780 words, ~4.5-5.0 min).
@@ -692,6 +773,9 @@ def create_plan(dossier, brain, out, requested_style="auto"):
         "short_beat_ids": [],
     }
     min_w = 240
+    if os.getenv("NVIDIA_API_KEY") or os.getenv("GROQ_API_KEY") or os.getenv("GEMINI_API_KEY") or os.getenv("OPENROUTER_API_KEY"):
+        plan["beats"] = _polish_opening_retention(plan["beats"], dossier, brain)
+        plan = _run_ctr_title_tournament(plan, dossier, brain)
     plan = _auto_heal_plan(plan, dossier, style_key, min_w)
     validate_plan(plan, dossier, minimum_words=min_w)
     assign_v107_scene_archetypes(plan["beats"], category=dossier.get("category", "geopolitics"), dossier=dossier)
