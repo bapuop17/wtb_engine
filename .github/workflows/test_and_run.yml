@@ -1,4 +1,4 @@
-name: WTB Studio V113 (US Viral Trends + 1080p Documentary Cinema + 6 Long & 6 Shorts Daily)
+name: WTB Studio V118 (US Viral Trends + 30fps Slow Cinema Master + 4 Long & 4 Shorts Daily)
 
 on:
   workflow_dispatch:
@@ -18,8 +18,8 @@ on:
         type: string
         default: ''
   schedule:
-    # 6 runs/day (every 4 hours) = 6 Long-Form + 6 Shorts = 12 videos/day
-    - cron: '0 */4 * * *'
+    # 4 runs/day (every 6 hours) = 4 Long-Form + 4 Shorts = 8 Cinema-Master videos/day
+    - cron: '0 */6 * * *'
 
 permissions:
   contents: write
@@ -32,7 +32,7 @@ concurrency:
 jobs:
   documentary:
     runs-on: ubuntu-24.04
-    timeout-minutes: 170
+    timeout-minutes: 300
     env:
       PYTHONUNBUFFERED: '1'
     steps:
@@ -67,6 +67,7 @@ jobs:
         env:
           DEBIAN_FRONTEND: noninteractive
         run: |
+          sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources
           timeout 90 sudo -E apt-get update -qq || true
           timeout 150 sudo -E apt-get install -y -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" --no-install-recommends ffmpeg fonts-dejavu-core fonts-inter libcairo2-dev pkg-config espeak-ng libsndfile1 || true
           python3 -m pip install --prefer-binary --no-cache-dir -r requirements.txt

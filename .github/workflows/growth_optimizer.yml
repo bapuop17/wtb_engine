@@ -1,0 +1,61 @@
+name: WTB Studio V118 - 24/7 Channel Growth Optimizer (Title Rescue + Comment Responder + Shorts Funnel)
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Runs every 6 hours (4 times/day) to rescue low-view titles, reply to viewer comments, and funnel viral Shorts to Long-Form
+    - cron: '30 */6 * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wtb-growth-optimizer
+  cancel-in-progress: false
+
+jobs:
+  optimize:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+
+      - name: Install Dependencies
+        run: |
+          python3 -m pip install --prefer-binary --no-cache-dir -r requirements.txt
+
+      - name: Run 24/7 YouTube Growth Cycle
+        env:
+          YOUTUBE_TOKEN_JSON_B64: ${{ secrets.YOUTUBE_TOKEN_JSON_B64 }}
+          YOUTUBE_CHANNEL_ID: ${{ vars.YOUTUBE_CHANNEL_ID }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          WTB_LLM_PROVIDER: ${{ vars.WTB_LLM_PROVIDER }}
+          WTB_LLM_MODEL: ${{ vars.WTB_LLM_MODEL }}
+        run: |
+          python3 -m studio.growth_bot
+
+      - name: Save Growth Optimizer State to GitHub
+        if: always()
+        run: |
+          git config user.name 'WorldTalkBrief-Bot'
+          git config user.email 'bot@users.noreply.github.com'
+          test ! -f growth_bot_state.json || git add growth_bot_state.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'Update WTB V118 growth optimizer state [skip ci]' || true
+            git pull --rebase -X theirs origin "$GITHUB_REF_NAME" || true
+            git push origin "HEAD:$GITHUB_REF_NAME" || true
+          fi
