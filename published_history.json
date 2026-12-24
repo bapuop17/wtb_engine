@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-23T18:51:41.423600+00:00",
-  "last_upload_epoch": 1798051901,
+  "updated_at": "2026-12-24T00:33:42.041379+00:00",
+  "last_upload_epoch": 1798072422,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9608,6 +9608,12 @@
       "title": "Why Your Pixel is Tracking Your Taste",
       "topic": "Pixel Now Playing app rolling out ‘Tap to explore this song’ - 9to5Google",
       "published_at": "2026-12-23T18:51:41.423600+00:00"
+    },
+    {
+      "video_id": "TZLhCvqUsUc",
+      "title": "Why ICE Is Targeting Legal Refugees",
+      "topic": "ICE prepares for nationwide arrests of Somali refugees following Rubio directive",
+      "published_at": "2026-12-24T00:33:42.041379+00:00"
     }
   ]
 }
