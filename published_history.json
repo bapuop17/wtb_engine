@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-24T05:55:47.188216+00:00",
-  "last_upload_epoch": 1798091747,
+  "updated_at": "2026-12-24T13:40:57.993822+00:00",
+  "last_upload_epoch": 1798119657,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9620,6 +9620,12 @@
       "title": "Trump's 'No War Yet' Strategy Actually Escalates Risk",
       "topic": "After \"great meeting\" with Eisenkot, Trump tells Axios Iran strikes \"not urgent\"",
       "published_at": "2026-12-24T05:55:47.188216+00:00"
+    },
+    {
+      "video_id": "BbFEik1FA5I",
+      "title": "What Makes This Cosmic Christmas Tree Glow in X‑Rays?",
+      "topic": "APOD: 2026 December 24 - A Christmas Tree Star Cluster in X-Rays - NASA Science (.gov)",
+      "published_at": "2026-12-24T13:40:57.993822+00:00"
     }
   ]
 }
