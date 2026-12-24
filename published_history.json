@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-24T13:40:57.993822+00:00",
-  "last_upload_epoch": 1798119657,
+  "updated_at": "2026-12-24T23:05:15.971170+00:00",
+  "last_upload_epoch": 1798153515,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9626,6 +9626,12 @@
       "title": "What Makes This Cosmic Christmas Tree Glow in X‑Rays?",
       "topic": "APOD: 2026 December 24 - A Christmas Tree Star Cluster in X-Rays - NASA Science (.gov)",
       "published_at": "2026-12-24T13:40:57.993822+00:00"
+    },
+    {
+      "video_id": "SZcq2C2gW7g",
+      "title": "Why a Cuban Conflict Could Hit Your Wallet",
+      "topic": "Trump says ‘we’ll figure out’ over the next few weeks whether to take military action against Cuba",
+      "published_at": "2026-12-24T23:05:15.971170+00:00"
     }
   ]
 }
