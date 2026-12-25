@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-25T05:15:01.217937+00:00",
-  "last_upload_epoch": 1798175701,
+  "updated_at": "2026-12-25T14:00:24.347029+00:00",
+  "last_upload_epoch": 1798207224,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9638,6 +9638,12 @@
       "title": "Trump Signs Chip Ban: China's Threat",
       "topic": "Trump to sign bill restricting China's access to AI chips; Beijing threatens retaliation",
       "published_at": "2026-12-25T05:15:01.217937+00:00"
+    },
+    {
+      "video_id": "qr4dNX2OhgM",
+      "title": "What Apple Won’t Tell You About the New Spyware Threat",
+      "topic": "Apple Sends Warning to iPhone Users After ‘Extremely Sophisticated Attack’",
+      "published_at": "2026-12-25T14:00:24.347029+00:00"
     }
   ]
 }

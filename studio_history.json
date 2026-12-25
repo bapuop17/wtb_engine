@@ -601,6 +601,13 @@
       "title": "Trump Signs Chip Ban: China's Threat",
       "style": "think_school",
       "utc": "2026-12-25T05:15:01.216078+00:00"
+    },
+    {
+      "topic": "Apple Sends Warning to iPhone Users After ‘Extremely Sophisticated Attack’",
+      "long_id": "qr4dNX2OhgM",
+      "title": "What Apple Won’t Tell You About the New Spyware Threat",
+      "style": "think_school",
+      "utc": "2026-12-25T14:00:24.344994+00:00"
     }
   ],
   "uploads": {
@@ -1617,6 +1624,18 @@
       "video_id": "8CFS6V33BYU",
       "title": "Trump Signs Chip Ban: China's Threat #Shorts",
       "uploaded_utc": "2026-12-25T05:15:04.055143+00:00"
+    },
+    "579ddc0e904199ccd290-long": {
+      "status": "uploaded",
+      "video_id": "qr4dNX2OhgM",
+      "title": "What Apple Won’t Tell You About the New Spyware Threat",
+      "uploaded_utc": "2026-12-25T14:00:17.792613+00:00"
+    },
+    "579ddc0e904199ccd290-short": {
+      "status": "uploaded",
+      "video_id": "M0fZFsO69tg",
+      "title": "What Apple Won’t Tell You About the New Spyware Threat #Shorts",
+      "uploaded_utc": "2026-12-25T14:00:27.672501+00:00"
     }
   },
   "legacy_titles": [
@@ -1741,7 +1760,8 @@
     "Why ICE Is Targeting Legal Refugees",
     "Trump's 'No War Yet' Strategy Actually Escalates Risk",
     "What Makes This Cosmic Christmas Tree Glow in X‑Rays?",
-    "Why a Cuban Conflict Could Hit Your Wallet"
+    "Why a Cuban Conflict Could Hit Your Wallet",
+    "Trump Signs Chip Ban: China's Threat"
   ],
   "playlists": {
     "US Breaking & Viral Trends | World Talk Brief": "PLVKkubiD_-PE",
