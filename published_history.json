@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-24T23:05:15.971170+00:00",
-  "last_upload_epoch": 1798153515,
+  "updated_at": "2026-12-25T05:15:01.217937+00:00",
+  "last_upload_epoch": 1798175701,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9632,6 +9632,12 @@
       "title": "Why a Cuban Conflict Could Hit Your Wallet",
       "topic": "Trump says ‘we’ll figure out’ over the next few weeks whether to take military action against Cuba",
       "published_at": "2026-12-24T23:05:15.971170+00:00"
+    },
+    {
+      "video_id": "ShpTTZcrO80",
+      "title": "Trump Signs Chip Ban: China's Threat",
+      "topic": "Trump to sign bill restricting China's access to AI chips; Beijing threatens retaliation",
+      "published_at": "2026-12-25T05:15:01.217937+00:00"
     }
   ]
 }
