@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-26T15:30:14.685627+00:00",
-  "last_upload_epoch": 1798299014,
+  "updated_at": "2026-12-26T22:20:24.519089+00:00",
+  "last_upload_epoch": 1798323624,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9662,6 +9662,12 @@
       "title": "The $2 Billion Cost of One Stuck Pump on the ISS",
       "topic": "Astronauts conduct 6 hour spacewalk in bid to repair critical space station cooling system",
       "published_at": "2026-12-26T15:30:14.685627+00:00"
+    },
+    {
+      "video_id": "3Wgyvw9aBxI",
+      "title": "What a Cruise Video Revealed About a U.S. Warship Off Cuba",
+      "topic": "U.S. warship spotted near Cuba as Trump weighs military action",
+      "published_at": "2026-12-26T22:20:24.519089+00:00"
     }
   ]
 }

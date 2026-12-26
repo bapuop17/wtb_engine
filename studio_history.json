@@ -629,6 +629,13 @@
       "title": "The $2 Billion Cost of One Stuck Pump on the ISS",
       "style": "think_school",
       "utc": "2026-12-26T15:30:14.683225+00:00"
+    },
+    {
+      "topic": "U.S. warship spotted near Cuba as Trump weighs military action",
+      "long_id": "3Wgyvw9aBxI",
+      "title": "What a Cruise Video Revealed About a U.S. Warship Off Cuba",
+      "style": "think_school",
+      "utc": "2026-12-26T22:20:24.516680+00:00"
     }
   ],
   "uploads": {
@@ -1693,6 +1700,18 @@
       "video_id": "sYsBBSDJtuk",
       "title": "The $2 Billion Cost of One Stuck Pump on the ISS #Shorts",
       "uploaded_utc": "2026-12-26T15:30:18.522224+00:00"
+    },
+    "1fafa7a2728638e4b940-long": {
+      "status": "uploaded",
+      "video_id": "3Wgyvw9aBxI",
+      "title": "What a Cruise Video Revealed About a U.S. Warship Off Cuba",
+      "uploaded_utc": "2026-12-26T22:20:18.919062+00:00"
+    },
+    "1fafa7a2728638e4b940-short": {
+      "status": "uploaded",
+      "video_id": "i42Yypyz1m4",
+      "title": "What a Cruise Video Revealed About a U.S. Warship Off Cuba #Shorts",
+      "uploaded_utc": "2026-12-26T22:20:28.294874+00:00"
     }
   },
   "legacy_titles": [
@@ -1821,7 +1840,8 @@
     "Trump Signs Chip Ban: China's Threat",
     "What Apple Won’t Tell You About the New Spyware Threat",
     "No plan, yet Trump threatens war on Cuba",
-    "How Cuba's Threat Could Cost the U.S. Billions in War"
+    "How Cuba's Threat Could Cost the U.S. Billions in War",
+    "The $2 Billion Cost of One Stuck Pump on the ISS"
   ],
   "playlists": {
     "US Breaking & Viral Trends | World Talk Brief": "PLVKkubiD_-PE",
