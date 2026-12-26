@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-25T23:10:16.541145+00:00",
-  "last_upload_epoch": 1798240216,
+  "updated_at": "2026-12-26T05:19:13.057252+00:00",
+  "last_upload_epoch": 1798262353,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9650,6 +9650,12 @@
       "title": "No plan, yet Trump threatens war on Cuba",
       "topic": "Trump refuses to rule out US military action against Cuba amid escalating tensions",
       "published_at": "2026-12-25T23:10:16.541145+00:00"
+    },
+    {
+      "video_id": "5p340zEYYlM",
+      "title": "How Cuba's Threat Could Cost the U.S. Billions in War",
+      "topic": "Cuba's U.N. ambassador says they're ready to face any military threat from U.S.",
+      "published_at": "2026-12-26T05:19:13.057252+00:00"
     }
   ]
 }
