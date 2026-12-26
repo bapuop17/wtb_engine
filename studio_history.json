@@ -622,6 +622,13 @@
       "title": "How Cuba's Threat Could Cost the U.S. Billions in War",
       "style": "think_school",
       "utc": "2026-12-26T05:19:13.053699+00:00"
+    },
+    {
+      "topic": "Astronauts conduct 6 hour spacewalk in bid to repair critical space station cooling system",
+      "long_id": "N5G2Id8tWC4",
+      "title": "The $2 Billion Cost of One Stuck Pump on the ISS",
+      "style": "think_school",
+      "utc": "2026-12-26T15:30:14.683225+00:00"
     }
   ],
   "uploads": {
@@ -1674,6 +1681,18 @@
       "video_id": "nfj3_bP7Ue0",
       "title": "How Cuba's Threat Could Cost the U.S. Billions in War #Shorts",
       "uploaded_utc": "2026-12-26T05:19:18.630473+00:00"
+    },
+    "caeda305721f4f82a7c9-long": {
+      "status": "uploaded",
+      "video_id": "N5G2Id8tWC4",
+      "title": "The $2 Billion Cost of One Stuck Pump on the ISS",
+      "uploaded_utc": "2026-12-26T15:30:10.463839+00:00"
+    },
+    "caeda305721f4f82a7c9-short": {
+      "status": "uploaded",
+      "video_id": "sYsBBSDJtuk",
+      "title": "The $2 Billion Cost of One Stuck Pump on the ISS #Shorts",
+      "uploaded_utc": "2026-12-26T15:30:18.522224+00:00"
     }
   },
   "legacy_titles": [
@@ -1801,7 +1820,8 @@
     "Why a Cuban Conflict Could Hit Your Wallet",
     "Trump Signs Chip Ban: China's Threat",
     "What Apple Won’t Tell You About the New Spyware Threat",
-    "No plan, yet Trump threatens war on Cuba"
+    "No plan, yet Trump threatens war on Cuba",
+    "How Cuba's Threat Could Cost the U.S. Billions in War"
   ],
   "playlists": {
     "US Breaking & Viral Trends | World Talk Brief": "PLVKkubiD_-PE",
