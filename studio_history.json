@@ -643,6 +643,13 @@
       "title": "1M Accounts in 24 Hours: The Data Glitch",
       "style": "think_school",
       "utc": "2026-12-27T04:48:11.228000+00:00"
+    },
+    {
+      "topic": "‘Godfather of AI’ warns world risks a ‘very bleak future’ if AI isn’t adequately controlled - ABC News - Breaking News, Latest News and Videos",
+      "long_id": "1X7ciMJ9ZpM",
+      "title": "Why America’s Workforce Faces an AI‑Driven Job Crisis",
+      "style": "bbc_dispatch",
+      "utc": "2026-12-27T13:26:39.675737+00:00"
     }
   ],
   "uploads": {
@@ -1731,6 +1738,18 @@
       "video_id": "kA7k7DJ1HDE",
       "title": "1M Accounts in 24 Hours: The Data Glitch #Shorts",
       "uploaded_utc": "2026-12-27T04:48:15.723059+00:00"
+    },
+    "995de3645beb7698c4ff-long": {
+      "status": "uploaded",
+      "video_id": "1X7ciMJ9ZpM",
+      "title": "Why America’s Workforce Faces an AI‑Driven Job Crisis",
+      "uploaded_utc": "2026-12-27T13:26:35.530678+00:00"
+    },
+    "995de3645beb7698c4ff-short": {
+      "status": "uploaded",
+      "video_id": "Lqp7ImPrWTE",
+      "title": "Why America’s Workforce Faces an AI‑Driven Job Crisis #Shorts",
+      "uploaded_utc": "2026-12-27T13:26:44.385685+00:00"
     }
   },
   "legacy_titles": [
@@ -1861,7 +1880,8 @@
     "No plan, yet Trump threatens war on Cuba",
     "How Cuba's Threat Could Cost the U.S. Billions in War",
     "The $2 Billion Cost of One Stuck Pump on the ISS",
-    "What a Cruise Video Revealed About a U.S. Warship Off Cuba"
+    "What a Cruise Video Revealed About a U.S. Warship Off Cuba",
+    "1M Accounts in 24 Hours: The Data Glitch"
   ],
   "playlists": {
     "US Breaking & Viral Trends | World Talk Brief": "PLVKkubiD_-PE",
