@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-26T22:20:24.519089+00:00",
-  "last_upload_epoch": 1798323624,
+  "updated_at": "2026-12-27T04:48:11.229646+00:00",
+  "last_upload_epoch": 1798346891,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9668,6 +9668,12 @@
       "title": "What a Cruise Video Revealed About a U.S. Warship Off Cuba",
       "topic": "U.S. warship spotted near Cuba as Trump weighs military action",
       "published_at": "2026-12-26T22:20:24.519089+00:00"
+    },
+    {
+      "video_id": "ClT6YYUOfos",
+      "title": "1M Accounts in 24 Hours: The Data Glitch",
+      "topic": "1 million Trump Accounts were claimed in one day after Elon Musk and SpaceX's $2.8 billion gift, Treasury says",
+      "published_at": "2026-12-27T04:48:11.229646+00:00"
     }
   ]
 }

@@ -636,6 +636,13 @@
       "title": "What a Cruise Video Revealed About a U.S. Warship Off Cuba",
       "style": "think_school",
       "utc": "2026-12-26T22:20:24.516680+00:00"
+    },
+    {
+      "topic": "1 million Trump Accounts were claimed in one day after Elon Musk and SpaceX's $2.8 billion gift, Treasury says",
+      "long_id": "ClT6YYUOfos",
+      "title": "1M Accounts in 24 Hours: The Data Glitch",
+      "style": "think_school",
+      "utc": "2026-12-27T04:48:11.228000+00:00"
     }
   ],
   "uploads": {
@@ -1712,6 +1719,18 @@
       "video_id": "i42Yypyz1m4",
       "title": "What a Cruise Video Revealed About a U.S. Warship Off Cuba #Shorts",
       "uploaded_utc": "2026-12-26T22:20:28.294874+00:00"
+    },
+    "93d74d078323828c3fae-long": {
+      "status": "uploaded",
+      "video_id": "ClT6YYUOfos",
+      "title": "1M Accounts in 24 Hours: The Data Glitch",
+      "uploaded_utc": "2026-12-27T04:48:07.101639+00:00"
+    },
+    "93d74d078323828c3fae-short": {
+      "status": "uploaded",
+      "video_id": "kA7k7DJ1HDE",
+      "title": "1M Accounts in 24 Hours: The Data Glitch #Shorts",
+      "uploaded_utc": "2026-12-27T04:48:15.723059+00:00"
     }
   },
   "legacy_titles": [
@@ -1841,7 +1860,8 @@
     "What Apple Won’t Tell You About the New Spyware Threat",
     "No plan, yet Trump threatens war on Cuba",
     "How Cuba's Threat Could Cost the U.S. Billions in War",
-    "The $2 Billion Cost of One Stuck Pump on the ISS"
+    "The $2 Billion Cost of One Stuck Pump on the ISS",
+    "What a Cruise Video Revealed About a U.S. Warship Off Cuba"
   ],
   "playlists": {
     "US Breaking & Viral Trends | World Talk Brief": "PLVKkubiD_-PE",
