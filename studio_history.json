@@ -650,6 +650,13 @@
       "title": "Why America’s Workforce Faces an AI‑Driven Job Crisis",
       "style": "bbc_dispatch",
       "utc": "2026-12-27T13:26:39.675737+00:00"
+    },
+    {
+      "topic": "AFC Playoff Picture: Broncos clinch a postseason berth",
+      "long_id": "bZGByMtZ-Qk",
+      "title": "Broncos Clinch: The Payton Shift",
+      "style": "think_school",
+      "utc": "2026-12-27T22:43:05.478687+00:00"
     }
   ],
   "uploads": {
@@ -1750,6 +1757,18 @@
       "video_id": "Lqp7ImPrWTE",
       "title": "Why America’s Workforce Faces an AI‑Driven Job Crisis #Shorts",
       "uploaded_utc": "2026-12-27T13:26:44.385685+00:00"
+    },
+    "dacb9847fe57f44675c1-long": {
+      "status": "uploaded",
+      "video_id": "bZGByMtZ-Qk",
+      "title": "Broncos Clinch: The Payton Shift",
+      "uploaded_utc": "2026-12-27T22:43:00.120178+00:00"
+    },
+    "dacb9847fe57f44675c1-short": {
+      "status": "uploaded",
+      "video_id": "lz_bgUcPdKA",
+      "title": "Broncos Clinch: The Payton Shift #Shorts",
+      "uploaded_utc": "2026-12-27T22:43:12.808185+00:00"
     }
   },
   "legacy_titles": [
@@ -1881,7 +1900,8 @@
     "How Cuba's Threat Could Cost the U.S. Billions in War",
     "The $2 Billion Cost of One Stuck Pump on the ISS",
     "What a Cruise Video Revealed About a U.S. Warship Off Cuba",
-    "1M Accounts in 24 Hours: The Data Glitch"
+    "1M Accounts in 24 Hours: The Data Glitch",
+    "Why America’s Workforce Faces an AI‑Driven Job Crisis"
   ],
   "playlists": {
     "US Breaking & Viral Trends | World Talk Brief": "PLVKkubiD_-PE",

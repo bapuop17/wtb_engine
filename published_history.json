@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-27T13:26:39.678943+00:00",
-  "last_upload_epoch": 1798377999,
+  "updated_at": "2026-12-27T22:43:05.480601+00:00",
+  "last_upload_epoch": 1798411385,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9680,6 +9680,12 @@
       "title": "Why America’s Workforce Faces an AI‑Driven Job Crisis",
       "topic": "‘Godfather of AI’ warns world risks a ‘very bleak future’ if AI isn’t adequately controlled - ABC News - Breaking News, Latest News and Videos",
       "published_at": "2026-12-27T13:26:39.678943+00:00"
+    },
+    {
+      "video_id": "bZGByMtZ-Qk",
+      "title": "Broncos Clinch: The Payton Shift",
+      "topic": "AFC Playoff Picture: Broncos clinch a postseason berth",
+      "published_at": "2026-12-27T22:43:05.480601+00:00"
     }
   ]
 }
