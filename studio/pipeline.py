@@ -281,9 +281,9 @@ def build(args):
         if music or sfx_track:
             concatenate(segments, final, music, sfx=sfx_track,
                         music_volume=float(cfg.get("music_volume", 0.12)), sfx_volume=float(cfg.get("sfx_volume", 0.9)),
-                        voice_wav=master_voice)
+                        voice_wav=master_voice, cinema_master=bool(cfg.get("cinema_master", False)))
         else:
-            concatenate(segments, final, music, voice_wav=master_voice)
+            concatenate(segments, final, music, voice_wav=master_voice, cinema_master=bool(cfg.get("cinema_master", False)))
         if master_voice and Path(master_voice).exists():
             Path(master_voice).unlink(missing_ok=True)
         make_thumbnail(plan, dossier, out / "thumbnail.jpg")

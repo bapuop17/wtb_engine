@@ -107,7 +107,7 @@ Return this EXACT JSON structure:
 Choose 3-5 consecutive beats making a self-contained 30-60s trailer, without a misleading cutoff.
 Visual rules:
 - footprint is editorial, restrained, cinematic: footage and photos provide real context.
-- Aim for 45-65% footage/photo beats, never force that where evidence cannot support it.
+- Aim for 55-70% real footage/photo beats so viewers see real places, real people, and real events first; use 3D maps/charts/diagrams only where geography, numbers, or timelines genuinely clarify the story.
 - Footage/photo query must describe visible nouns actually discussed; must_include contains 1-3
   literal entity/subject phrases that the asset caption should contain. Do not use abstract rhetoric.
 - Real event footage is never assumed available. Search material will be labeled ARCHIVE / CONTEXT
@@ -524,8 +524,9 @@ def _auto_heal_plan(plan, dossier, style_key, min_words):
 
 
 YOUTUBER_VOICE = (
-    "VOICE & STYLE (World Talk Brief = a smart, curious YouTuber, not a news anchor): talk TO the viewer ('you', 'we'), "
-    "short punchy spoken sentences, rhetorical questions, simple analogies for complex ideas, open loops "
+    "VOICE & STYLE (World Talk Brief = honest, grounded 'real talk' from a sharp global documentary host, never a stiff news anchor or robotic script): "
+    "speak naturally TO viewers around the world ('you', 'we'), tell the unvarnished truth clearly separating confirmed facts from open questions, "
+    "use short punchy spoken sentences, rhetorical questions, simple analogies for complex ideas, open loops "
     "('but that is not the strangest part'), a pattern interrupt every 3-4 beats (a surprising fact, a reframing question, "
     "a quick 'so what does this actually mean?' recap). Light, dry wit is welcome on politics, business and tech; NEVER joke "
     "about deaths, victims, disasters, war casualties or abuse - keep those beats sober and humane. "
@@ -626,12 +627,12 @@ def _run_ctr_title_tournament(plan, dossier, brain):
     """V119 5-Candidate CTR Tournament: generates 5 distinct US-audience Title + Thumbnail Hook angles and picks the #1 winner."""
     try:
         res = brain.json(
-            "You are a top United States YouTube Packaging Strategist. Run a 5-candidate CTR tournament for this documentary.\n"
-            "Generate 5 DIFFERENT high-curiosity packaging angles (1. Curiosity Gap, 2. Hidden Money/Stakes, 3. Shocking Twist, 4. Direct US Impact, 5. Counter-Intuitive Paradox).\n"
+            "You are a top US-based Global YouTube Packaging Strategist for World Talk Brief. Run a 5-candidate CTR tournament for this documentary.\n"
+            "Generate 5 DIFFERENT high-curiosity packaging angles (1. Curiosity Gap, 2. Hidden Money/Stakes, 3. Shocking Twist, 4. Global & Everyday Impact, 5. Counter-Intuitive Paradox).\n"
             "STRICT RULES:\n"
-            "- Every title MUST be UNDER 58 characters (mobile-safe), natural Title/Sentence case (NO ALL CAPS spam, NO emojis), 100% truthful to the story.\n"
+            "- Every title MUST be UNDER 58 characters (mobile-safe), natural Title/Sentence case (NO ALL CAPS spam, NO emojis), 100% truthful and grounded (zero clickbait lies).\n"
             "- Every thumbnail_text MUST be 2 to 3 punchy uppercase words that COMPLEMENT the title and DO NOT repeat the title's main words.\n"
-            "- Pick the single highest-CTR winner for a US YouTube audience.\n"
+            "- Pick the single highest-CTR winner that resonates globally (US, UK, Europe, Asia, and worldwide viewers).\n"
             "Return JSON: {winner_title: string, winner_thumbnail_text: string, alternatives: [string], reason: string}.",
             {
                 "topic": dossier.get("topic", ""),
@@ -732,7 +733,7 @@ def create_plan(dossier, brain, out, requested_style="auto"):
                 f"continuing this {style_meta['label']} documentary seamlessly from the last beat.\n"
                 "CRITICAL RULES (MAX VIEWER SATISFACTION):\n"
                 "1. NEVER re-introduce the topic or repeat Part 1! Escalate directly from the previous beat with a fresh angle or deeper consequence.\n"
-                "2. Focus Part 2 on: Real-world stakes for everyday Americans/viewers, hidden winners & losers, the decisive turning point, and a genuinely satisfying final takeaway that makes viewers glad they watched to the end.\n"
+                "2. Focus Part 2 on: Real-world stakes for everyday people worldwide, hidden winners & losers, the decisive turning point, and a genuinely satisfying final takeaway that makes viewers glad they watched to the end.\n"
                 "3. EXACT VISUAL-TO-SCRIPT MATCHING: Every photo/footage beat query MUST be 2-4 concrete words naming the exact person, place, or event + story context.\n"
                 "4. ZERO fact IDs, ZERO repeating endings (NEVER repeat phrases like 'for the future of...'), and complete crisp sentences only (34-44 words per beat).\n"
                 "5. Keep the same smart-YouTuber voice; the last beat is the verdict + what to watch next (no subscribe call-to-action).\n"

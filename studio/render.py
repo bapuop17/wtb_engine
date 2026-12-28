@@ -477,6 +477,16 @@ class Canvas:
             d.rounded_rectangle((x + int(26 * s), y + ch - int(36 * s), x + int(26 * s) + bar_w, y + ch - int(22 * s)), radius=int(5 * s), fill=col)
 
     def draw_actor_split(self, im, d, t, top, bottom, data):
+        try:
+            from . import v120_geonews_map_cinema as v120
+            ss = float(getattr(self, "supersample", 1.0))
+            bg3d = v120.render_3d_compare_frame(self.w, self.h, t, dur=5.0, headline=str(self.beat["visual"].get("headline") or "COMPARISON"), sentence=str(self.beat.get("narration") or ""), supersample=ss)
+            if self.still is not None:
+                bg3d = v120.draw_glass_pip_card(bg3d, self.still, label=str(self.beat["visual"].get("headline") or "WORLD TALK BRIEF"), t=t)
+            im.paste(bg3d.convert(im.mode), (0, 0))
+            return
+        except Exception:
+            pass
         d = self._paint_cinema_backdrop(im, blur_radius=20, tint_alpha=198)
         w, h, s, p = self.w, self.h, self.s, self.pad
         gap = int(64 * s)
@@ -543,6 +553,27 @@ class Canvas:
             text_block(im, str(node.get("detail", "")), (x + int(20 * s), y + int(155 * s), cw - int(40 * s), ch - int(175 * s)), 21 * s, MUTED, False, 4)
 
     def draw_timeline_or_diagram(self, im, d, t, top, bottom, kind, data):
+        try:
+            from . import v120_geonews_map_cinema as v120
+            ss = float(getattr(self, "supersample", 1.0))
+            nar = str(self.beat.get("narration") or "")
+            hl = str(self.beat["visual"].get("headline") or "WORLD TALK BRIEF")
+            if kind == "timeline":
+                bg3d = v120.render_3d_timeline_frame(self.w, self.h, t, dur=5.0, headline=hl, sentence=nar, supersample=ss)
+            else:
+                cls = v120.classify_sentence_visual(nar)
+                if cls["mode"] == "space_science_3d":
+                    bg3d = v120.render_3d_space_science_frame(self.w, self.h, t, dur=5.0, label=hl, supersample=ss)
+                elif cls["mode"] == "election_poll_3d":
+                    bg3d = v120.render_3d_poll_meter_frame(self.w, self.h, t, dur=5.0, headline=hl, sentence=nar, supersample=ss)
+                else:
+                    bg3d = v120.render_3d_tech_hologram_frame(self.w, self.h, t, dur=5.0, label=hl, supersample=ss)
+            if self.still is not None:
+                bg3d = v120.draw_glass_pip_card(bg3d, self.still, label=hl, t=t)
+            im.paste(bg3d.convert(im.mode), (0, 0))
+            return
+        except Exception:
+            pass
         w, h, s, p = self.w, self.h, self.s, self.pad
         items = data["events"] if kind == "timeline" else [{"label": x} for x in data["steps"]]
         vertical = self.portrait
@@ -661,11 +692,33 @@ class Canvas:
 
     def globe(self, im, t, top, bottom, places):
         """
-        V95 FULL-FRAME ZOOMED TACTICAL ROUTE MAP + CORNER MINI-GLOBE PiP:
-        Fills the canvas in BOTH 16:9 Long-Form and 9:16 Shorts, tightly zoomed onto the exact
-        route bounding box so the complete route line, country borders, and chokepoints are huge,
-        crystal-clear, and continuously animated with a glowing traveling pulse!
+        V120 GEONEWS 3D GLOBE + FLAG-FILLED SATELLITE REGIONAL MAP:
+        Renders the exact starfield 3D orthographic Earth globe transitioning into a flag-filled
+        regional satellite map with glowing white country borders, curved arcs, pulsing red radar
+        rings, and optional frosted-dark glass PiP evidence card (100% World Talk Brief branded).
         """
+        try:
+            from . import v120_geonews_map_cinema as v120
+            if not hasattr(self, "_v120_sat_cache"):
+                self._v120_sat_cache = {}
+            btext = " ".join([
+                str(self.beat.get("narration") or ""),
+                str(self.beat.get("visual", {}).get("headline") or ""),
+            ])
+            geo_places = v120.detect_places_from_text(btext, existing_places=places, max_places=3)
+            dashed = any(k in btext.lower() for k in ("unconfirmed", "alleged", "reportedly", "claimed", "disputed"))
+            veh = v120.detect_vehicle_kind(btext)
+            ss = float(getattr(self, "supersample", 1.0))
+            if t < 1.35:
+                map_im = v120.render_3d_globe_frame(self.w, self.h, geo_places, t, dur=1.5, cold_open=False, vehicle=veh, supersample=ss)
+            else:
+                map_im = v120.render_regional_map_frame(self.w, self.h, geo_places, t - 1.35, dur=4.5, sat_cache=self._v120_sat_cache, dashed_arc=dashed, vehicle=veh, supersample=ss)
+            if self.still is not None:
+                map_im = v120.draw_glass_pip_card(map_im, self.still, label=str(self.beat.get("visual", {}).get("headline") or "WORLD TALK BRIEF"), t=t)
+            im.paste(map_im.convert(im.mode), (0, 0))
+            return
+        except Exception:
+            pass
         d = ImageDraw.Draw(im)
         w, h, s, p = self.w, self.h, self.s, self.pad
         polys = load_world_polygons()
@@ -961,6 +1014,7 @@ def render_beat(beat, dossier, audio, out, cfg, portrait=False):
     nframes = max(1, math.ceil(round(target * fps, 6)))
     duration = nframes / fps
     canvas = Canvas(beat, dossier, w, h)
+    canvas.supersample = float(cfg.get("supersample", 1.0))
     cues = captions(beat["narration"], audio)
     vis = beat.get("visual") or {}
     accent = get_category_theme(str(vis.get("v107_category") or dossier.get("category") or "geopolitics"))["primary"]
@@ -988,6 +1042,7 @@ def render_beat(beat, dossier, audio, out, cfg, portrait=False):
                 ffmpeg(), "-v", "error", "-nostdin", "-y", "-f", "rawvideo", "-vcodec", "rawvideo",
                 "-s", f"{w}x{h}", "-r", str(fps), "-pix_fmt", "rgb24", "-i", "pipe:0", "-i", audio["path"],
                 "-map", "0:v:0", "-map", "1:a:0", "-c:v", "libx264", "-preset", cfg["preset"], "-crf", str(cfg["crf"]),
+                "-profile:v", "high", "-level", "4.2", "-tune", "film",
                 "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "320k", "-af", "apad", "-t", str(duration),
                 "-movflags", "+faststart", str(out),
             ],
@@ -1113,7 +1168,7 @@ def _legacy_sine_soundtrack_unused(path, duration_sec=60.0, style="think_school"
     return path
 
 
-def concatenate(paths, output, music=None, sfx=None, music_volume=0.08, sfx_volume=0.9, voice_wav=None):
+def concatenate(paths, output, music=None, sfx=None, music_volume=0.08, sfx_volume=0.9, voice_wav=None, cinema_master=False):
     listing = Path(output).with_suffix(".concat.txt")
     listing.write_text(
         "\n".join("file '" + p.resolve().as_posix().replace("'", "'\\''") + "'" for p in paths),
@@ -1154,7 +1209,13 @@ def concatenate(paths, output, music=None, sfx=None, music_volume=0.08, sfx_volu
             [
                 *inputs,
                 "-filter_complex", graph,
-                "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "320k",
+                "-map", "0:v", "-map", "[a]",
+                *(
+                    ["-vf", "eq=contrast=1.04:saturation=1.08:brightness=0.004,unsharp=5:5:0.28:3:3:0.0,noise=alls=3:allf=t+u",
+                     "-c:v", "libx264", "-preset", "slow", "-crf", "15", "-profile:v", "high", "-level", "4.2", "-tune", "film", "-pix_fmt", "yuv420p"]
+                    if cinema_master else ["-c:v", "copy"]
+                ),
+                "-c:a", "aac", "-b:a", "320k",
                 "-shortest", "-movflags", "+faststart", output,
             ]
         )

@@ -7,68 +7,83 @@ from urllib.parse import urlparse
 from .common import ROOT, StudioError, download, digest, save_json
 
 
-# V113: US-First Real-Time Viral & High-Curiosity Topic Discovery
+# V125: US-Based Global World Top News & Viral Documentary Discovery
 # 6 rotating daily slots matching cron '0 */4 * * *' (6 Long-Form + 6 Shorts = 12 videos/day):
-# - 2 dedicated daily slots ('us_trending_now') spaced 12 hours apart for peak right-now US viral trends
-# - 4 diverse high-curiosity US-audience categories (Economy/Money, Tech/AI, US Geopolitics/Power, Science/Future)
+# - Covers the biggest stories across ALL countries (Americas, Europe, Asia, Middle East, Africa, Global Economy/Tech/Science)
+# - Delivered in crisp, natural English for a worldwide audience (US, UK, Europe, Asia & global viewers)
 CATEGORY_FEEDS = {
-    "us_trending_now": {
-        "label": "US Real-Time Viral Trends & Breaking Top Stories",
+    "world_breaking_top": {
+        "label": "World Top Breaking Stories & Global Headlines",
         "voice": "am_michael",
         "max_age_hours": 36,
-        "serper_query": "breaking news United States trending today",
+        "serper_query": "breaking world news major global event today",
         "feeds": [
+            "https://news.google.com/rss/headlines/section/topic/WORLD?hl=en-US&gl=US&ceid=US:en",
+            "https://rss.nytimes.com/services/xml/rss/nyt/World.xml",
+            "https://www.theguardian.com/world/rss",
+            "https://feeds.npr.org/1004/rss.xml",
             "https://trends.google.com/trending/rss?geo=US",
-            "https://news.google.com/rss?hl=en-US&gl=US&ceid=US:en",
-            "https://news.google.com/rss/headlines/section/topic/NATION?hl=en-US&gl=US&ceid=US:en",
-            "https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml",
-            "https://feeds.npr.org/1001/rss.xml",
+            "https://trends.google.com/trending/rss?geo=GB",
         ],
     },
-    "us_economy_money": {
-        "label": "US Economy, Wall Street, Jobs & Money",
+    "global_economy_money": {
+        "label": "Global Economy, Trade, Markets, Oil & Money",
         "voice": "bm_george",
         "max_age_hours": 48,
-        "serper_query": "US economy stock market inflation Nvidia Federal Reserve breaking news",
+        "serper_query": "global economy stock market oil trade tariffs central bank breaking news",
         "feeds": [
             "https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=en-US&gl=US&ceid=US:en",
+            "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100727362",
             "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100003114",
-            "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=10001147",
             "https://rss.nytimes.com/services/xml/rss/nyt/Business.xml",
-            "https://trends.google.com/trending/rss?geo=US",
+            "https://www.theguardian.com/business/rss",
         ],
     },
     "tech_ai_viral": {
-        "label": "Viral Tech, AI, Big Tech & Cybersecurity",
+        "label": "Global Tech, AI, Chips, Space & Cybersecurity",
         "voice": "am_fenrir",
         "max_age_hours": 48,
-        "serper_query": "AI breakthrough OpenAI Apple Tesla Nvidia SpaceX cybersecurity breaking news",
+        "serper_query": "AI breakthrough OpenAI Nvidia Apple China tech cybersecurity SpaceX breaking news",
         "feeds": [
             "https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=en-US&gl=US&ceid=US:en",
             "https://www.theverge.com/rss/index.xml",
             "https://techcrunch.com/feed/",
             "https://rss.nytimes.com/services/xml/rss/nyt/Technology.xml",
-            "https://trends.google.com/trending/rss?geo=US",
+            "https://www.theguardian.com/uk/technology/rss",
         ],
     },
-    "us_geopolitics_power": {
-        "label": "US Foreign Policy, Pentagon, Defense & Global Power",
+    "world_trending_now": {
+        "label": "Real-Time Viral World & US Mega-Stories",
+        "voice": "am_michael",
+        "max_age_hours": 36,
+        "serper_query": "top trending world news viral story today",
+        "feeds": [
+            "https://trends.google.com/trending/rss?geo=US",
+            "https://trends.google.com/trending/rss?geo=GB",
+            "https://trends.google.com/trending/rss?geo=AU",
+            "https://news.google.com/rss?hl=en-US&gl=US&ceid=US:en",
+            "https://news.google.com/rss/headlines/section/topic/WORLD?hl=en-US&gl=US&ceid=US:en",
+            "https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml",
+        ],
+    },
+    "world_geopolitics_power": {
+        "label": "Global Geopolitics, Conflicts, Alliances & World Power",
         "voice": "am_michael",
         "max_age_hours": 48,
-        "serper_query": "United States foreign policy White House Pentagon China Russia Middle East breaking news",
+        "serper_query": "geopolitics world crisis NATO China Russia Middle East Europe Asia breaking news",
         "feeds": [
             "https://news.google.com/rss/headlines/section/topic/WORLD?hl=en-US&gl=US&ceid=US:en",
-            "https://news.google.com/rss/headlines/section/topic/NATION?hl=en-US&gl=US&ceid=US:en",
             "https://rss.nytimes.com/services/xml/rss/nyt/World.xml",
-            "https://rss.nytimes.com/services/xml/rss/nyt/Politics.xml",
+            "https://www.theguardian.com/world/rss",
             "https://feeds.npr.org/1004/rss.xml",
+            "https://rss.nytimes.com/services/xml/rss/nyt/Politics.xml",
         ],
     },
     "science_future_viral": {
-        "label": "Viral Science, Space, Health & Mind-Blowing Discoveries",
+        "label": "Global Science, Space, Health & Mind-Blowing Discoveries",
         "voice": "am_adam",
         "max_age_hours": 60,
-        "serper_query": "NASA SpaceX science discovery medical breakthrough viral mystery news US",
+        "serper_query": "NASA SpaceX global science discovery medical breakthrough climate mystery news",
         "feeds": [
             "https://news.google.com/rss/headlines/section/topic/SCIENCE?hl=en-US&gl=US&ceid=US:en",
             "https://news.google.com/rss/headlines/section/topic/HEALTH?hl=en-US&gl=US&ceid=US:en",
@@ -79,13 +94,13 @@ CATEGORY_FEEDS = {
     },
 }
 
-# 6 daily runs = 2 peak-time real-time US trending runs (indices 0 & 3, spaced 12h apart) + 4 diverse viral US pillars
+# 6 daily runs = 2 global top-breaking/trending runs + 4 diverse world pillars
 CATEGORY_ORDER = [
-    "us_trending_now",
-    "us_economy_money",
+    "world_breaking_top",
+    "global_economy_money",
     "tech_ai_viral",
-    "us_trending_now",
-    "us_geopolitics_power",
+    "world_trending_now",
+    "world_geopolitics_power",
     "science_future_viral",
 ]
 
@@ -97,13 +112,14 @@ def pick_rotating_category(history):
 
 
 FEEDS = [
+    "https://news.google.com/rss/headlines/section/topic/WORLD?hl=en-US&gl=US&ceid=US:en",
+    "https://rss.nytimes.com/services/xml/rss/nyt/World.xml",
+    "https://www.theguardian.com/world/rss",
     "https://trends.google.com/trending/rss?geo=US",
-    "https://news.google.com/rss?hl=en-US&gl=US&ceid=US:en",
-    "https://news.google.com/rss/headlines/section/topic/NATION?hl=en-US&gl=US&ceid=US:en",
-    "https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml",
-    "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100003114",
+    "https://trends.google.com/trending/rss?geo=GB",
+    "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100727362",
     "https://www.theverge.com/rss/index.xml",
-    "https://feeds.npr.org/1001/rss.xml",
+    "https://feeds.npr.org/1004/rss.xml",
 ]
 
 
@@ -276,23 +292,23 @@ def discover(brain, history, cache):
     candidates.sort(key=lambda c: signal_rank.get(c.get("source_signal", "us_rss"), 3))
     shortlist = candidates[:28]
 
-    is_viral_slot = (cat_key == "us_trending_now")
+    is_viral_slot = cat_key in {"world_breaking_top", "world_trending_now"}
     slot_instruction = (
-        "THIS IS A PEAK REAL-TIME US VIRAL TRENDING SLOT. You MUST pick the single hottest, most-searched, "
-        "curiosity-driving story trending in the United States RIGHT NOW (prefer google_trends_us / serper_us_live_24h "
-        "or major US breaking headlines with massive public interest and millions-of-views YouTube potential)."
+        "THIS IS A PEAK REAL-TIME GLOBAL TOP NEWS SLOT. Pick the single biggest, highest-stakes story "
+        "happening ANYWHERE IN THE WORLD right now (US, Europe, Asia, Middle East, Africa, Latin America, or global) "
+        "that viewers across ALL countries immediately want to understand."
         if is_viral_slot
-        else f"Target category: {cat_meta['label']}. Pick the single highest-curiosity, viral-potential story for a United States YouTube audience."
+        else f"Target category: {cat_meta['label']}. Pick the single highest-stakes, most fascinating global story for a US-based worldwide documentary audience."
     )
 
     choice = brain.json(
-        f"You are the Head of Content Strategy for a fast-growing United States YouTube documentary & explainer channel. "
+        f"You are the Head of Content Strategy for World Talk Brief, a US-based GLOBAL YouTube documentary channel watched by viewers in every country. "
         f"{slot_instruction} "
-        "Selection rules for MAXIMUM US audience curiosity and CTR:\n"
-        "1. Pick ONE concrete, real-world breaking or trending story that makes an American viewer immediately stop scrolling and ask 'Wait, WHAT just happened and how does this affect me?'\n"
-        "2. Strongly prefer high-stakes stories with dramatic tension, massive money/power/tech/safety impact, shocking scandals, major White House/Wall Street/Big Tech/AI/Pentagon/NASA moves, or viral national debates.\n"
-        "3. STRICTLY REJECT dry bureaucratic or obscure foreign-committee headlines (such as UN climate fund disbursements, minor foreign parliamentary bills, routine diplomatic summits, local foreign pension debates, sports box scores, or shopping deals).\n"
-        "4. Ensure the story has real verifiable facts and rich visual potential (real footage/photos/data) for a 10-minute deep-dive documentary and a 60-second Short.\n"
+        "Selection rules for MAXIMUM worldwide curiosity, credibility, and CTR:\n"
+        "1. Pick ONE major, real-world breaking or trending story from ANYWHERE ON EARTH (do NOT limit to US domestic news — cover the world's #1 stories across geopolitics, global economy, big tech/AI, crises, science, and power shifts) that makes any viewer stop scrolling and ask 'Wait, WHAT actually happened and why does this matter?'\n"
+        "2. Strongly prefer high-stakes stories with real human impact, dramatic turning points, global money/trade/energy/tech/security consequences, major investigations, or breakthroughs.\n"
+        "3. STRICTLY REJECT trivial filler (sports box scores, word puzzles, shopping deals, coupons, celebrity gossip, or dry minor municipal/committee paperwork).\n"
+        "4. Ensure the story has real verifiable facts and rich visual potential (real footage, real news photos, maps, and data) for an 8-10 minute documentary and a 60-second Short.\n"
         "5. Avoid repeating anything close to recent_topics.\n"
         "Return {candidate_index: integer, viral_hook_reason: string}.",
         {"category": cat_key, "candidates": shortlist, "recent_topics": previous[-20:]},
@@ -325,7 +341,7 @@ def collect_sources(topic, seed_urls, cache, max_sources=14):
         for query in [
             topic,
             topic + " official report data numbers billion million",
-            topic + " economic impact winners losers US consumers",
+            topic + " global impact winners losers everyday people economy",
             topic + " critics backlash controversy risk",
             topic + " timeline history background",
         ]:

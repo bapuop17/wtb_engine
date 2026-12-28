@@ -7,6 +7,7 @@ from .common import ffmpeg, save_json
 from .audio_engine import build_synced_voice_track, generate_documentary_score, master_video_with_sound_design, render_sfx_track
 from . import wtb_brand
 from .render import Canvas, ease, font, wrap, text_block, WHITE, STYLE_THEMES
+from . import v120_geonews_map_cinema as v120
 
 
 SHORTS_DIRECTOR_PROMPT = """Write a high-retention 38-to-48 second YouTube Short (105-135 words) for World Talk Brief.
@@ -118,7 +119,7 @@ def render_dedicated_short(short_beats, dossier, audio_by_id, out_mp4, cfg, styl
         [
             ffmpeg(), "-y", "-v", "error", "-nostdin",
             "-f", "rawvideo", "-vcodec", "rawvideo", "-s", f"{w}x{h}", "-r", str(fps), "-pix_fmt", "rgb24", "-i", "-",
-            "-c:v", "libx264", "-preset", cfg.get("preset", "fast"), "-crf", str(cfg.get("crf", 19)), "-pix_fmt", "yuv420p",
+            "-c:v", "libx264", "-preset", cfg.get("preset", "veryslow"), "-crf", str(cfg.get("crf", 14)), "-profile:v", "high", "-level", "4.2", "-tune", "film", "-pix_fmt", "yuv420p",
             str(raw_mp4),
         ],
         stdin=subprocess.PIPE,
@@ -127,6 +128,7 @@ def render_dedicated_short(short_beats, dossier, audio_by_id, out_mp4, cfg, styl
     theme = STYLE_THEMES.get(style, STYLE_THEMES["think_school"])
     accent = theme["accent"]
 
+    use_geonews = str(cfg.get("shorts_theme", "v120_geonews")).lower() != "classic"
     try:
         for b_idx, beat in enumerate(short_beats):
             dur = float(beat["duration"])
@@ -173,6 +175,41 @@ def render_dedicated_short(short_beats, dossier, audio_by_id, out_mp4, cfg, styl
                     except Exception:
                         pass
 
+            # V121 Dynamic Per-Sentence Multi-Topic 3D Visual Router (ZERO stuck frames, ZERO mismatched visuals!)
+            beat_text = " ".join([
+                str(beat.get("narration") or ""),
+                str(beat.get("visual", {}).get("headline") or ""),
+                str(beat.get("visual", {}).get("query") or ""),
+            ])
+            vis_segs = v120.split_beat_into_visual_segments(
+                beat.get("narration") or beat.get("visual", {}).get("headline") or "",
+                duration=dur,
+                existing_places=beat.get("visual", {}).get("data", {}).get("resolved_places"),
+                force_kind=str(beat.get("visual", {}).get("kind") or ""),
+            )
+            sat_caches = [{} for _ in vis_segs]
+            raw_facts = (dossier.get("facts") if isinstance(dossier, dict) else None) or []
+            facts_map = {f.get("id"): f for f in raw_facts if isinstance(f, dict) and f.get("id")} if isinstance(raw_facts, list) else (raw_facts if isinstance(raw_facts, dict) else {})
+            ev_text = " ".join(
+                str(e.get("text") or e.get("quote") or "")
+                for fid in (beat.get("fact_ids") or [])
+                for e in ((facts_map.get(fid) or {}).get("evidence") or [])
+                if isinstance(e, dict)
+            ) or beat_text
+            seg_figs = [wtb_brand.find_verified_figure(sg.get("text") or "", ev_text) for sg in vis_segs]
+            # Real-editor per-sentence SFX sync: whoosh on every mid-beat visual switch + data_tick on verified red stat pop-in
+            for si, sg in enumerate(vis_segs):
+                if si > 0:
+                    sfx_events.append({"time": elapsed + float(sg["start"]), "kind": "whoosh", "gain": 0.68})
+                if seg_figs[si]:
+                    sfx_events.append({"time": elapsed + float(sg["start"]) + 0.35, "kind": "data_tick", "gain": 0.78})
+            pip_label = str(beat.get("visual", {}).get("headline") or "WORLD TALK BRIEF").upper()
+            ss_factor = float(cfg.get("supersample", 1.0))
+            story_title = str((dossier.get("title") if isinstance(dossier, dict) else "") or beat.get("visual", {}).get("headline") or "")
+            is_24h_roundup = any(k in (story_title + " " + beat_text).lower() for k in ("24 hours", "last 24", "world roundup", "global briefing", "today in the world"))
+
+            use_mblur = bool(cfg.get("motion_blur", False))
+            prev_3d_im = None
             try:
                 for f_i in range(nframes):
                     t_local = f_i / float(fps)
@@ -182,7 +219,108 @@ def render_dedicated_short(short_beats, dossier, audio_by_id, out_mp4, cfg, styl
                         raw_f = decoder.stdout.read(frame_bytes)
                         if len(raw_f) == frame_bytes:
                             v_data = raw_f
-                    if short_stills:
+
+                    # Pick active sentence segment so visual switches dynamically as each sentence is spoken
+                    seg_idx = 0
+                    for si, sg in enumerate(vis_segs):
+                        if t_local >= sg["start"]:
+                            seg_idx = si
+                    seg = vis_segs[seg_idx]
+                    seg_t = max(0.0, t_local - seg["start"])
+                    seg_dur = max(0.5, seg["end"] - seg["start"])
+                    seg_mode = seg["mode"]
+
+                    # Current live evidence frame (video clip or cycling HD photos)
+                    ev_im = None
+                    if v_data is not None:
+                        ev_im = Image.frombytes("RGB", (w, h), v_data)
+                    elif short_stills:
+                        s_idx = min(len(short_stills) - 1, int(t_local / max(2.0, dur / max(1, len(short_stills)))))
+                        ev_im = short_stills[s_idx]
+
+                    if use_geonews and beat.get("is_cta"):
+                        cta_places = seg["places"] or v120.detect_places_from_text(story_title, max_places=2, allow_fallback=True)
+                        im = v120.render_3d_globe_frame(w, h, cta_places, t_local, dur=dur, cold_open=True, vehicle="none", supersample=ss_factor)
+                        im = v120.draw_globe_cta_overlay(im, t_local, dur=dur)
+                    elif use_geonews:
+                        # Render the EXACT 3D scene matching what this sentence is talking about
+                        if seg_mode == "geo_map":
+                            wants_globe = (b_idx == 0 or seg_idx > 0 or len(seg["places"]) >= 2)
+                            if wants_globe and seg_t < 0.85:
+                                im = v120.render_3d_globe_frame(w, h, seg["places"], seg_t, dur=1.20, cold_open=(b_idx == 0 and is_24h_roundup), vehicle=seg["vehicle"], supersample=ss_factor)
+                            elif wants_globe and seg_t < 1.20 and not (b_idx == 0 and is_24h_roundup):
+                                # Silky-smooth 0.35s camera zoom-in cross-dissolve from 3D Globe into Regional Flag Map
+                                bf = max(0.0, min(1.0, (seg_t - 0.85) / 0.35))
+                                g_im = v120.render_3d_globe_frame(w, h, seg["places"], seg_t, dur=1.20, cold_open=False, vehicle=seg["vehicle"], supersample=ss_factor)
+                                z = 1.0 + 0.16 * bf
+                                cw_z, ch_z = int(w / z), int(h / z)
+                                g_im = g_im.crop(((w - cw_z) // 2, (h - ch_z) // 2, (w + cw_z) // 2, (h + ch_z) // 2)).resize((w, h), Image.Resampling.BILINEAR)
+                                m_im = v120.render_regional_map_frame(w, h, seg["places"], max(0.0, seg_t - 0.85), dur=max(0.8, seg_dur - 0.85), sat_cache=sat_caches[seg_idx], dashed_arc=seg["dashed"], vehicle=seg["vehicle"], supersample=ss_factor)
+                                im = Image.blend(g_im, m_im, bf)
+                            elif wants_globe and (b_idx == 0 and is_24h_roundup):
+                                im = v120.render_3d_globe_frame(w, h, seg["places"], seg_t, dur=max(1.2, seg_dur), cold_open=True, vehicle=seg["vehicle"], supersample=ss_factor)
+                            else:
+                                im = v120.render_regional_map_frame(w, h, seg["places"], max(0.0, seg_t - 0.85), dur=max(0.8, seg_dur - 0.85), sat_cache=sat_caches[seg_idx], dashed_arc=seg["dashed"], vehicle=seg["vehicle"], supersample=ss_factor)
+                        elif seg_mode == "market_3d":
+                            im = v120.render_3d_market_chart_frame(w, h, seg_t, dur=seg_dur, bearish=seg["bearish"], label=pip_label, supersample=ss_factor)
+                        elif seg_mode == "tech_3d":
+                            im = v120.render_3d_tech_hologram_frame(w, h, seg_t, dur=seg_dur, label=pip_label, supersample=ss_factor)
+                        elif seg_mode == "evidence_3d":
+                            im = v120.render_3d_evidence_board_frame(w, h, seg_t, dur=seg_dur, headline=pip_label, quote_text=seg["text"], supersample=ss_factor)
+                        elif seg_mode == "compare_3d":
+                            im = v120.render_3d_compare_frame(w, h, seg_t, dur=seg_dur, headline=pip_label, sentence=seg["text"], supersample=ss_factor)
+                        elif seg_mode == "timeline_3d":
+                            im = v120.render_3d_timeline_frame(w, h, seg_t, dur=seg_dur, headline=pip_label, sentence=seg["text"], supersample=ss_factor)
+                        elif seg_mode == "space_science_3d":
+                            im = v120.render_3d_space_science_frame(w, h, seg_t, dur=seg_dur, label=pip_label, supersample=ss_factor)
+                        elif seg_mode == "election_poll_3d":
+                            im = v120.render_3d_poll_meter_frame(w, h, seg_t, dur=seg_dur, headline=pip_label, sentence=seg["text"], supersample=ss_factor)
+                        else:
+                            # Full-bleed continuous 60fps Ken-Burns cinema footage/photo when no 3D map/chart/tech is needed
+                            if ev_im is not None:
+                                s_prog = max(0.0, min(1.0, seg_t / max(0.2, seg_dur)))
+                                if short_stills and v_data is None:
+                                    s_idx = min(len(short_stills) - 1, seg_idx % len(short_stills))
+                                    im = grade_live_backdrop(short_stills[s_idx], w, h, s_prog, is_live_video=False, darken=0.22, vignette=0.45, grain_seed=f_i)
+                                else:
+                                    im = ev_im if isinstance(ev_im, Image.Image) else Image.fromarray(ev_im)
+                            else:
+                                im = v120.render_3d_tech_hologram_frame(w, h, seg_t, dur=seg_dur, label=pip_label, supersample=ss_factor)
+
+                        if use_mblur and prev_3d_im is not None and seg_t >= 0.18 and seg_mode in {"geo_map", "tech_3d", "space_science_3d", "market_3d"}:
+                            im = Image.blend(im, prev_3d_im, 0.22)
+                        prev_3d_im = im
+                        im = v120.apply_cinema_grade(im)
+
+                        # Cold open overlay ONLY on Beat 0 (24h timer for news roundups; topic-specific red-highlight hook otherwise)
+                        if b_idx == 0 and seg_idx == 0:
+                            im = v120.draw_dynamic_cold_open_overlay(
+                                im,
+                                headline=str(beat.get("visual", {}).get("headline") or story_title or "WORLD TALK BRIEF"),
+                                t=t_local,
+                                dur=seg_dur,
+                                is_24h_roundup=is_24h_roundup,
+                            )
+
+                        # Floating frosted-glass PiP card on 3D backdrop beats when real footage/photo exists
+                        if ev_im is not None and seg_mode != "cinema_media" and not (b_idx == 0 and is_24h_roundup):
+                            im = v120.draw_glass_pip_card(im, ev_im, label=pip_label, t=seg_t)
+
+                        # Verified giant red impact stat synced to the exact sentence that speaks the figure
+                        vfig = seg_figs[seg_idx]
+                        if vfig and seg_t >= 0.35 and not (b_idx == 0 and is_24h_roundup):
+                            im = v120.draw_red_impact_stat(
+                                im,
+                                number_str=str(vfig.get("display") or vfig.get("raw") or ""),
+                                subtitle=str(vfig.get("label") or beat.get("visual", {}).get("headline") or "")[:34],
+                                has_pip=(ev_im is not None and seg_mode != "cinema_media"),
+                                t_since_appear=(seg_t - 0.35),
+                            )
+
+                        # Crisp whip-zoom transition whenever moving to a new beat OR switching sentence visuals
+                        if (seg_t < 0.18 and (b_idx > 0 or seg_idx > 0)):
+                            im = apply_cinema_cut_fx(im, seg_t, accent=v120.WTB_RED, dur=0.18)
+                    elif short_stills:
                         n_s = max(1, min(len(short_stills), int(dur // 2.5) or 1))
                         shot_d = dur / n_s
                         s_idx = min(n_s - 1, int(t_local / shot_d))
@@ -201,14 +339,19 @@ def render_dedicated_short(short_beats, dossier, audio_by_id, out_mp4, cfg, styl
                             im = im.crop(((w - cw_z) // 2, (h - ch_z) // 2, (w + cw_z) // 2, (h + ch_z) // 2)).resize((w, h), Image.Resampling.BILINEAR)
                         if t_local < 0.20 and b_idx > 0:
                             im = apply_cinema_cut_fx(im, t_local, accent=accent, dur=0.20)
+
                     # Sleek top retention progress bar across full Short duration
                     d = ImageDraw.Draw(im)
+                    bar_col = v120.WTB_RED if use_geonews else accent
                     d.rectangle((0, 0, w, 10), fill=(15, 23, 42))
-                    d.rectangle((0, 0, int(w * min(1.0, t_global / max(0.1, total_dur))), 10), fill=accent)
-                    if beat.get("is_cta"):
-                        im = wtb_brand.draw_short_cta(im, t_local, dur, accent, cfg)
-                    # Active word-by-word highlighted vertical captions
-                    im = draw_shorts_word_highlight_captions(im, cues, t_local, accent_color=(250, 204, 21))
+                    d.rectangle((0, 0, int(w * min(1.0, t_global / max(0.1, total_dur))), 10), fill=bar_col)
+                    if beat.get("is_cta") and not use_geonews:
+                        im = wtb_brand.draw_short_cta(im, t_local, dur, bar_col, cfg)
+                    # Captions: top-center white/red kinetic in V120 Geonews mode, else classic lower-center
+                    if use_geonews and b_idx > 0:
+                        im = v120.draw_kinetic_top_captions(im, cues, t_local, accent_color=v120.WTB_RED)
+                    elif not use_geonews:
+                        im = draw_shorts_word_highlight_captions(im, cues, t_local, accent_color=(250, 204, 21))
                     encoder.stdin.write(im.tobytes())
             finally:
                 if decoder:
@@ -232,7 +375,8 @@ def render_dedicated_short(short_beats, dossier, audio_by_id, out_mp4, cfg, styl
         sfx_wav = None
     master_video_with_sound_design(raw_mp4, voice_concat, score_wav, out_mp4, is_short=True, sfx_wav=sfx_wav,
                                    sfx_volume=float(cfg.get("sfx_volume", 0.9)),
-                                   score_volume=cfg.get("short_music_volume"))
+                                   score_volume=cfg.get("short_music_volume"),
+                                   cinema_master=bool(cfg.get("cinema_master", False)))
     for tmp in (raw_mp4, voice_concat, score_wav, v_list, sfx_wav):
         if tmp:
             tmp.unlink(missing_ok=True)

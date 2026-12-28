@@ -129,11 +129,15 @@ def upload_captions(video_id,srt_path,language="en-US",name="English (US)"):
 
 
 PLAYLIST_TITLES = {
-    "us_trending_now": "US Breaking & Viral Trends | World Talk Brief",
-    "us_economy_money": "US Economy, Wall Street & Money | World Talk Brief",
-    "tech_ai_viral": "AI, Big Tech & Cyber Investigations | World Talk Brief",
-    "us_geopolitics_power": "US Geopolitics & Global Power | World Talk Brief",
+    "world_breaking_top": "World Breaking News & Deep Dives | World Talk Brief",
+    "global_economy_money": "Global Economy, Markets & Money | World Talk Brief",
+    "tech_ai_viral": "Global AI, Big Tech & Cyber Investigations | World Talk Brief",
+    "world_trending_now": "Trending Global Stories Explained | World Talk Brief",
+    "world_geopolitics_power": "World Geopolitics & Global Power | World Talk Brief",
     "science_future_viral": "Science, Space & Future Breakthroughs | World Talk Brief",
+    "us_trending_now": "World Breaking News & Deep Dives | World Talk Brief",
+    "us_economy_money": "Global Economy, Markets & Money | World Talk Brief",
+    "us_geopolitics_power": "World Geopolitics & Global Power | World Talk Brief",
 }
 
 

@@ -242,7 +242,7 @@ def build_synced_voice_track(beats, audio_by_id, out_wav, sample_rate=SR):
     return out_wav
 
 
-def master_video_with_sound_design(video_in, voice_in, score_wav, output_mp4, is_short=False, sfx_wav=None, sfx_volume=0.9, score_volume=None):
+def master_video_with_sound_design(video_in, voice_in, score_wav, output_mp4, is_short=False, sfx_wav=None, sfx_volume=0.9, score_volume=None, cinema_master=False):
     """
     Broadcast-grade FFmpeg mastering:
     - Voiceover EQ (warm low-shelf + presence boost + highpass rumble cut)
@@ -272,7 +272,12 @@ def master_video_with_sound_design(video_in, voice_in, score_wav, output_mp4, is
                 f"loudnorm=I={target_lufs}:TP=-1.5:LRA=8[aout]"
             ),
             "-map", "0:v:0", "-map", "[aout]",
-            "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-ar", "48000",
+            *(
+                ["-vf", "eq=contrast=1.04:saturation=1.08:brightness=0.004,unsharp=5:5:0.28:3:3:0.0,noise=alls=3:allf=t+u",
+                 "-c:v", "libx264", "-preset", "slow", "-crf", "15", "-profile:v", "high", "-level", "4.2", "-tune", "film", "-pix_fmt", "yuv420p"]
+                if cinema_master else ["-c:v", "copy"]
+            ),
+            "-c:a", "aac", "-b:a", "320k", "-ar", "48000",
             "-shortest", "-movflags", "+faststart", str(output_mp4),
         ]
     )
