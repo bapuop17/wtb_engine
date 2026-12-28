@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-27T22:43:05.480601+00:00",
-  "last_upload_epoch": 1798411385,
+  "updated_at": "2026-12-28T06:52:40.353547+00:00",
+  "last_upload_epoch": 1798440760,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9686,6 +9686,12 @@
       "title": "Broncos Clinch: The Payton Shift",
       "topic": "AFC Playoff Picture: Broncos clinch a postseason berth",
       "published_at": "2026-12-27T22:43:05.480601+00:00"
+    },
+    {
+      "video_id": "DQk9eA32T40",
+      "title": "Ukraine Struck Russia Without a Single Western Rocket",
+      "topic": "Ukraine strikes Russia using only domestic missiles for first time",
+      "published_at": "2026-12-28T06:52:40.353547+00:00"
     }
   ]
 }
