@@ -1,4 +1,4 @@
-name: WTB Studio V118 (US Viral Trends + 30fps Slow Cinema Master + 4 Long & 4 Shorts Daily)
+name: WTB Studio V124 (8-Mode 3D Cinema + 60fps 1.5x Supersampled + Broadcast Master Pass)
 
 on:
   workflow_dispatch:
@@ -32,7 +32,7 @@ concurrency:
 jobs:
   documentary:
     runs-on: ubuntu-24.04
-    timeout-minutes: 300
+    timeout-minutes: 350
     env:
       PYTHONUNBUFFERED: '1'
     steps:
