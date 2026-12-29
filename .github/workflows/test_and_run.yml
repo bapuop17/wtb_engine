@@ -1,4 +1,4 @@
-name: WTB Studio V124 (8-Mode 3D Cinema + 60fps 1.5x Supersampled + Broadcast Master Pass)
+name: WTB Studio V128 (Global 10-12m Deep Dive + Zero-Logo Real Media + 8-Mode 3D Cinema)
 
 on:
   workflow_dispatch:
@@ -14,7 +14,7 @@ on:
         options: [auto, bbc_dispatch, think_school, nitish_rajput, abhi_niyu]
         default: auto
       topic:
-        description: 'Optional custom topic; leave blank for automatic US viral & trending news discovery'
+        description: 'Optional custom topic; leave blank for automatic Global World Top News discovery'
         type: string
         default: ''
   schedule:
