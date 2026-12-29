@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-13T21:28:24.269262+00:00",
-  "last_upload_epoch": 1797197304,
+  "updated_at": "2026-12-29T06:00:01.530850+00:00",
+  "last_upload_epoch": 1798524001,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9422,6 +9422,12 @@
       "title": "Why Ukraine Just Seized a Russian Ship in the Arctic",
       "topic": "How Ukrainians Seized Professor Molchanov, a Russian Research Vessel",
       "published_at": "2026-12-13T21:28:24.269262+00:00"
+    },
+    {
+      "video_id": "FGoMGjeosOE",
+      "title": "AI Chip Export Rules: What It Means for Your Phone",
+      "topic": "Trump refuses to sign tougher AI export control bill — but will let it become law",
+      "published_at": "2026-12-29T06:00:01.530850+00:00"
     }
   ]
 }

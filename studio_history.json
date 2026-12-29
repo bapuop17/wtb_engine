@@ -349,6 +349,13 @@
       "title": "Why Ukraine Just Seized a Russian Ship in the Arctic",
       "style": "think_school",
       "utc": "2026-12-13T21:28:24.268132+00:00"
+    },
+    {
+      "topic": "Trump refuses to sign tougher AI export control bill — but will let it become law",
+      "long_id": "FGoMGjeosOE",
+      "title": "AI Chip Export Rules: What It Means for Your Phone",
+      "style": "think_school",
+      "utc": "2026-12-29T06:00:01.527580+00:00"
     }
   ],
   "uploads": {
@@ -939,6 +946,18 @@
       "video_id": "bttXILjmNuY",
       "title": "Why Ukraine Just Seized a Russian Ship in the Arctic #Shorts",
       "uploaded_utc": "2026-12-13T21:28:27.162944+00:00"
+    },
+    "1c9e6c46d0f6c83f0463-long": {
+      "status": "uploaded",
+      "video_id": "FGoMGjeosOE",
+      "title": "AI Chip Export Rules: What It Means for Your Phone",
+      "uploaded_utc": "2026-12-29T05:59:56.933973+00:00"
+    },
+    "1c9e6c46d0f6c83f0463-short": {
+      "status": "uploaded",
+      "video_id": "x7PvbbxOB0A",
+      "title": "AI Chip Export Rules: What It Means for Your Phone #Shorts",
+      "uploaded_utc": "2026-12-29T06:00:04.999256+00:00"
     }
   },
   "legacy_titles": [
@@ -1027,6 +1046,10 @@
     "Nairobi's Water Clock Is Ticking Down",
     "Why Nvidia's China Strategy Angers US Lawmakers",
     "Why Scientists Are Shocked by the 2027 Heat Record",
-    "1.7M Passports Stolen: The Changi Breach No One Explained"
-  ]
+    "1.7M Passports Stolen: The Changi Breach No One Explained",
+    "Why Ukraine Just Seized a Russian Ship in the Arctic"
+  ],
+  "playlists": {
+    "Global AI, Big Tech & Cyber Investigations | World Talk Brief": "PLZ5T0JBY0FaU"
+  }
 }
