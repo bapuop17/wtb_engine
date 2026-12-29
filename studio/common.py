@@ -133,7 +133,7 @@ def ffmpeg():
     return imageio_ffmpeg.get_ffmpeg_exe()
 
 
-def run_ff(args, timeout=900):
+def run_ff(args, timeout=7200):
     r = subprocess.run([ffmpeg(), "-hide_banner", "-nostdin", "-y", *map(str, args)],
                        capture_output=True, timeout=timeout)
     if r.returncode:

@@ -419,10 +419,11 @@ def main():
         else:
             print("Output:", build(args))
     except Exception as e:
-        print(
-            "WTB Studio stopped:",
-            str(e) if isinstance(e, StudioError) else type(e).__name__ + " (see run report)",
-            file=sys.stderr,
-        )
+        import traceback
+        if isinstance(e, StudioError):
+            print("WTB Studio stopped:", str(e), file=sys.stderr)
+        else:
+            print(f"WTB Studio stopped: {type(e).__name__}: {e}", file=sys.stderr)
+            traceback.print_exc(limit=12, file=sys.stderr)
         return 1
     return 0

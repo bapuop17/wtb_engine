@@ -361,7 +361,7 @@ def render_dedicated_short(short_beats, dossier, audio_by_id, out_mp4, cfg, styl
                     decoder.stdout.close()
             elapsed += dur
         encoder.stdin.close()
-        encoder.wait(timeout=240)
+        encoder.wait(timeout=1200)
     finally:
         if encoder.poll() is None:
             encoder.kill()

@@ -126,6 +126,16 @@ def _probe_video_height(mp4_path):
         return 0
 
 
+def _safe_rgb(im):
+    """Safely convert palette/transparent images via RGBA onto dark canvas (eliminates PIL UserWarning)."""
+    if im.mode in ("P", "PA", "LA", "RGBA"):
+        rgba = im.convert("RGBA")
+        bg = Image.new("RGB", rgba.size, (14, 18, 26))
+        bg.paste(rgba, mask=rgba.getchannel("A"))
+        return bg
+    return im.convert("RGB")
+
+
 def _is_sharp_hd_image(pil_im, min_w=1280, min_h=720, min_sharpness=24.0):
     """Strict HD + sharpness gate: rejects sub-720p thumbnails and blurry upscaled images."""
     w, h = pil_im.size
@@ -932,7 +942,7 @@ def pixabay(query, kind="footage"):
 def _jpeg_bytes(path, max_side=768):
     """Small JPEG bytes for the AI photo check (the old code passed a Path object, so the check never ran)."""
     with Image.open(path) as im:
-        im = im.convert("RGB")
+        im = _safe_rgb(im)
         im.thumbnail((max_side, max_side))
         buf = io.BytesIO()
         im.save(buf, format="JPEG", quality=82)
@@ -995,10 +1005,10 @@ class Media:
                 thumb = path.with_suffix(".jpg")
                 if not thumb.exists():
                     run_ff(["-ss", "1", "-i", path, "-frames:v", "1", "-vf", "scale=960:-2", thumb], 90)
-                image = Image.open(thumb).convert("RGB")
+                image = _safe_rgb(Image.open(thumb))
             else:
                 with Image.open(path) as opened:
-                    image = opened.convert("RGB")
+                    image = _safe_rgb(opened)
                 if not _is_sharp_hd_image(image, min_w=1280, min_h=720):
                     return None
                 image.save(path, quality=95)

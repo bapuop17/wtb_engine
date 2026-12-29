@@ -55,7 +55,7 @@ def check_video(path,beats,cfg,report_path,short=False):
             raise StudioError(f"Output duration ({dur:.1f}s) outside publishing limits")
         if abs(dur-sum(b["duration"] for b in beats))>3.5:raise StudioError("Final duration differs from storyboard")
         # Decode the entire output; checking only file existence cannot detect corrupt clips.
-        run_ff(["-v","error","-xerror","-i",path,"-f","null","-"],timeout=900)
+        run_ff(["-v","error","-xerror","-i",path,"-f","null","-"],timeout=1800)
         decoded=Path(path).with_suffix(".qc.wav")
         try:
             run_ff(["-i",path,"-vn","-ar","16000","-ac","1","-c:a","pcm_s16le",decoded])
@@ -63,7 +63,7 @@ def check_video(path,beats,cfg,report_path,short=False):
         finally:
             decoded.unlink(missing_ok=True)
         result=run_ff(["-i",path,"-vf","blackdetect=d=0.4:pix_th=0.035:pic_th=0.98",
-                       "-af","silencedetect=noise=-48dB:d=4","-f","null","-"],timeout=900)
+                       "-af","silencedetect=noise=-48dB:d=4","-f","null","-"],timeout=1800)
         log=result.stderr.decode(errors="replace")
         if "black_start:" in log:raise StudioError("Sustained black frames detected")
         if "silence_start:" in log:raise StudioError("Long silent gap detected")

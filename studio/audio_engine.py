@@ -279,6 +279,7 @@ def master_video_with_sound_design(video_in, voice_in, score_wav, output_mp4, is
             ),
             "-c:a", "aac", "-b:a", "320k", "-ar", "48000",
             "-shortest", "-movflags", "+faststart", str(output_mp4),
-        ]
+        ],
+        timeout=3600,
     )
     return output_mp4

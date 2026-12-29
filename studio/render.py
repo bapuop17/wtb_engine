@@ -127,7 +127,7 @@ class Canvas:
         self.accent = self.theme["accent"]
         self.secondary = self.theme["secondary"]
         self.facts = {f["id"]: f for f in dossier["facts"]}
-        self.sources = {s["id"]: s for s in dossier["sources"]}
+        self.sources = {s["id"]: s for s in dossier.get("sources", [])}
         self.bg = Image.new("RGB", (width, height), self.ink)
         d = ImageDraw.Draw(self.bg)
         for y in range(height):
@@ -214,9 +214,9 @@ class Canvas:
 
         # Bottom attribution & source bar
         source_ids = []
-        for fid in self.beat["fact_ids"]:
+        for fid in self.beat.get("fact_ids", []):
             if fid in self.facts:
-                for e in self.facts[fid]["evidence"]:
+                for e in (self.facts.get(fid) or {}).get("evidence", []):
                     if e["source_id"] not in source_ids:
                         source_ids.append(e["source_id"])
         label = {
@@ -1126,7 +1126,7 @@ def render_beat(beat, dossier, audio, out, cfg, portrait=False):
                     im = Image.blend(Image.new("RGB", (w, h), canvas.ink), im, fade_a)
                 encoder.stdin.write(im.tobytes())
             encoder.stdin.close()
-            if encoder.wait(timeout=180):
+            if encoder.wait(timeout=900):
                 raise StudioError("Video encoding failed; see per-clip FFmpeg log")
         finally:
             if encoder.poll() is None:
@@ -1222,7 +1222,13 @@ def concatenate(paths, output, music=None, sfx=None, music_volume=0.08, sfx_volu
     elif use_master_voice:
         run_ff([
             "-f", "concat", "-safe", "0", "-i", listing, "-i", voice_wav,
-            "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "320k",
+            "-map", "0:v", "-map", "1:a",
+            *(
+                ["-vf", "eq=contrast=1.04:saturation=1.08:brightness=0.004,unsharp=5:5:0.28:3:3:0.0,noise=alls=3:allf=t+u",
+                 "-c:v", "libx264", "-preset", "slow", "-crf", "15", "-profile:v", "high", "-level", "4.2", "-tune", "film", "-pix_fmt", "yuv420p"]
+                if cinema_master else ["-c:v", "copy"]
+            ),
+            "-c:a", "aac", "-b:a", "320k",
             "-shortest", "-movflags", "+faststart", output,
         ])
     else:
