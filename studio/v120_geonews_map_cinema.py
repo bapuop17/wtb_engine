@@ -233,6 +233,8 @@ def detect_vehicle_kind(text: str) -> str:
         return "missile"
     if any(k in low for k in ("plane", "aircraft", "jet", "flight", "airspace", "fighter", "bomber", "refuelling", "refueling", "air force", "kc-135")):
         return "plane"
+    if any(k in low for k in ("hurricane", "cyclone", "typhoon", "storm", "blizzard", "tornado", "monsoon", "flood")):
+        return "storm"
     return "none"
 
 
@@ -252,10 +254,23 @@ _TECH_KW = (
     "data center", "server", "model", "mars", "nasa", "moon", "science", "pixel", "iphone",
 )
 _EVIDENCE_KW = (
-    "court", "judge", "lawsuit", "files", "document", "leaked", "secret", "classified",
-    "fbi", "cia", "senate", "congress", "law", "ban", "banned", "arrest", "charged",
-    "scandal", "epstein", "evidence", "memo", "ruling", "investigation", "whistleblower",
-    "subpoena", "indicted", "terms of service", "policy", "directive", "declassified",
+    "leaked memo", "unsealed dossier", "court filing", "classified document",
+    "declassified file", "indictment", "subpoena", "whistleblower memo", "epstein files",
+)
+_CRISIS_WEATHER_KW = (
+    "earthquake", "wildfire", "hurricane", "cyclone", "typhoon", "flood", "tsunami",
+    "volcano", "blackout", "power grid", "heatwave", "drought", "blizzard", "tornado",
+    "disaster", "emergency", "evacuation", "storm", "climate", "energy crisis", "pipeline",
+)
+_HEALTH_BIO_KW = (
+    "hospital", "vaccine", "virus", "pandemic", "disease", "cancer", "medicine", "drug",
+    "fda", "who", "doctor", "patient", "health", "biotech", "dna", "gene", "clinical trial",
+    "food", "farming", "soybeans", "wheat", "agriculture", "harvest", "famine", "nutrition",
+)
+_NETWORK_FLOW_KW = (
+    "supply chain", "sanctions", "alliance", "network", "smuggling", "cartel", "trafficking",
+    "shipping", "ports", "exports", "imports", "retaliate", "coalition", "diplomatic",
+    "influence", "lobbying", "funding", "subsidy", "pipeline", "corridor", "embargo", "trade war",
 )
 _BEARISH_KW = (
     "crash", "drop", "plunge", "lost", "loss", "fall", "fell", "down", "wipe",
@@ -328,6 +343,15 @@ def classify_sentence_visual(text: str, existing_places: Optional[list] = None, 
         return {"mode": "tech_3d", "places": places, "vehicle": "none", "dashed": False, "bearish": False}
     if e_score >= 1:
         return {"mode": "evidence_3d", "places": places, "vehicle": "none", "dashed": False, "bearish": False}
+    cw_score = sum(1 for k in _CRISIS_WEATHER_KW if k in low)
+    hb_score = sum(1 for k in _HEALTH_BIO_KW if re.search(rf"(?<![a-z]){re.escape(k)}(?![a-z])", low))
+    nf_score = sum(1 for k in _NETWORK_FLOW_KW if k in low)
+    if cw_score >= 1 and cw_score >= max(hb_score, nf_score):
+        return {"mode": "crisis_weather_3d", "places": places, "vehicle": "storm", "dashed": False, "bearish": True}
+    if hb_score >= 1 and hb_score >= nf_score:
+        return {"mode": "health_bio_3d", "places": places, "vehicle": "none", "dashed": False, "bearish": False}
+    if nf_score >= 1:
+        return {"mode": "network_flow_3d", "places": places, "vehicle": "none", "dashed": False, "bearish": False}
     if tl_score >= 1:
         return {"mode": "timeline_3d", "places": places, "vehicle": "none", "dashed": False, "bearish": False}
     if places:
@@ -1041,7 +1065,7 @@ def render_regional_map_frame(w: int, h: int, places: list, t: float, dur: float
         sat_z = sat_img.resize((zw, zh), Image.Resampling.LANCZOS)
         ox, oy = (zw - rw) // 2, (zh - rh) // 2
         base = sat_z.crop((ox, oy, ox + rw, oy + rh)).convert("RGBA")
-        base.alpha_composite(Image.new("RGBA", (rw, rh), (5, 12, 24, 42)))
+        base.alpha_composite(Image.new("RGBA", (rw, rh), (5, 12, 24, 18)))
         def proj_fn(lat, lon):
             bx, by = sat_proj(lat, lon)
             return bx * ss * zoom - ox, by * ss * zoom - oy
@@ -1077,6 +1101,25 @@ def render_regional_map_frame(w: int, h: int, places: list, t: float, dur: float
             else:
                 ld.line(pts + [pts[0]], fill=(255, 255, 255, 62), width=max(1, int(ss)))
 
+    # V130: 3D Extruded Country Flag Lift + Soft Ambient Drop Shadow (exact reference map depth!)
+    if target_rings:
+        sh_layer = Image.new("RGBA", (rw, rh), (0, 0, 0, 0))
+        sh_d = ImageDraw.Draw(sh_layer)
+        dx_s, dy_s = int(8 * ss), int(11 * ss)
+        for rings_px in target_rings.values():
+            for rpx in rings_px:
+                if len(rpx) >= 3:
+                    sh_d.polygon([(x + dx_s, y + dy_s) for x, y in rpx], fill=(0, 0, 0, 150))
+        sh_layer = sh_layer.filter(ImageFilter.GaussianBlur(radius=max(3, int(6 * ss))))
+        base.alpha_composite(sh_layer)
+        # Crisp 3D extruded bevel rim
+        bev_d = ImageDraw.Draw(base)
+        bx_s, by_s = int(4 * ss), int(5 * ss)
+        for rings_px in target_rings.values():
+            for rpx in rings_px:
+                if len(rpx) >= 3:
+                    bev_d.polygon([(x + bx_s, y + by_s) for x, y in rpx], fill=(14, 20, 32, 215))
+
     for cname, rings_px in target_rings.items():
         _paste_flag_into_polygon(base, rings_px, cname, glow_border=True, border_scale=ss)
 
@@ -1110,6 +1153,32 @@ def render_regional_map_frame(w: int, h: int, places: list, t: float, dur: float
                 for ox, oy in [(-o, -o), (o, -o), (-o, o), (o, o), (0, o + 1)]:
                     od.text((lx + ox, ly + oy), lbl, font=f_lbl, fill=(0, 0, 0, 238))
                 od.text((lx, ly), lbl, font=f_lbl, fill=(*WHITE, 255))
+
+    # V130: Context-specific 3D map VFX (spinning white hurricane spiral for weather; pulsing red '?' for unconfirmed/mystery)
+    if places and vehicle == "storm":
+        sx, sy = proj_fn(places[0]["lat"], places[0]["lon"])
+        sp_layer = Image.new("RGBA", (rw, rh), (0, 0, 0, 0))
+        spd = ImageDraw.Draw(sp_layer)
+        for arm in range(3):
+            base_ang = t * 2.6 + arm * (2.0 * math.pi / 3.0)
+            pts_arm = []
+            for st in range(18):
+                rad = (10 + st * 4.8) * ss
+                ang = base_ang + st * 0.28
+                pts_arm.append((sx + math.cos(ang) * rad, sy + math.sin(ang) * rad))
+            if len(pts_arm) >= 2:
+                spd.line(pts_arm, fill=(242, 248, 255, 195), width=max(3, int(6 * ss)))
+        spd.ellipse((sx - 10 * ss, sy - 10 * ss, sx + 10 * ss, sy + 10 * ss), fill=(255, 255, 255, 230))
+        sp_layer = sp_layer.filter(ImageFilter.GaussianBlur(radius=max(1, int(2 * ss))))
+        base.alpha_composite(sp_layer)
+    elif places and dashed_arc:
+        qx, qy = proj_fn(places[0]["lat"], places[0]["lon"])
+        f_q = _load_font(int(64 * ss * (0.94 + 0.08 * pulse)), bold=True)
+        q_pos = (qx - int(58 * ss), qy - int(34 * ss))
+        o = max(2, int(3 * ss))
+        for ox, oy in [(-o, -o), (o, -o), (-o, o), (o, o)]:
+            od.text((q_pos[0] + ox, q_pos[1] + oy), "?", font=f_q, fill=(0, 0, 0, 235))
+        od.text(q_pos, "?", font=f_q, fill=(*WTB_RED, 255))
 
     out = base.convert("RGB")
     return out.resize((w, h), Image.Resampling.LANCZOS) if ss > 1.01 else out
@@ -1601,6 +1670,149 @@ def render_3d_poll_meter_frame(
 # ---------------------------------------------------------------------------
 # Overlay Components (Adaptive Cold Open, Frosted-Glass PiP, Spring Red Stat, Captions, CTA)
 # ---------------------------------------------------------------------------
+# ---------------------------------------------------------------------------
+# 9) CRISIS_WEATHER_3D: 3D Seismic/Thermal Radar Pulse & Severity Telemetry
+# ---------------------------------------------------------------------------
+def render_3d_crisis_radar_frame(
+    w: int, h: int, t: float, dur: float = 3.5, label: str = "GLOBAL ALERT", supersample: float = 1.0
+) -> Image.Image:
+    ss = max(1.0, min(2.0, float(supersample)))
+    rw, rh = int(round(w * ss)), int(round(h * ss))
+    is_portrait = rh > rw
+    bg = _starfield_bg(rw, rh).convert("RGBA")
+    layer = Image.new("RGBA", (rw, rh), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    cx, cy = rw // 2, int(rh * (0.44 if is_portrait else 0.50))
+    max_r = int(min(rw, rh) * (0.40 if is_portrait else 0.36))
+    # Tilted 3D radar rings (elliptical perspective)
+    for idx in range(1, 6):
+        rx = int(max_r * idx / 5.0)
+        ry = int(rx * 0.52)
+        d.ellipse((cx - rx, cy - ry, cx + rx, cy + ry), outline=(239, 68, 68, 65 + idx * 14), width=max(1, int(2 * ss)))
+    # Expanding thermal shockwave
+    wave = (t * 0.65) % 1.0
+    wrx, wry = int(max_r * wave), int(max_r * wave * 0.52)
+    wa = int(230 * (1.0 - wave))
+    if wrx > 8:
+        d.ellipse((cx - wrx, cy - wry, cx + wrx, cy + wry), outline=(251, 146, 60, wa), width=max(3, int(5 * ss)))
+    # Sweeping radar beam
+    ang = t * 2.2
+    bx, by = cx + int(math.cos(ang) * max_r), cy + int(math.sin(ang) * max_r * 0.52)
+    d.line((cx, cy, bx, by), fill=(248, 113, 113, 230), width=max(2, int(4 * ss)))
+    d.ellipse((cx - int(10 * ss), cy - int(6 * ss), cx + int(10 * ss), cy + int(6 * ss)), fill=(*WTB_RED, 255))
+    # Live seismic waveform along lower band
+    wy0 = cy + int(max_r * 0.68)
+    pts_w = []
+    for k in range(44):
+        px = int(rw * (0.14 + 0.72 * k / 43.0))
+        amp = math.sin(k * 0.7 + t * 8.0) * math.exp(-((k - 22) ** 2) / 140.0) * (34 * ss)
+        pts_w.append((px, wy0 + int(amp)))
+    if len(pts_w) >= 2:
+        d.line(pts_w, fill=(251, 146, 60, 235), width=max(2, int(3 * ss)))
+    f_l = _load_font(int(22 * (min(rw, rh) / 1080.0)), bold=True)
+    d.text((int(rw * 0.08), int(rh * (0.14 if is_portrait else 0.12))), f"● {label[:34]}", font=f_l, fill=(252, 165, 165, 240))
+    bg.alpha_composite(layer)
+    out = bg.convert("RGB")
+    return out.resize((w, h), Image.Resampling.LANCZOS) if ss > 1.01 else out
+
+
+# ---------------------------------------------------------------------------
+# 10) HEALTH_BIO_3D: 3D Rotating Double-Helix / Bio-Telemetry Hologram
+# ---------------------------------------------------------------------------
+def render_3d_health_bio_frame(
+    w: int, h: int, t: float, dur: float = 3.5, label: str = "HEALTH & BIO", supersample: float = 1.0
+) -> Image.Image:
+    ss = max(1.0, min(2.0, float(supersample)))
+    rw, rh = int(round(w * ss)), int(round(h * ss))
+    is_portrait = rh > rw
+    bg = _starfield_bg(rw, rh).convert("RGBA")
+    layer = Image.new("RGBA", (rw, rh), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    cx, cy = rw // 2, int(rh * (0.45 if is_portrait else 0.50))
+    span_x = int(rw * (0.36 if is_portrait else 0.34))
+    amp_y = int(rh * (0.11 if is_portrait else 0.17))
+    n_pts = 28
+    strand_a, strand_b = [], []
+    for i in range(n_pts):
+        u = i / float(n_pts - 1)
+        px = int(cx - span_x + 2 * span_x * u)
+        phase = u * 4.0 * math.pi + t * 2.4
+        ya = int(cy + math.sin(phase) * amp_y)
+        yb = int(cy - math.sin(phase) * amp_y)
+        za = math.cos(phase)
+        strand_a.append((px, ya, za))
+        strand_b.append((px, yb, -za))
+        # Base-pair rung
+        if i % 2 == 0:
+            d.line((px, ya, px, yb), fill=(148, 240, 220, 120), width=max(1, int(2 * ss)))
+    d.line([(p0[0], p0[1]) for p0 in strand_a], fill=(34, 211, 238, 235), width=max(3, int(5 * ss)))
+    d.line([(p0[0], p0[1]) for p0 in strand_b], fill=(52, 211, 153, 235), width=max(3, int(5 * ss)))
+    for px, py, pz in strand_a + strand_b:
+        r_n = max(4, int((7 + 3 * pz) * ss))
+        col = (34, 211, 238, 255) if pz >= 0 else (16, 185, 129, 210)
+        d.ellipse((px - r_n, py - r_n, px + r_n, py + r_n), fill=col, outline=(*WHITE, 200), width=max(1, int(ss)))
+    f_l = _load_font(int(22 * (min(rw, rh) / 1080.0)), bold=True)
+    d.text((int(rw * 0.08), int(rh * (0.14 if is_portrait else 0.12))), f"● {label[:34]}", font=f_l, fill=(110, 231, 183, 245))
+    bg.alpha_composite(layer)
+    out = bg.convert("RGB")
+    return out.resize((w, h), Image.Resampling.LANCZOS) if ss > 1.01 else out
+
+
+# ---------------------------------------------------------------------------
+# 11) NETWORK_FLOW_3D: 3D Interconnected Global Power / Supply-Chain Node Web
+# ---------------------------------------------------------------------------
+def render_3d_network_flow_frame(
+    w: int, h: int, t: float, dur: float = 3.5, headline: str = "GLOBAL NETWORK", sentence: str = "", supersample: float = 1.0
+) -> Image.Image:
+    ss = max(1.0, min(2.0, float(supersample)))
+    rw, rh = int(round(w * ss)), int(round(h * ss))
+    is_portrait = rh > rw
+    bg = _starfield_bg(rw, rh).convert("RGBA")
+    layer = Image.new("RGBA", (rw, rh), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    cx, cy = rw // 2, int(rh * (0.45 if is_portrait else 0.50))
+    rx_o, ry_o = int(rw * (0.34 if is_portrait else 0.32)), int(rh * (0.18 if is_portrait else 0.25))
+    # Extract up to 5 real capitalized entity/keyword nodes from the spoken sentence
+    cand_nodes = [w0.upper() for w0 in re.findall(r"\b[A-Z][a-zA-Z]{2,}\b", sentence or "") if w0.lower() not in {"the", "this", "that", "with", "from", "they", "when", "what"}]
+    seen_n = []
+    for cn in cand_nodes:
+        if cn not in seen_n:
+            seen_n.append(cn)
+    nodes = (seen_n + ["SUPPLY", "MARKETS", "POLICY", "IMPACT", "GLOBAL"])[:5]
+    # Center hub + 5 orbiting 3D nodes
+    pts = []
+    for i, n_lbl in enumerate(nodes):
+        ang = t * 0.45 + i * (2.0 * math.pi / len(nodes))
+        nx = cx + int(math.cos(ang) * rx_o)
+        ny = cy + int(math.sin(ang) * ry_o)
+        pts.append((nx, ny, n_lbl))
+        d.line((cx, cy, nx, ny), fill=(56, 189, 248, 130), width=max(2, int(3 * ss)))
+        # Animated glowing data packet travelling along each spoke
+        pkt = (t * 0.85 + i * 0.19) % 1.0
+        px = int(cx + (nx - cx) * pkt)
+        py = int(cy + (ny - cy) * pkt)
+        pr = max(4, int(6 * ss))
+        d.ellipse((px - pr, py - pr, px + pr, py + pr), fill=(250, 204, 21, 255))
+    for i in range(len(pts)):
+        x1, y1, _ = pts[i]
+        x2, y2, _ = pts[(i + 1) % len(pts)]
+        d.line((x1, y1, x2, y2), fill=(239, 68, 68, 95), width=max(1, int(2 * ss)))
+    f_n = _load_font(int((20 if is_portrait else 18) * (min(rw, rh) / 1080.0)), bold=True)
+    # Hub
+    hr = int(26 * ss)
+    d.ellipse((cx - hr, cy - hr, cx + hr, cy + hr), fill=(*WTB_RED, 245), outline=(*WHITE, 255), width=max(2, int(3 * ss)))
+    for nx, ny, n_lbl in pts:
+        nr = int(16 * ss)
+        d.ellipse((nx - nr, ny - nr, nx + nr, ny + nr), fill=(15, 28, 48, 245), outline=(56, 189, 248, 255), width=max(2, int(3 * ss)))
+        tw = d.textlength(n_lbl[:12], font=f_n)
+        d.text((nx - tw / 2, ny + nr + int(6 * ss)), n_lbl[:12], font=f_n, fill=(*WHITE, 250))
+    f_l = _load_font(int(22 * (min(rw, rh) / 1080.0)), bold=True)
+    d.text((int(rw * 0.08), int(rh * (0.14 if is_portrait else 0.12))), f"● {headline[:34]}", font=f_l, fill=(125, 211, 252, 245))
+    bg.alpha_composite(layer)
+    out = bg.convert("RGB")
+    return out.resize((w, h), Image.Resampling.LANCZOS) if ss > 1.01 else out
+
+
 def draw_24h_cold_open_overlay(im: Image.Image, t: float, dur: float = 3.0) -> Image.Image:
     """Signature 'THIS IS WHAT HAPPENED IN THE LAST 24 HOURS' + glowing red digital countdown timer."""
     w, h = im.size

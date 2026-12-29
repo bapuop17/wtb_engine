@@ -252,6 +252,7 @@ _BANNED_META_PATTERNS = [
 def sanitize_spoken_narration(text):
     """Permanently removes internal fact IDs (F35, F-29), meta-slide phrasing, and dangling fragments."""
     s = str(text or "").strip()
+    s = re.sub(r"\b(?:WWIII|WW3|World\s+III|World\s+War\s+III)\b", "World War Three", s, flags=re.I)
     s = re.sub(r"\(\s*[FfSs][- ]?\d{1,3}\s*\)", "", s)
     s = re.sub(r"\bF[- ]?\d{1,3}\b", "", s)
     s = re.sub(r"\baccording to documented reporting,?\s*", "", s, flags=re.I)
@@ -337,12 +338,18 @@ def _auto_heal_plan(plan, dossier, style_key, min_words):
                     missing_nums.remove(mnum)
             # If an uncited number still remains, convert small numbers cleanly to English words (NEVER 'several percent'!)
             small_words = {"1": "one", "2": "two", "3": "three", "4": "four", "5": "five", "6": "six", "7": "seven", "8": "eight", "9": "nine", "10": "ten", "24": "twenty-four", "48": "forty-eight"}
+            nar = re.sub(r"\b\d[\d,.]*\s*(?:-|to)\s*\d[\d,.]*\s*%", "a double-digit percentage", nar, flags=re.I)
+            nar = re.sub(r"\b\d[\d,.]*\s*(?:-|to)\s*\d[\d,.]*\s*(margin|vote|votes|split)\b", r"a decisive \1", nar, flags=re.I)
             for mnum in missing_nums:
                 if mnum in small_words:
                     nar = re.sub(r"(?<![\w.])" + re.escape(mnum) + r"(?![\w.])", small_words[mnum], nar)
                 else:
-                    nar = re.sub(r"(?<![\w.])" + re.escape(mnum) + r"\s*%", "a major share", nar)
-                    nar = re.sub(r"(?<![\w.])" + re.escape(mnum) + r"(?![\w.])", "major", nar)
+                    nar = re.sub(r"\bby\s+" + re.escape(mnum) + r"\s*%", "significantly", nar, flags=re.I)
+                    nar = re.sub(r"\ba\s+(?:sudden\s+)?(?:" + re.escape(mnum) + r"\s*%)\s*(drop|fall|surge|jump|boost|rise|cut|decline|increase|lag)\b", r"a sharp \1", nar, flags=re.I)
+                    nar = re.sub(r"(?<![\w.])" + re.escape(mnum) + r"\s*%", "a significant share", nar)
+                    nar = re.sub(r"(?<![\w.])" + re.escape(mnum) + r"(?![\w.])", "several", nar)
+            nar = re.sub(r"\b(a\s+sudden),?\s+a\s+", r"\1 ", nar, flags=re.I)
+            nar = re.sub(r"\bseveral\s*(?:-|to)\s*several\b", "a decisive", nar, flags=re.I)
         b["narration"] = nar
 
         v = b.get("visual") if isinstance(b.get("visual"), dict) else {}
@@ -466,7 +473,11 @@ def _auto_heal_plan(plan, dossier, style_key, min_words):
         if _still_missing:
             # Cleanly soften unverified numeric phrases so narration NEVER says 'significant billion' or 'a sharp fraction'!
             _nar = re.sub(r"(?:[$£€]|US\$|EUR|PS)\s*\d[\d,.]*\s*(?:billion|million|trillion)", "billions of dollars", _nar, flags=re.I)
-            _nar = re.sub(r"\b\d[\d,.]*\s*%", "a major share", _nar)
+            _nar = re.sub(r"\b\d[\d,.]*\s*(?:-|to)\s*\d[\d,.]*\s*%", "a double-digit percentage", _nar, flags=re.I)
+            _nar = re.sub(r"\b\d[\d,.]*\s*(?:-|to)\s*\d[\d,.]*\s*(margin|vote|votes|split)\b", r"a decisive \1", _nar, flags=re.I)
+            _nar = re.sub(r"\bby\s+\d[\d,.]*\s*%", "significantly", _nar, flags=re.I)
+            _nar = re.sub(r"\ba\s+(?:sudden\s+)?\d[\d,.]*\s*%\s*(drop|fall|surge|jump|boost|rise|cut|decline|increase|lag)\b", r"a sharp \1", _nar, flags=re.I)
+            _nar = re.sub(r"\b\d[\d,.]*\s*%", "a significant share", _nar)
             _nar = re.sub(r"\b(19|20)\d\d\b", "recent years", _nar)
             def _sub_unverified(m):
                 raw = m.group(0)
@@ -667,7 +678,7 @@ def create_plan(dossier, brain, out, requested_style="auto"):
         save_json(out / "story_brief.json", story_brief)
 
     single_pass_prompt = (
-        f"Write PART 1 of a tight, high-retention 8-9 minute (mid-roll ad sweet spot, zero fluff) {style_meta['label']} YouTube documentary (16 to 18 beats, 620 to 720 spoken words — original analytical commentary, ZERO news-wire reading or padding) for World Talk Brief.\n"
+        f"Write PART 1 (18 tight beats, ~680-780 words — DO NOT write a final verdict or conclusion at the end of Part 1; end Part 1 on a sharp cliffhanger/open loop that leads straight into Part 2!) of a deep-dive 10-12 minute {style_meta['label']} YouTube documentary (16 to 18 beats, 620 to 720 spoken words — original analytical commentary, ZERO news-wire reading or padding) for World Talk Brief.\n"
         f"{style_meta['structure']}\n"
         "STRICT QUALITY & RETENTION RULES (YOUTUBE SATISFACTION & 50%+ AVD STANDARD):\n"
         "1. TITLE: Write a punchy, accurate curiosity-gap title UNDER 60 CHARS (mobile-safe, most important hook words FIRST, natural case — no ALL CAPS spam or emojis, e.g. 'Why Nvidia\'s Secret Deal Just Backfired').\n"
@@ -729,7 +740,7 @@ def create_plan(dossier, brain, out, requested_style="auto"):
             last_nar = str(raw_beats[-1].get("narration", ""))[:220]
             covered_chapters = [str(b.get("chapter", "")) for b in raw_beats]
             part2_prompt = (
-                f"Write PART 2 (12 to 14 MORE tight beats, IDs B{len(raw_beats)+1:02d} to B{len(raw_beats)+14:02d}, ~480-580 additional words so total video hits the crisp 8-9 minute mid-roll sweet spot with zero fluff) "
+                f"Write PART 2 (18 to 20 MORE tight beats, IDs B{len(raw_beats)+1:02d} to B{len(raw_beats)+20:02d}, ~700-820 additional words so total video hits a rich 10-12 minute documentary depth with zero fluff) "
                 f"continuing this {style_meta['label']} documentary seamlessly from the last beat.\n"
                 "CRITICAL RULES (MAX VIEWER SATISFACTION):\n"
                 "1. NEVER re-introduce the topic or repeat Part 1! Escalate directly from the previous beat with a fresh angle or deeper consequence.\n"
@@ -753,7 +764,7 @@ def create_plan(dossier, brain, out, requested_style="auto"):
             p2_beats = p2.get("beats") or p2.get("scenes") or []
             if len(p2_beats) >= 6:
                 seen_ids = {b.get("id") for b in raw_beats}
-                for b2 in p2_beats[:14]:
+                for b2 in p2_beats[:20]:
                     bid = b2.get("id") or f"B{len(raw_beats)+1:02d}"
                     if bid in seen_ids:
                         bid = f"B{len(raw_beats)+1:02d}"

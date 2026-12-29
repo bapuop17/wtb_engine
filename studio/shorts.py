@@ -239,7 +239,8 @@ def render_dedicated_short(short_beats, dossier, audio_by_id, out_mp4, cfg, styl
                         ev_im = short_stills[s_idx]
 
                     if use_geonews and beat.get("is_cta"):
-                        cta_places = seg["places"] or v120.detect_places_from_text(story_title, max_places=2, allow_fallback=True)
+                        full_story_geo_txt = f"{(dossier.get('topic') if isinstance(dossier, dict) else '') or ''} {story_title} " + " ".join(str(b.get("narration") or "") for b in beats)
+                        cta_places = v120.detect_places_from_text(full_story_geo_txt, max_places=2, allow_fallback=True)
                         im = v120.render_3d_globe_frame(w, h, cta_places, t_local, dur=dur, cold_open=True, vehicle="none", supersample=ss_factor)
                         im = v120.draw_globe_cta_overlay(im, t_local, dur=dur)
                     elif use_geonews:
@@ -275,6 +276,12 @@ def render_dedicated_short(short_beats, dossier, audio_by_id, out_mp4, cfg, styl
                             im = v120.render_3d_space_science_frame(w, h, seg_t, dur=seg_dur, label=pip_label, supersample=ss_factor)
                         elif seg_mode == "election_poll_3d":
                             im = v120.render_3d_poll_meter_frame(w, h, seg_t, dur=seg_dur, headline=pip_label, sentence=seg["text"], supersample=ss_factor)
+                        elif seg_mode == "crisis_weather_3d":
+                            im = v120.render_3d_crisis_radar_frame(w, h, seg_t, dur=seg_dur, label=pip_label, supersample=ss_factor)
+                        elif seg_mode == "health_bio_3d":
+                            im = v120.render_3d_health_bio_frame(w, h, seg_t, dur=seg_dur, label=pip_label, supersample=ss_factor)
+                        elif seg_mode == "network_flow_3d":
+                            im = v120.render_3d_network_flow_frame(w, h, seg_t, dur=seg_dur, headline=pip_label, sentence=seg["text"], supersample=ss_factor)
                         else:
                             # Full-bleed continuous 60fps Ken-Burns cinema footage/photo when no 3D map/chart/tech is needed
                             if ev_im is not None:

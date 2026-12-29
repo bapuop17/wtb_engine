@@ -25,6 +25,9 @@ BAD_IMG_DOMAINS = (
     "shutterstock.com", "gettyimages.com", "alamy.com", "istockphoto.com",
     "dreamstime.com", "123rf.com", "depositphotos.com", "vecteezy.com",
     "stock.adobe.com", "pinimg.com", "tiktok.com", "facebook.com", "instagram.com",
+    "ytimg.com", "img.youtube.com", "yt3.ggpht.com", "ndtvimg.com", "ndtv.com",
+    "wionews.com", "timesnownews.com", "republicworld.com", "firstpost.com",
+    "indiatoday.in", "abplive.com", "zee5.com", "news18.com", "moneycontrol.com",
 )
 
 
@@ -353,6 +356,8 @@ def serper_google_images(query, max_results=10):
             dom = (urlparse(img_url).hostname or "").lower()
             low_meta = (title + " " + img_url + " " + page_url).lower()
             if any(bad in dom for bad in BAD_IMG_DOMAINS) or any(jt in low_meta for jt in JUNK_MEDIA_TERMS):
+                continue
+            if _STUDIO_BLOCK_RE.search(low_meta) or _PHOTO_GRAPHIC_BLOCK_RE.search(low_meta):
                 continue
             if w and h and (w < 1280 or h < 720):
                 continue
@@ -822,7 +827,11 @@ def pexels(query, kind="footage"):
         headers={"Authorization": key}, params={"query": query, "per_page": 8, "orientation": "landscape"},
     ).json()
     results = []
+    q_words = {w.lower() for w in re.findall(r"[A-Za-z]{4,}", query) if w.lower() not in {"news", "world", "video", "footage", "global", "report", "breaking"}}
     for item in data.get("videos", []):
+        slug_txt = (unquote(urlparse(item.get("url", "")).path).replace("-", " ") + " " + " ".join(str(t) for t in (item.get("tags") or []))).lower()
+        if q_words and not any(qw in slug_txt for qw in q_words):
+            continue
         variants = [
             v for v in item.get("video_files", [])
             if v.get("file_type") == "video/mp4" and (v.get("width") or 0) >= 1280 and (v.get("height") or 0) >= 720
@@ -902,7 +911,11 @@ def pixabay(query, kind="footage"):
                 params={"key": key, "q": str(query)[:95], "per_page": 8, "safesearch": "true"},
                 retries=1,
             ).json()
+            q_words = {w.lower() for w in re.findall(r"[A-Za-z]{4,}", query) if w.lower() not in {"news", "world", "video", "footage", "global", "report", "breaking"}}
             for item in data.get("hits", []):
+                tag_txt = (str(item.get("tags") or "") + " " + str(item.get("pageURL") or "")).lower()
+                if q_words and not any(qw in tag_txt for qw in q_words):
+                    continue
                 vids = item.get("videos") or {}
                 chosen = vids.get("large") or vids.get("medium") or {}
                 url = chosen.get("url")

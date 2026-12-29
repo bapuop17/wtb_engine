@@ -1063,6 +1063,46 @@ def render_beat(beat, dossier, audio, out, cfg, portrait=False):
         outro_bg = None
         if is_outro:
             outro_bg = (beat.get("asset") or {}).get("path") or beat.get("outro_backdrop")
+
+        # V129: Full 8-Mode Dynamic 3D Cinema Engine in 16:9 Long-Form (never stuck on 2D photos/empty boxes!)
+        v129_mode = None
+        v129_cls = None
+        v129_sat_cache = {}
+        v129_fig = None
+        v129_mblur = bool(cfg.get("motion_blur", False))
+        v129_ss = float(cfg.get("supersample", 1.0))
+        v129_prev_im = None
+        v129_pip_im = None
+        if not is_outro and not portrait and decoder is None and str(beat.get("id") or "") != "B01":
+            try:
+                from . import v120_geonews_map_cinema as _v120
+                _btxt = str(beat.get("narration") or "")
+                _existing_pl = (vis.get("data") or {}).get("resolved_places") or []
+                _cls = _v120.classify_sentence_visual(_btxt, existing_places=_existing_pl, force_kind=vis.get("kind", ""))
+                _cand_mode = _cls.get("mode")
+                # Use full 3D cinema on geo_map, market_3d, tech_3d, compare_3d, timeline_3d, space_science_3d, election_poll_3d
+                if _cand_mode in {"geo_map", "market_3d", "tech_3d", "compare_3d", "timeline_3d", "space_science_3d", "election_poll_3d", "crisis_weather_3d", "health_bio_3d", "network_flow_3d"}:
+                    # Keep ~50-60% full-bleed real photos by using 3D on explicit graphic beats OR every eligible beat when mode is strong
+                    _bnum_m = re.search(r"(\d+)", str(beat.get("id") or "0"))
+                    _bnum = int(_bnum_m.group(1)) if _bnum_m else 0
+                    _explicit_gfx = vis.get("kind") in {"globe", "chart", "stat_callout", "actor_split", "timeline", "diagram"}
+                    if _explicit_gfx or (_bnum % 2 == 0) or _cand_mode == "geo_map":
+                        v129_mode = _cand_mode
+                        v129_cls = _cls
+                        _facts_raw = dossier.get("facts") if isinstance(dossier, dict) else []
+                        _fmap = {f["id"]: f for f in _facts_raw if isinstance(f, dict) and "id" in f} if isinstance(_facts_raw, list) else (_facts_raw or {})
+                        _ev_t = " ".join(
+                            str(e.get("quote") or "")
+                            for fid in (beat.get("fact_ids") or [])
+                            for e in ((_fmap.get(fid) or {}).get("evidence") or [])
+                            if isinstance(e, dict)
+                        ) or _btxt
+                        v129_fig = wtb_brand.find_verified_figure(_btxt, _ev_t)
+                        if stills:
+                            v129_pip_im = stills[0]
+            except Exception:
+                v129_mode = None
+
         try:
             for frame in range(nframes):
                 data = None
@@ -1073,6 +1113,56 @@ def render_beat(beat, dossier, audio, out, cfg, portrait=False):
                 t_now = frame / fps
                 if is_outro:
                     im = wtb_brand.render_outro_frame(w, h, t_now, duration, accent, bg_path=outro_bg, cfg=cfg)
+                    if burn_captions:
+                        im = wtb_brand.draw_long_captions(im, chunks, t_now)
+                elif v129_mode:
+                    from . import v120_geonews_map_cinema as _v120
+                    _hl_lbl = str(vis.get("headline") or beat.get("chapter") or "WORLD TALK BRIEF").upper()
+                    _btxt = str(beat.get("narration") or "")
+                    if v129_mode == "geo_map":
+                        _pl = v129_cls["places"] or _v120.detect_places_from_text(_btxt, max_places=2, allow_fallback=True)
+                        if t_now < 1.35:
+                            im = _v120.render_3d_globe_frame(w, h, _pl, t_now, dur=1.65, cold_open=False, vehicle=v129_cls["vehicle"], supersample=v129_ss)
+                        elif t_now < 1.70:
+                            _bf = max(0.0, min(1.0, (t_now - 1.35) / 0.35))
+                            _g = _v120.render_3d_globe_frame(w, h, _pl, t_now, dur=1.65, cold_open=False, vehicle=v129_cls["vehicle"], supersample=v129_ss)
+                            _m = _v120.render_regional_map_frame(w, h, _pl, max(0.0, t_now - 1.35), dur=max(1.0, duration - 1.35), sat_cache=v129_sat_cache, dashed_arc=v129_cls["dashed"], vehicle=v129_cls["vehicle"], supersample=v129_ss)
+                            im = Image.blend(_g, _m, _bf)
+                        else:
+                            im = _v120.render_regional_map_frame(w, h, _pl, max(0.0, t_now - 1.35), dur=max(1.0, duration - 1.35), sat_cache=v129_sat_cache, dashed_arc=v129_cls["dashed"], vehicle=v129_cls["vehicle"], supersample=v129_ss)
+                    elif v129_mode == "market_3d":
+                        im = _v120.render_3d_market_chart_frame(w, h, t_now, dur=duration, bearish=v129_cls["bearish"], label=_hl_lbl, supersample=v129_ss)
+                    elif v129_mode == "tech_3d":
+                        im = _v120.render_3d_tech_hologram_frame(w, h, t_now, dur=duration, label=_hl_lbl, supersample=v129_ss)
+                    elif v129_mode == "compare_3d":
+                        im = _v120.render_3d_compare_frame(w, h, t_now, dur=duration, headline=_hl_lbl, sentence=_btxt, supersample=v129_ss)
+                    elif v129_mode == "timeline_3d":
+                        im = _v120.render_3d_timeline_frame(w, h, t_now, dur=duration, headline=_hl_lbl, sentence=_btxt, supersample=v129_ss)
+                    elif v129_mode == "space_science_3d":
+                        im = _v120.render_3d_space_science_frame(w, h, t_now, dur=duration, label=_hl_lbl, supersample=v129_ss)
+                    elif v129_mode == "crisis_weather_3d":
+                        im = _v120.render_3d_crisis_radar_frame(w, h, t_now, dur=duration, label=_hl_lbl, supersample=v129_ss)
+                    elif v129_mode == "health_bio_3d":
+                        im = _v120.render_3d_health_bio_frame(w, h, t_now, dur=duration, label=_hl_lbl, supersample=v129_ss)
+                    elif v129_mode == "network_flow_3d":
+                        im = _v120.render_3d_network_flow_frame(w, h, t_now, dur=duration, headline=_hl_lbl, sentence=_btxt, supersample=v129_ss)
+                    else:
+                        im = _v120.render_3d_poll_meter_frame(w, h, t_now, dur=duration, headline=_hl_lbl, sentence=_btxt, supersample=v129_ss)
+                    # 180-degree shutter temporal motion blur on fast 3D motion graphics
+                    if v129_mblur and v129_prev_im is not None and t_now >= 0.18:
+                        im = Image.blend(im, v129_prev_im, 0.20)
+                    v129_prev_im = im.copy()
+                    # Floating frosted-glass real-footage PiP card on 3D Long-Form beats when real photo exists
+                    if v129_pip_im is not None and v129_mode in {"geo_map", "market_3d", "tech_3d", "space_science_3d", "crisis_weather_3d", "health_bio_3d", "network_flow_3d"}:
+                        im = _v120.draw_glass_pip_card(im, v129_pip_im, label=_hl_lbl, t=t_now)
+                    # Spring pop-in red impact stat when a verified figure is spoken
+                    if v129_fig and t_now >= 0.45:
+                        im = _v120.draw_red_impact_stat(im, v129_fig, subtitle=_hl_lbl[:28], kicker=str(beat.get("chapter") or "").upper()[:24], has_pip=(v129_pip_im is not None), t_since_appear=t_now - 0.45)
+                    im = _v120.apply_cinema_grade(im)
+                    if nudge_at is not None:
+                        im = wtb_brand.draw_subscribe_nudge(im, t_now - float(nudge_at))
+                    if show_bug:
+                        im = wtb_brand.draw_channel_bug(im, accent, channel_name)
                     if burn_captions:
                         im = wtb_brand.draw_long_captions(im, chunks, t_now)
                 elif use_v107:
