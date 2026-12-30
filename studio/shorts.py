@@ -239,7 +239,7 @@ def render_dedicated_short(short_beats, dossier, audio_by_id, out_mp4, cfg, styl
                         ev_im = short_stills[s_idx]
 
                     if use_geonews and beat.get("is_cta"):
-                        full_story_geo_txt = f"{(dossier.get('topic') if isinstance(dossier, dict) else '') or ''} {story_title} " + " ".join(str(b.get("narration") or "") for b in beats)
+                        full_story_geo_txt = f"{(dossier.get('topic') if isinstance(dossier, dict) else '') or ''} {story_title} " + " ".join(str(b.get("narration") or "") for b in short_beats)
                         cta_places = v120.detect_places_from_text(full_story_geo_txt, max_places=2, allow_fallback=True)
                         im = v120.render_3d_globe_frame(w, h, cta_places, t_local, dur=dur, cold_open=True, vehicle="none", supersample=ss_factor)
                         im = v120.draw_globe_cta_overlay(im, t_local, dur=dur)
