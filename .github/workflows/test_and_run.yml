@@ -1,4 +1,4 @@
-name: WTB Studio V128 (Global 10-12m Deep Dive + Zero-Logo Real Media + 8-Mode 3D Cinema)
+name: WTB Studio V132 (Global 10-12m Deep Dive + 11-Mode 3D Cinema + Zero-Crash Hardening)
 
 on:
   workflow_dispatch:
@@ -70,6 +70,13 @@ jobs:
           sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources
           timeout 90 sudo -E apt-get update -qq || true
           timeout 150 sudo -E apt-get install -y -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" --no-install-recommends ffmpeg fonts-dejavu-core fonts-inter libcairo2-dev pkg-config espeak-ng libsndfile1 || true
+          if ! command -v ffprobe >/dev/null 2>&1 || ! command -v ffmpeg >/dev/null 2>&1; then
+            echo "ffprobe/ffmpeg missing after initial apt-get; retrying..."
+            sudo -E apt-get update -qq
+            sudo -E apt-get install -y --fix-missing -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version | head -n 1
+          ffprobe -version | head -n 1
           python3 -m pip install --prefer-binary --no-cache-dir -r requirements.txt
           python3 -m pip install --prefer-binary --no-cache-dir -U yt-dlp
           python3 -m pip install --prefer-binary --no-cache-dir kokoro-onnx || true
