@@ -8,7 +8,7 @@
   "height": 1080,
   "fps": 60,
   "crf": 14,
-  "preset": "slower",
+  "preset": "slow",
   "run_minutes": 315,
   "max_ai_calls": 360,
   "max_tts_characters": 45000,
@@ -37,7 +37,7 @@
   "sfx_volume": 0.9,
   "max_vision_checks": 80,
   "legacy_gate_hacks": false,
-  "supersample": 1.5,
+  "supersample": 1.25,
   "shorts_theme": "v120_geonews",
   "cinema_master": true,
   "motion_blur": true
