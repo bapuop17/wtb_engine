@@ -822,9 +822,19 @@ def _vignette_mask(w: int, h: int) -> Image.Image:
 
 
 def apply_cinema_grade(im: Image.Image) -> Image.Image:
-    """Applies subtle theatrical vignette to unify all 3D documentary frames."""
-    w, h = im.size
-    return Image.alpha_composite(im.convert("RGBA"), _vignette_mask(w, h)).convert("RGB")
+    """V134 Filmic 30fps Cinema Grade: subtle highlight bloom/halation, micro-contrast, rich color depth, and theatrical vignette."""
+    from PIL import ImageChops, ImageEnhance
+    rgb = im.convert("RGB")
+    w, h = rgb.size
+    # Soft 1/4-res optical highlight bloom (gives 3D arcs, radar sweeps & red stats an After Effects cinema glow)
+    small = rgb.resize((max(16, w // 4), max(16, h // 4)), Image.Resampling.BILINEAR)
+    bright = small.point(lambda p: max(0, (p - 175) * 2))
+    glow = bright.filter(ImageFilter.GaussianBlur(radius=6)).resize((w, h), Image.Resampling.BILINEAR)
+    rgb = ImageChops.screen(rgb, ImageEnhance.Brightness(glow).enhance(0.28))
+    rgb = ImageEnhance.Contrast(rgb).enhance(1.06)
+    rgb = ImageEnhance.Color(rgb).enhance(1.07)
+    rgb = ImageEnhance.Sharpness(rgb).enhance(1.10)
+    return Image.alpha_composite(rgb.convert("RGBA"), _vignette_mask(w, h)).convert("RGB")
 
 
 def _ortho_project(lat: float, lon: float, lat0: float, lon0: float, cx: float, cy: float, radius: float):
@@ -1975,7 +1985,11 @@ def draw_glass_pip_card(im: Image.Image, evidence_im: Image.Image, label: str = 
 
 
 def draw_red_impact_stat(im: Image.Image, number_str: str, subtitle: str = "", kicker: str = "", has_pip: bool = False, t_since_appear: float = 1.0) -> Image.Image:
-    if not number_str:
+    if isinstance(number_str, dict):
+        if not subtitle:
+            subtitle = str(number_str.get("label") or "")
+        number_str = str(number_str.get("display") or number_str.get("raw") or "")
+    if not number_str or str(number_str).strip().startswith("{"):
         return im
     w, h = im.size
     is_portrait = h > w

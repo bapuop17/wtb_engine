@@ -217,8 +217,9 @@ class Canvas:
         for fid in self.beat.get("fact_ids", []):
             if fid in self.facts:
                 for e in (self.facts.get(fid) or {}).get("evidence", []):
-                    if e["source_id"] not in source_ids:
-                        source_ids.append(e["source_id"])
+                    _sid = e.get("source_id") if isinstance(e, dict) else None
+                    if _sid and _sid not in source_ids:
+                        source_ids.append(_sid)
         label = {
             "chart": "DATA ANALYSIS",
             "stat_callout": "KEY FIGURES",
@@ -1157,7 +1158,10 @@ def render_beat(beat, dossier, audio, out, cfg, portrait=False):
                         im = _v120.draw_glass_pip_card(im, v129_pip_im, label=_hl_lbl, t=t_now)
                     # Spring pop-in red impact stat when a verified figure is spoken
                     if v129_fig and t_now >= 0.45:
-                        im = _v120.draw_red_impact_stat(im, v129_fig, subtitle=_hl_lbl[:28], kicker=str(beat.get("chapter") or "").upper()[:24], has_pip=(v129_pip_im is not None), t_since_appear=t_now - 0.45)
+                        _fig_str = str(v129_fig.get("display") or v129_fig.get("raw") or "") if isinstance(v129_fig, dict) else str(v129_fig or "")
+                        _fig_sub = str((v129_fig.get("label") if isinstance(v129_fig, dict) else "") or _hl_lbl)[:28]
+                        if _fig_str:
+                            im = _v120.draw_red_impact_stat(im, _fig_str, subtitle=_fig_sub, kicker=str(beat.get("chapter") or "").upper()[:24], has_pip=(v129_pip_im is not None), t_since_appear=t_now - 0.45)
                     im = _v120.apply_cinema_grade(im)
                     if nudge_at is not None:
                         im = wtb_brand.draw_subscribe_nudge(im, t_now - float(nudge_at))
