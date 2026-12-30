@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-29T06:00:01.530850+00:00",
-  "last_upload_epoch": 1798524001,
+  "updated_at": "2026-12-30T17:57:57.789484+00:00",
+  "last_upload_epoch": 1798653477,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9428,6 +9428,12 @@
       "title": "AI Chip Export Rules: What It Means for Your Phone",
       "topic": "Trump refuses to sign tougher AI export control bill — but will let it become law",
       "published_at": "2026-12-29T06:00:01.530850+00:00"
+    },
+    {
+      "video_id": "bJaULWfpTjU",
+      "title": "Eight Years Gone: The Stat That Forced a Recall",
+      "topic": "Bosisto joins squad for Perth clash at Optus Stadium",
+      "published_at": "2026-12-30T17:57:57.789484+00:00"
     }
   ]
 }

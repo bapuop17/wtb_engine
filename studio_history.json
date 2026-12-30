@@ -356,6 +356,13 @@
       "title": "AI Chip Export Rules: What It Means for Your Phone",
       "style": "think_school",
       "utc": "2026-12-29T06:00:01.527580+00:00"
+    },
+    {
+      "topic": "Bosisto joins squad for Perth clash at Optus Stadium",
+      "long_id": "bJaULWfpTjU",
+      "title": "Eight Years Gone: The Stat That Forced a Recall",
+      "style": "think_school",
+      "utc": "2026-12-30T17:57:57.788106+00:00"
     }
   ],
   "uploads": {
@@ -958,6 +965,18 @@
       "video_id": "x7PvbbxOB0A",
       "title": "AI Chip Export Rules: What It Means for Your Phone #Shorts",
       "uploaded_utc": "2026-12-29T06:00:04.999256+00:00"
+    },
+    "9d54a230d6f8d406f842-long": {
+      "status": "uploaded",
+      "video_id": "bJaULWfpTjU",
+      "title": "Eight Years Gone: The Stat That Forced a Recall",
+      "uploaded_utc": "2026-12-30T17:57:52.135821+00:00"
+    },
+    "9d54a230d6f8d406f842-short": {
+      "status": "uploaded",
+      "video_id": "SGCN_7eg7SQ",
+      "title": "Eight Years Gone: The Stat That Forced a Recall #Shorts",
+      "uploaded_utc": "2026-12-30T17:58:01.701358+00:00"
     }
   },
   "legacy_titles": [
@@ -1047,9 +1066,11 @@
     "Why Nvidia's China Strategy Angers US Lawmakers",
     "Why Scientists Are Shocked by the 2027 Heat Record",
     "1.7M Passports Stolen: The Changi Breach No One Explained",
-    "Why Ukraine Just Seized a Russian Ship in the Arctic"
+    "Why Ukraine Just Seized a Russian Ship in the Arctic",
+    "AI Chip Export Rules: What It Means for Your Phone"
   ],
   "playlists": {
-    "Global AI, Big Tech & Cyber Investigations | World Talk Brief": "PLZ5T0JBY0FaU"
+    "Global AI, Big Tech & Cyber Investigations | World Talk Brief": "PLZ5T0JBY0FaU",
+    "Trending Global Stories Explained | World Talk Brief": "PLPm4BTZsJo5U"
   }
 }
