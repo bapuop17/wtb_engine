@@ -1,4 +1,4 @@
-name: WTB Studio V132 (Global 10-12m Deep Dive + 11-Mode 3D Cinema + Zero-Crash Hardening)
+name: WTB Studio V135 (30fps 4K-Supersampled Cinema + Zero-Crash AI + Auto-Short)
 
 on:
   workflow_dispatch:
