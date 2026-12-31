@@ -370,6 +370,13 @@
       "title": "12 Leaders Back US Strike on Havana Despite Doubts",
       "style": "bbc_dispatch",
       "utc": "2026-12-31T02:47:37.709824+00:00"
+    },
+    {
+      "topic": "The moon and sun team up for another banner year of space spectaculars in 2027",
+      "long_id": "3H-MXBAggQA",
+      "title": "The Billion-Dollar Race for Moon Water",
+      "style": "abhi_niyu",
+      "utc": "2026-12-31T08:08:17.075689+00:00"
     }
   ],
   "uploads": {
@@ -996,6 +1003,18 @@
       "video_id": "BYlB3Szfpf8",
       "title": "12 Leaders Back US Strike on Havana Despite Doubts #Shorts",
       "uploaded_utc": "2026-12-31T02:47:40.704672+00:00"
+    },
+    "42abe31a730165245b87-long": {
+      "status": "uploaded",
+      "video_id": "3H-MXBAggQA",
+      "title": "The Billion-Dollar Race for Moon Water",
+      "uploaded_utc": "2026-12-31T08:08:11.375163+00:00"
+    },
+    "42abe31a730165245b87-short": {
+      "status": "uploaded",
+      "video_id": "MhqGxqC1K9Y",
+      "title": "The Billion-Dollar Race for Moon Water #Shorts",
+      "uploaded_utc": "2026-12-31T08:08:22.550781+00:00"
     }
   },
   "legacy_titles": [
@@ -1087,11 +1106,13 @@
     "1.7M Passports Stolen: The Changi Breach No One Explained",
     "Why Ukraine Just Seized a Russian Ship in the Arctic",
     "AI Chip Export Rules: What It Means for Your Phone",
-    "Eight Years Gone: The Stat That Forced a Recall"
+    "Eight Years Gone: The Stat That Forced a Recall",
+    "12 Leaders Back US Strike on Havana Despite Doubts"
   ],
   "playlists": {
     "Global AI, Big Tech & Cyber Investigations | World Talk Brief": "PLZ5T0JBY0FaU",
     "Trending Global Stories Explained | World Talk Brief": "PLPm4BTZsJo5U",
-    "World Geopolitics & Global Power | World Talk Brief": "PLChrNYe7PeIg"
+    "World Geopolitics & Global Power | World Talk Brief": "PLChrNYe7PeIg",
+    "Science, Space & Future Breakthroughs | World Talk Brief": "PLDOaPNK-MSoc"
   }
 }
