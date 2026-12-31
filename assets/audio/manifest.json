@@ -1,0 +1,164 @@
+{
+  "license": "CC0 1.0 Universal (Public Domain \u2014 Zero Copyright, Safe for YouTube Monetization)",
+  "source": "https://github.com/soundza/soundkit",
+  "sfx": {
+    "whoosh_main": {
+      "file": "sfx/whoosh_main.mp3",
+      "slug": "air-whoosh",
+      "duration_sec": 0.74,
+      "source": "embedded"
+    },
+    "whoosh_big": {
+      "file": "sfx/whoosh_big.mp3",
+      "slug": "big-whoosh-swipe",
+      "duration_sec": 3.0,
+      "source": "embedded"
+    },
+    "whoosh_fast": {
+      "file": "sfx/whoosh_fast.mp3",
+      "slug": "quick-air-whoosh",
+      "duration_sec": 0.36,
+      "source": "embedded"
+    },
+    "impact_boom": {
+      "file": "sfx/impact_boom.mp3",
+      "slug": "cinematic-sub-drop",
+      "duration_sec": 6.02,
+      "source": "embedded"
+    },
+    "impact_deep": {
+      "file": "sfx/impact_deep.mp3",
+      "slug": "deep-sub-drop",
+      "duration_sec": 1.03,
+      "source": "embedded"
+    },
+    "braam": {
+      "file": "sfx/braam.mp3",
+      "slug": "cinematic-braam",
+      "duration_sec": 2.33,
+      "source": "embedded"
+    },
+    "riser_tension": {
+      "file": "sfx/riser_tension.mp3",
+      "slug": "cinematic-tension-riser",
+      "duration_sec": 1.51,
+      "source": "embedded"
+    },
+    "riser_strings": {
+      "file": "sfx/riser_strings.mp3",
+      "slug": "cinematic-strings-riser",
+      "duration_sec": 5.57,
+      "source": "embedded"
+    },
+    "riser_fast": {
+      "file": "sfx/riser_fast.mp3",
+      "slug": "accelerating-cinematic-riser",
+      "duration_sec": 1.94,
+      "source": "embedded"
+    },
+    "camera_click": {
+      "file": "sfx/camera_click.mp3",
+      "slug": "olympus-camera-shutter-click",
+      "duration_sec": 1.22,
+      "source": "embedded"
+    },
+    "camera_snap": {
+      "file": "sfx/camera_snap.mp3",
+      "slug": "camera-shutter-snap",
+      "duration_sec": 0.31,
+      "source": "embedded"
+    },
+    "paper_flip": {
+      "file": "sfx/paper_flip.mp3",
+      "slug": "book-page-flip",
+      "duration_sec": 1.1,
+      "source": "embedded"
+    },
+    "paper_rustle": {
+      "file": "sfx/paper_rustle.mp3",
+      "slug": "paper-3",
+      "duration_sec": 0.58,
+      "source": "embedded"
+    },
+    "paper_tear": {
+      "file": "sfx/paper_tear.mp3",
+      "slug": "paper-tear-8",
+      "duration_sec": 0.48,
+      "source": "embedded"
+    },
+    "marker_swipe": {
+      "file": "sfx/marker_swipe.mp3",
+      "slug": "fast-cloth-swish",
+      "duration_sec": 0.26,
+      "source": "embedded"
+    },
+    "teletype_tick": {
+      "file": "sfx/teletype_tick.mp3",
+      "slug": "mechanical-keyboard-keystroke",
+      "duration_sec": 0.43,
+      "source": "embedded"
+    },
+    "typewriter_ding": {
+      "file": "sfx/typewriter_ding.mp3",
+      "slug": "typewriter-ding",
+      "duration_sec": 1.08,
+      "source": "embedded"
+    },
+    "data_tick": {
+      "file": "sfx/data_tick.mp3",
+      "slug": "tick-1",
+      "duration_sec": 0.07,
+      "source": "download_url"
+    },
+    "radar_ping": {
+      "file": "sfx/radar_ping.mp3",
+      "slug": "high-chime-notification",
+      "duration_sec": 0.36,
+      "source": "embedded"
+    },
+    "glitch": {
+      "file": "sfx/glitch.mp3",
+      "slug": "digital-glitch-transition",
+      "duration_sec": 0.38,
+      "source": "embedded"
+    }
+  },
+  "bgm": {
+    "conflict_dark": {
+      "file": "bgm/conflict_dark.mp3",
+      "slug": "cinematic-synth-pad",
+      "duration_sec": 54.7,
+      "source": "download_url"
+    },
+    "investigation_pulse": {
+      "file": "bgm/investigation_pulse.mp3",
+      "slug": "now-thats-automation",
+      "duration_sec": 72.48,
+      "source": "download_url"
+    },
+    "history_piano": {
+      "file": "bgm/history_piano.mp3",
+      "slug": "emotional-piano",
+      "duration_sec": 76.82,
+      "source": "download_url"
+    },
+    "briefing_arp": {
+      "file": "bgm/briefing_arp.mp3",
+      "slug": "ambient-arp-pad",
+      "duration_sec": 26.71,
+      "source": "download_url"
+    },
+    "story_ambient": {
+      "file": "bgm/story_ambient.mp3",
+      "slug": "where-was-i",
+      "duration_sec": 68.26,
+      "source": "download_url"
+    },
+    "shorts_dramatic": {
+      "file": "bgm/shorts_dramatic.mp3",
+      "slug": "cyberpunk-moonlight-sonata",
+      "duration_sec": 116.78,
+      "source": "download_url"
+    }
+  }
+}

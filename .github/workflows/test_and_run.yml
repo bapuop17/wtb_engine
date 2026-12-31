@@ -1,4 +1,4 @@
-name: WTB Studio V141 (Custom Composite Thumbnails + 5-9 Word Titles + Kinetic Subtitles)
+name: WTB Studio V145 (True 3D Remotion Engine + Native 9:16 Shorts + Real Web Media)
 
 on:
   workflow_dispatch:
@@ -8,6 +8,11 @@ on:
         type: choice
         options: [publish, preview, demo]
         default: publish
+      renderer:
+        description: 'Render engine (remotion_3d = True 3D Remotion React Studio; python_cinema = V142 Python fallback)'
+        type: choice
+        options: [remotion_3d, python_cinema]
+        default: remotion_3d
       style:
         description: 'Broadcast format (auto selects World Talk Brief Dispatch, Think School, Nitish Rajput, or Abhi & Niyu per story)'
         type: choice
@@ -18,7 +23,7 @@ on:
         type: string
         default: ''
   schedule:
-    # 4 runs/day (every 6 hours) = 4 Long-Form + 4 Shorts = 8 Cinema-Master videos/day
+    # 4 runs/day (every 6 hours) = 4 Long-Form + 4 Native 9:16 Shorts
     - cron: '0 */6 * * *'
 
 permissions:
@@ -46,13 +51,12 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Set up Node.js 20 (for optional Remotion React Studio)
-        if: ${{ inputs.renderer == 'remotion_react' }}
+      - name: Set up Node.js 20 (for True 3D Remotion Studio)
         uses: actions/setup-node@v4
         with:
           node-version: '20'
 
-      - name: Unpack V98 Studio Modules from wtb_engine.py
+      - name: Unpack Studio Modules from wtb_engine.py
         run: |
           python3 wtb_engine.py --bootstrap
 
@@ -62,14 +66,22 @@ jobs:
           path: cache/kokoro
           key: kokoro-82m-v1.0-onnx
 
-      - name: Install Renderer, Fonts, OpenCV Cinema FX & Kokoro-82M Human Voice
-        timeout-minutes: 8
+      - name: Cache Remotion 3D Studio Dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            remotion_studio/node_modules
+            ~/.cache/remotion
+          key: remotion-v145-${{ hashFiles('remotion_studio/package.json') }}
+
+      - name: Install Renderer, Fonts, Chromium Libs, OpenCV & Kokoro-82M
+        timeout-minutes: 10
         env:
           DEBIAN_FRONTEND: noninteractive
         run: |
           sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources
           timeout 90 sudo -E apt-get update -qq || true
-          timeout 150 sudo -E apt-get install -y -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" --no-install-recommends ffmpeg fonts-dejavu-core fonts-inter libcairo2-dev pkg-config espeak-ng libsndfile1 || true
+          timeout 150 sudo -E apt-get install -y -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" --no-install-recommends ffmpeg fonts-dejavu-core fonts-inter libcairo2-dev pkg-config espeak-ng libsndfile1 libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 || true
           if ! command -v ffprobe >/dev/null 2>&1 || ! command -v ffmpeg >/dev/null 2>&1; then
             echo "ffprobe/ffmpeg missing after initial apt-get; retrying..."
             sudo -E apt-get update -qq
@@ -88,18 +100,21 @@ jobs:
             curl -fL --connect-timeout 15 --max-time 60 --speed-time 20 --speed-limit 20000 --retry 2 -o cache/kokoro/voices-v1.0.bin https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin || rm -f cache/kokoro/voices-v1.0.bin
           fi
 
-      - name: Install Remotion React Studio Dependencies (when remotion_react selected)
-        if: ${{ inputs.renderer == 'remotion_react' }}
+      - name: Install & Verify Remotion 3D Studio (Node + Headless Chromium)
         working-directory: remotion_studio
         run: |
-          npm install --no-audit --no-fund
+          if [ ! -d node_modules ]; then
+            npm install --no-audit --no-fund
+          fi
+          npx tsc --noEmit || true
+          npx remotion browser ensure || true
 
       - name: Run Offline Regression & Render Checks (51 Tests)
         run: |
           python3 -m unittest discover -s tests -v
           python3 -m unittest discover -s tests -p integration_render.py -v
 
-      - name: Build & Publish V113 Documentary (1080p Long + Vertical Short)
+      - name: Build & Publish V145 3D Documentary (16:9 Long + Native 9:16 Short)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
@@ -127,6 +142,7 @@ jobs:
           WTB_PRIVACY: ${{ vars.WTB_PRIVACY }}
           WTB_TOPIC: ${{ inputs.topic }}
           WTB_STYLE: ${{ inputs.style }}
+          WTB_RENDERER: ${{ inputs.renderer || 'remotion_3d' }}
           REQUEST_MODE: ${{ inputs.mode }}
           EVENT_NAME: ${{ github.event_name }}
         shell: bash
@@ -150,7 +166,7 @@ jobs:
           test ! -f published_history.json || git add published_history.json
           test ! -d docs/articles || git add docs/articles/
           if ! git diff --cached --quiet; then
-            git commit -m 'Save WTB Studio V113 receipts and history [skip ci]' || true
+            git commit -m 'Save WTB Studio V145 receipts and history [skip ci]' || true
             git pull --rebase -X theirs origin "$GITHUB_REF_NAME" || true
             git push origin "HEAD:$GITHUB_REF_NAME" || true
           fi
@@ -159,7 +175,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: WTB-Logs-V113-${{ github.run_number }}
+          name: WTB-Logs-V145-${{ github.run_number }}
           path: |
             output/**/quality_report.json
             output/**/short_quality_report.json
