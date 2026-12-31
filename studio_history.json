@@ -349,34 +349,6 @@
       "title": "Why Ukraine Just Seized a Russian Ship in the Arctic",
       "style": "think_school",
       "utc": "2026-12-13T21:28:24.268132+00:00"
-    },
-    {
-      "topic": "Trump refuses to sign tougher AI export control bill — but will let it become law",
-      "long_id": "FGoMGjeosOE",
-      "title": "AI Chip Export Rules: What It Means for Your Phone",
-      "style": "think_school",
-      "utc": "2026-12-29T06:00:01.527580+00:00"
-    },
-    {
-      "topic": "Bosisto joins squad for Perth clash at Optus Stadium",
-      "long_id": "bJaULWfpTjU",
-      "title": "Eight Years Gone: The Stat That Forced a Recall",
-      "style": "think_school",
-      "utc": "2026-12-30T17:57:57.788106+00:00"
-    },
-    {
-      "topic": "Trump promises a 'free Cuba' at meeting of Latin American allies",
-      "long_id": "ZNXiQIIiSbQ",
-      "title": "12 Leaders Back US Strike on Havana Despite Doubts",
-      "style": "bbc_dispatch",
-      "utc": "2026-12-31T02:47:37.709824+00:00"
-    },
-    {
-      "topic": "The moon and sun team up for another banner year of space spectaculars in 2027",
-      "long_id": "3H-MXBAggQA",
-      "title": "The Billion-Dollar Race for Moon Water",
-      "style": "abhi_niyu",
-      "utc": "2026-12-31T08:08:17.075689+00:00"
     }
   ],
   "uploads": {
@@ -967,54 +939,6 @@
       "video_id": "bttXILjmNuY",
       "title": "Why Ukraine Just Seized a Russian Ship in the Arctic #Shorts",
       "uploaded_utc": "2026-12-13T21:28:27.162944+00:00"
-    },
-    "1c9e6c46d0f6c83f0463-long": {
-      "status": "uploaded",
-      "video_id": "FGoMGjeosOE",
-      "title": "AI Chip Export Rules: What It Means for Your Phone",
-      "uploaded_utc": "2026-12-29T05:59:56.933973+00:00"
-    },
-    "1c9e6c46d0f6c83f0463-short": {
-      "status": "uploaded",
-      "video_id": "x7PvbbxOB0A",
-      "title": "AI Chip Export Rules: What It Means for Your Phone #Shorts",
-      "uploaded_utc": "2026-12-29T06:00:04.999256+00:00"
-    },
-    "9d54a230d6f8d406f842-long": {
-      "status": "uploaded",
-      "video_id": "bJaULWfpTjU",
-      "title": "Eight Years Gone: The Stat That Forced a Recall",
-      "uploaded_utc": "2026-12-30T17:57:52.135821+00:00"
-    },
-    "9d54a230d6f8d406f842-short": {
-      "status": "uploaded",
-      "video_id": "SGCN_7eg7SQ",
-      "title": "Eight Years Gone: The Stat That Forced a Recall #Shorts",
-      "uploaded_utc": "2026-12-30T17:58:01.701358+00:00"
-    },
-    "7949bc35349af51fc494-long": {
-      "status": "uploaded",
-      "video_id": "ZNXiQIIiSbQ",
-      "title": "12 Leaders Back US Strike on Havana Despite Doubts",
-      "uploaded_utc": "2026-12-31T02:47:33.174450+00:00"
-    },
-    "7949bc35349af51fc494-short": {
-      "status": "uploaded",
-      "video_id": "BYlB3Szfpf8",
-      "title": "12 Leaders Back US Strike on Havana Despite Doubts #Shorts",
-      "uploaded_utc": "2026-12-31T02:47:40.704672+00:00"
-    },
-    "42abe31a730165245b87-long": {
-      "status": "uploaded",
-      "video_id": "3H-MXBAggQA",
-      "title": "The Billion-Dollar Race for Moon Water",
-      "uploaded_utc": "2026-12-31T08:08:11.375163+00:00"
-    },
-    "42abe31a730165245b87-short": {
-      "status": "uploaded",
-      "video_id": "MhqGxqC1K9Y",
-      "title": "The Billion-Dollar Race for Moon Water #Shorts",
-      "uploaded_utc": "2026-12-31T08:08:22.550781+00:00"
     }
   },
   "legacy_titles": [
@@ -1103,16 +1027,6 @@
     "Nairobi's Water Clock Is Ticking Down",
     "Why Nvidia's China Strategy Angers US Lawmakers",
     "Why Scientists Are Shocked by the 2027 Heat Record",
-    "1.7M Passports Stolen: The Changi Breach No One Explained",
-    "Why Ukraine Just Seized a Russian Ship in the Arctic",
-    "AI Chip Export Rules: What It Means for Your Phone",
-    "Eight Years Gone: The Stat That Forced a Recall",
-    "12 Leaders Back US Strike on Havana Despite Doubts"
-  ],
-  "playlists": {
-    "Global AI, Big Tech & Cyber Investigations | World Talk Brief": "PLZ5T0JBY0FaU",
-    "Trending Global Stories Explained | World Talk Brief": "PLPm4BTZsJo5U",
-    "World Geopolitics & Global Power | World Talk Brief": "PLChrNYe7PeIg",
-    "Science, Space & Future Breakthroughs | World Talk Brief": "PLDOaPNK-MSoc"
-  }
+    "1.7M Passports Stolen: The Changi Breach No One Explained"
+  ]
 }

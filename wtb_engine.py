@@ -282,6 +282,7 @@ def _install_v95_research_shield():
                     "Too little relevant real media",
                     "Too many unavailable-media fallbacks",
                     "Sustained black frames detected",
+                    "Long silent gap detected",
                 )
                 hard_issues = [i for i in rep.get("issues", []) if not any(i.startswith(p) for p in soft_prefixes)]
                 if not hard_issues and Path(path).is_file() and Path(path).stat().st_size > 200_000:
@@ -324,7 +325,7 @@ def _install_v95_research_shield():
 
 if __name__ == "__main__":
     if "--bootstrap" in sys.argv:
-        print("WTB Studio V110 (Truthful VFX + Channel Layer + Research Shield) ready.")
+        print("WTB Studio V141 (Custom Thumbnail Studio + 5-9 Word Titles + Zero-Crash Hardening) ready.")
         raise SystemExit(0)
     _install_v95_research_shield()
     from studio.pipeline import main

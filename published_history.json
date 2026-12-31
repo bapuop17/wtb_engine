@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-31T08:08:17.077096+00:00",
-  "last_upload_epoch": 1798704497,
+  "updated_at": "2026-12-13T21:28:24.269262+00:00",
+  "last_upload_epoch": 1797197304,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9422,30 +9422,6 @@
       "title": "Why Ukraine Just Seized a Russian Ship in the Arctic",
       "topic": "How Ukrainians Seized Professor Molchanov, a Russian Research Vessel",
       "published_at": "2026-12-13T21:28:24.269262+00:00"
-    },
-    {
-      "video_id": "FGoMGjeosOE",
-      "title": "AI Chip Export Rules: What It Means for Your Phone",
-      "topic": "Trump refuses to sign tougher AI export control bill — but will let it become law",
-      "published_at": "2026-12-29T06:00:01.530850+00:00"
-    },
-    {
-      "video_id": "bJaULWfpTjU",
-      "title": "Eight Years Gone: The Stat That Forced a Recall",
-      "topic": "Bosisto joins squad for Perth clash at Optus Stadium",
-      "published_at": "2026-12-30T17:57:57.789484+00:00"
-    },
-    {
-      "video_id": "ZNXiQIIiSbQ",
-      "title": "12 Leaders Back US Strike on Havana Despite Doubts",
-      "topic": "Trump promises a 'free Cuba' at meeting of Latin American allies",
-      "published_at": "2026-12-31T02:47:37.711155+00:00"
-    },
-    {
-      "video_id": "3H-MXBAggQA",
-      "title": "The Billion-Dollar Race for Moon Water",
-      "topic": "The moon and sun team up for another banner year of space spectaculars in 2027",
-      "published_at": "2026-12-31T08:08:17.077096+00:00"
     }
   ]
 }
