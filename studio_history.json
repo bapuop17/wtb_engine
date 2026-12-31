@@ -363,6 +363,13 @@
       "title": "Eight Years Gone: The Stat That Forced a Recall",
       "style": "think_school",
       "utc": "2026-12-30T17:57:57.788106+00:00"
+    },
+    {
+      "topic": "Trump promises a 'free Cuba' at meeting of Latin American allies",
+      "long_id": "ZNXiQIIiSbQ",
+      "title": "12 Leaders Back US Strike on Havana Despite Doubts",
+      "style": "bbc_dispatch",
+      "utc": "2026-12-31T02:47:37.709824+00:00"
     }
   ],
   "uploads": {
@@ -977,6 +984,18 @@
       "video_id": "SGCN_7eg7SQ",
       "title": "Eight Years Gone: The Stat That Forced a Recall #Shorts",
       "uploaded_utc": "2026-12-30T17:58:01.701358+00:00"
+    },
+    "7949bc35349af51fc494-long": {
+      "status": "uploaded",
+      "video_id": "ZNXiQIIiSbQ",
+      "title": "12 Leaders Back US Strike on Havana Despite Doubts",
+      "uploaded_utc": "2026-12-31T02:47:33.174450+00:00"
+    },
+    "7949bc35349af51fc494-short": {
+      "status": "uploaded",
+      "video_id": "BYlB3Szfpf8",
+      "title": "12 Leaders Back US Strike on Havana Despite Doubts #Shorts",
+      "uploaded_utc": "2026-12-31T02:47:40.704672+00:00"
     }
   },
   "legacy_titles": [
@@ -1067,10 +1086,12 @@
     "Why Scientists Are Shocked by the 2027 Heat Record",
     "1.7M Passports Stolen: The Changi Breach No One Explained",
     "Why Ukraine Just Seized a Russian Ship in the Arctic",
-    "AI Chip Export Rules: What It Means for Your Phone"
+    "AI Chip Export Rules: What It Means for Your Phone",
+    "Eight Years Gone: The Stat That Forced a Recall"
   ],
   "playlists": {
     "Global AI, Big Tech & Cyber Investigations | World Talk Brief": "PLZ5T0JBY0FaU",
-    "Trending Global Stories Explained | World Talk Brief": "PLPm4BTZsJo5U"
+    "Trending Global Stories Explained | World Talk Brief": "PLPm4BTZsJo5U",
+    "World Geopolitics & Global Power | World Talk Brief": "PLChrNYe7PeIg"
   }
 }

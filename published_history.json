@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-30T17:57:57.789484+00:00",
-  "last_upload_epoch": 1798653477,
+  "updated_at": "2026-12-31T02:47:37.711155+00:00",
+  "last_upload_epoch": 1798685257,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9434,6 +9434,12 @@
       "title": "Eight Years Gone: The Stat That Forced a Recall",
       "topic": "Bosisto joins squad for Perth clash at Optus Stadium",
       "published_at": "2026-12-30T17:57:57.789484+00:00"
+    },
+    {
+      "video_id": "ZNXiQIIiSbQ",
+      "title": "12 Leaders Back US Strike on Havana Despite Doubts",
+      "topic": "Trump promises a 'free Cuba' at meeting of Latin American allies",
+      "published_at": "2026-12-31T02:47:37.711155+00:00"
     }
   ]
 }
