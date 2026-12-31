@@ -18,7 +18,7 @@ JUNK_MEDIA_TERMS = (
     "starz", "hulu", "trailer", "dvd", "blu-ray", "clipart", "clip art", "cartoon",
     "infographic", "diagram", "vector", "worksheet", "illustration", "meme", "wallpaper",
     "stock vector", "icon ", "logo ", "50 cent", "cast ", "actors",
-    "instagram", "royanews", "tiktok", "facebook", "reel", "quote card", "social media",
+    "instagram", "royanews", "tiktok", "facebook", "reel", "quote card", "social media", "cgtn", "forbes", "breaking news", "live tv", "news chyron", "color palette", "shades of", "swatch", "hex color", "solid color", "roast turkey", "turkey dinner", "thanksgiving", "recipe", "food dish", "clipart", "silhouette", "vector wave",
 )
 
 BAD_IMG_DOMAINS = (
@@ -27,7 +27,7 @@ BAD_IMG_DOMAINS = (
     "stock.adobe.com", "pinimg.com", "tiktok.com", "facebook.com", "instagram.com",
     "ytimg.com", "img.youtube.com", "yt3.ggpht.com", "ndtvimg.com", "ndtv.com",
     "wionews.com", "timesnownews.com", "republicworld.com", "firstpost.com",
-    "indiatoday.in", "abplive.com", "zee5.com", "news18.com", "moneycontrol.com",
+    "indiatoday.in", "abplive.com", "zee5.com", "news18.com", "moneycontrol.com", "cgtn.com", "forbes.com", "forbesimg.com", "bbci.co.uk", "cnn.com", "foxnews.com", "aljazeera.com", "france24.com", "rt.com",
 )
 
 

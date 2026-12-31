@@ -92,10 +92,10 @@ def build(args):
                 beat["voice"] = {k: v for k, v in audio.items() if k not in {"path", "timings"}}
                 continue
             if kind in {"footage", "photo"}:
-                assets_found = media.find_multi(beat, count=3) if hasattr(media, "find_multi") else ([a] if (a := media.find(beat)) else [])
+                assets_found = media.find_multi(beat, count=4) if hasattr(media, "find_multi") else ([a] if (a := media.find(beat)) else [])
                 if not assets_found and kind == "footage":
                     beat["visual"]["kind"] = "photo"
-                    assets_found = media.find_multi(beat, count=3) if hasattr(media, "find_multi") else ([a] if (a := media.find(beat)) else [])
+                    assets_found = media.find_multi(beat, count=4) if hasattr(media, "find_multi") else ([a] if (a := media.find(beat)) else [])
                     if assets_found:
                         report["warnings"].append(beat["id"] + ": video unavailable; used multi-shot event photos")
                 if assets_found:

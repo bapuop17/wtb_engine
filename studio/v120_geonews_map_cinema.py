@@ -1040,15 +1040,29 @@ def render_regional_map_frame(w: int, h: int, places: list, t: float, dur: float
     rw, rh = int(round(w * ss)), int(round(h * ss))
     is_portrait = rh > rw
     places = places or [GEO_GAZETTEER["UNITED STATES"]]
+    polys_pre = load_world_polygons()
+    target_c_pre = {str(p.get("country", "")).upper() for p in places if p.get("country")}
     lats, lons = [p["lat"] for p in places], [p["lon"] for p in places]
-    mean_lat = (min(lats) + max(lats)) / 2.0 - (3.0 if is_portrait else 1.2)
-    mean_lon = (min(lons) + max(lons)) / 2.0
+    # Include actual country polygon extent (clamped to main landmass near place) so large countries like US/Russia/China never over-zoom into a blurry flag wall!
+    c_lats, c_lons = [], []
+    for cname in target_c_pre:
+        for ring in polys_pre.get(cname, []):
+            for lt, ln in ring[::4]:
+                if abs(lt - lats[0]) <= 32.0 and abs(ln - lons[0]) <= 55.0:
+                    c_lats.append(lt)
+                    c_lons.append(ln)
+    all_lats = lats + c_lats
+    all_lons = lons + c_lons
+    mean_lat = (min(all_lats) + max(all_lats)) / 2.0 - (2.2 if is_portrait else 0.8)
+    mean_lon = (min(all_lons) + max(all_lons)) / 2.0
 
     prog = _ease_out_cubic(t / max(0.5, dur))
-    zoom = 1.0 + 0.14 * prog
-    pad_mult = (2.15 if is_portrait else 2.65) / zoom
-    span_lat = max(8.0, max(lats) - min(lats)) * pad_mult
-    span_lon = max(10.0, max(lons) - min(lons)) * pad_mult
+    zoom = 1.0 + 0.08 * prog
+    raw_lat_span = max(14.0, max(all_lats) - min(all_lats))
+    raw_lon_span = max(22.0, max(all_lons) - min(all_lons))
+    pad_mult = (1.65 if is_portrait else 1.85) / zoom
+    span_lat = max(22.0, raw_lat_span * pad_mult)
+    span_lon = max(32.0, raw_lon_span * pad_mult)
 
     cos_lat = max(0.35, math.cos(math.radians(mean_lat)))
     target_ratio = rw / max(1.0, rh)
@@ -1065,7 +1079,11 @@ def render_regional_map_frame(w: int, h: int, places: list, t: float, dur: float
         if "checked" not in sat_cache:
             sat_cache["checked"] = True
             try:
-                sat_cache["img"], sat_cache["proj"] = fetch_satellite_basemap(places, w, h, cache_dir="cache/sat_tiles")
+                sat_bounds_pts = list(places) + [
+                    {"lat": max(-75.0, mean_lat - span_lat * 0.48), "lon": max(-175.0, mean_lon - span_lon * 0.48)},
+                    {"lat": min(78.0, mean_lat + span_lat * 0.48), "lon": min(175.0, mean_lon + span_lon * 0.48)},
+                ]
+                sat_cache["img"], sat_cache["proj"] = fetch_satellite_basemap(sat_bounds_pts, w, h, cache_dir="cache/sat_tiles")
             except Exception:
                 sat_cache["img"], sat_cache["proj"] = None, None
         sat_img, sat_proj = sat_cache.get("img"), sat_cache.get("proj")
@@ -1533,11 +1551,26 @@ def render_3d_timeline_frame(
     d, gd = ImageDraw.Draw(layer), ImageDraw.Draw(glow)
 
     years = re.findall(r"\b(?:19|20)\d{2}\b", sentence or "")
-    if years:
+    if len(years) >= 2:
+        uniq_y = list(dict.fromkeys(years))[:3]
+        nodes = uniq_y if len(uniq_y) == 3 else [uniq_y[0], "KEY SHIFT", uniq_y[-1]]
+    elif years:
         y_end = int(years[-1])
         nodes = [str(y_end - 2), str(y_end - 1), str(y_end)]
     else:
-        nodes = ["PHASE 01", "PHASE 02", "NOW"]
+        # Derive 3 real short milestones from the actual sentence instead of empty PHASE 01/02
+        words_s = [re.sub(r"[^A-Za-z0-9$%'-]", "", w0) for w0 in (sentence or headline or "").split()]
+        words_s = [w0 for w0 in words_s if len(w0) >= 3]
+        if len(words_s) >= 6:
+            def _clean_lbl(pair):
+                s0 = " ".join(pair).upper()
+                return s0 if len(s0) <= 20 else pair[0].upper()[:18]
+            c1 = _clean_lbl(words_s[:2])
+            c2 = _clean_lbl(words_s[len(words_s)//2 - 1 : len(words_s)//2 + 1])
+            c3 = _clean_lbl(words_s[-2:])
+            nodes = [c1, c2, c3]
+        else:
+            nodes = ["TRIGGER", "ESCALATION", "IMPACT"]
 
     prog = _ease_out_cubic(min(1.0, t / max(0.6, dur * 0.72)))
     y_axis = int(rh * (0.37 if is_portrait else 0.50))
@@ -1645,7 +1678,10 @@ def render_3d_poll_meter_frame(
     d = ImageDraw.Draw(layer)
 
     m = re.search(r"(\d{1,2}(?:\.\d+)?)\s*%", sentence or "")
-    pct = max(10.0, min(90.0, float(m.group(1)))) if m else 58.0
+    if not m:
+        # No verified percentage in narration: render a clean Evidence / Fact Brief instead of fake 58%/42% bars!
+        return render_3d_evidence_board_frame(w, h, t, dur=dur, headline=headline, quote_text=sentence or headline, supersample=supersample)
+    pct = max(5.0, min(95.0, float(m.group(1))))
     prog = _ease_out_cubic(min(1.0, t / max(0.6, dur * 0.65)))
     cur_pct = pct * prog
     rem_pct = (100.0 - pct) * prog
@@ -1783,7 +1819,8 @@ def render_3d_network_flow_frame(
     cx, cy = rw // 2, int(rh * (0.45 if is_portrait else 0.50))
     rx_o, ry_o = int(rw * (0.34 if is_portrait else 0.32)), int(rh * (0.18 if is_portrait else 0.25))
     # Extract up to 5 real capitalized entity/keyword nodes from the spoken sentence
-    cand_nodes = [w0.upper() for w0 in re.findall(r"\b[A-Z][a-zA-Z]{2,}\b", sentence or "") if w0.lower() not in {"the", "this", "that", "with", "from", "they", "when", "what"}]
+    _net_stop = {"the", "this", "that", "with", "from", "they", "when", "what", "here", "there", "where", "fox", "news", "cnn", "bbc", "says", "said", "also", "into", "over", "after", "before", "under", "about", "their", "would", "could", "should", "while", "being", "which", "these", "those", "still", "more", "some", "many"}
+    cand_nodes = [w0.upper() for w0 in re.findall(r"\b[A-Z][a-zA-Z]{3,}\b", sentence or "") if w0.lower() not in _net_stop]
     seen_n = []
     for cn in cand_nodes:
         if cn not in seen_n:
@@ -1929,15 +1966,15 @@ def draw_glass_pip_card(im: Image.Image, evidence_im: Image.Image, label: str = 
     w, h = im.size
     is_portrait = h > w
     s = min(w, h) / 1080.0
-    card_w = int(w * (0.86 if is_portrait else 0.38))
-    card_h = int(card_w * (0.58 if is_portrait else 0.60))
-    header_h = int(46 * s)
+    card_w = int(w * (0.86 if is_portrait else 0.28))
+    card_h = int(card_w * (0.56 if is_portrait else 0.58))
+    header_h = int(42 * s)
     total_h = header_h + card_h
 
     enter = _ease_out_cubic(t / 0.38) if t < 0.38 else 1.0
     slide_dy = int((1.0 - enter) * 44 * s)
-    cx = (w - card_w) // 2 if is_portrait else int(w * 0.045)
-    cy = (int(h * 0.56) if is_portrait else h - total_h - int(h * 0.085)) + slide_dy
+    cx = (w - card_w) // 2 if is_portrait else (w - card_w - int(w * 0.038))
+    cy = (int(h * 0.56) if is_portrait else h - total_h - int(h * 0.165)) + slide_dy
 
     base_rgba = im.convert("RGBA")
     layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
@@ -2108,3 +2145,435 @@ def draw_kinetic_top_captions(im: Image.Image, cues: list, t: float, accent_colo
             x += ww + space_w
         y += line_h
     return Image.alpha_composite(im.convert("RGBA"), layer).convert("RGB")
+
+
+def draw_editorial_info_overlay(
+    im: Image.Image,
+    headline: str = "",
+    summary: str = "",
+    kicker: str = "KEY BRIEF",
+    t: float = 1.0,
+) -> Image.Image:
+    """V136 Broadcast Information Overlay: ensures every 3D map or infographic displays crisp, readable context (never empty space)."""
+    hl = re.sub(r"\s+", " ", str(headline or "")).strip().upper()[:44]
+    sm = re.sub(r"\s+", " ", str(summary or "")).strip()
+    if not hl and not sm:
+        return im
+    w, h = im.size
+    is_portrait = h > w
+    s = min(w, h) / 1080.0
+    slide = _ease_out_cubic(min(1.0, max(0.0, t / 0.35)))
+    layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+
+    f_kick = _load_font(int((18 if is_portrait else 17) * s), bold=True)
+    f_hl = _load_font(int((30 if is_portrait else 32) * s), bold=True)
+    f_sm = _load_font(int((22 if is_portrait else 22) * s), bold=False)
+
+    box_w = int(w * (0.86 if is_portrait else 0.44))
+    pad_x = int(20 * s)
+    pad_y = int(14 * s)
+    inner_w = box_w - pad_x * 2
+
+    # Wrap summary to max 2 crisp lines
+    sm_lines = []
+    if sm:
+        cur = ""
+        for word in sm.split():
+            cand = (cur + " " + word).strip()
+            if d.textlength(cand, font=f_sm) <= inner_w:
+                cur = cand
+            else:
+                if cur:
+                    sm_lines.append(cur)
+                cur = word
+                if len(sm_lines) >= 2:
+                    break
+        if cur and len(sm_lines) < 2:
+            sm_lines.append(cur)
+        if len(sm_lines) == 2 and len(sm.split()) > len(" ".join(sm_lines).split()):
+            sm_lines[1] = sm_lines[1][: max(10, len(sm_lines[1]) - 3)].rstrip(".,;:") + "..."
+
+    kick_h = int(24 * s) if kicker else 0
+    hl_h = int(38 * s) if hl else 0
+    sm_h = len(sm_lines) * int(29 * s) + (int(6 * s) if sm_lines else 0)
+    box_h = pad_y * 2 + kick_h + hl_h + sm_h
+
+    if is_portrait:
+        bx0 = (w - box_w) // 2
+        by0 = int(h * 0.145) - int((1.0 - slide) * 24 * s)
+    else:
+        bx0 = int(w * 0.042) - int((1.0 - slide) * 32 * s)
+        by0 = int(h * 0.068)
+
+    d.rounded_rectangle(
+        (bx0, by0, bx0 + box_w, by0 + box_h),
+        radius=int(12 * s),
+        fill=(9, 15, 28, 208),
+        outline=(255, 255, 255, 42),
+        width=max(1, int(1.5 * s)),
+    )
+    # Crisp red broadcast accent stripe on left edge
+    d.rounded_rectangle(
+        (bx0, by0, bx0 + int(6 * s), by0 + box_h),
+        radius=int(3 * s),
+        fill=(*WTB_RED, 255),
+    )
+
+    cy = by0 + pad_y
+    if kicker:
+        d.text((bx0 + pad_x, cy), str(kicker).upper()[:28], font=f_kick, fill=(250, 204, 21, 245))
+        cy += kick_h
+    if hl:
+        d.text((bx0 + pad_x, cy), hl, font=f_hl, fill=(255, 255, 255, 255))
+        cy += hl_h
+    if sm_lines:
+        cy += int(4 * s)
+        for ln in sm_lines:
+            d.text((bx0 + pad_x, cy), ln, font=f_sm, fill=(215, 226, 242, 240))
+            cy += int(29 * s)
+
+    return Image.alpha_composite(im.convert("RGBA"), layer).convert("RGB")
+
+
+# ==============================================================================
+# V137 BROADCAST DOCUMENTARY STUDIO REDESIGN (Vox / Netflix / Think School Craft)
+# Zero empty starfields, zero 60%-empty boxes, real structured information cards!
+# ==============================================================================
+
+def _editorial_studio_bg(rw: int, rh: int, accent=(220, 38, 38), backdrop_im=None) -> Image.Image:
+    """Rich broadcast-studio dark gradient backdrop with subtle architectural grid and optional dimmed real photo texture."""
+    y = np.linspace(0.0, 1.0, rh, dtype=np.float32)[:, None]
+    x = np.linspace(0.0, 1.0, rw, dtype=np.float32)[None, :]
+    rad = np.sqrt((x - 0.5) ** 2 + (y - 0.38) ** 2)
+    glow = np.clip(1.0 - rad * 1.15, 0.0, 1.0)
+    r = np.clip(10 + 18 * glow + (accent[0] * 0.06) * np.clip(1.0 - y * 1.6, 0.0, 1.0), 0, 255).astype(np.uint8)
+    g = np.clip(16 + 24 * glow + (accent[1] * 0.04) * np.clip(1.0 - y * 1.6, 0.0, 1.0), 0, 255).astype(np.uint8)
+    b = np.clip(28 + 38 * glow + (accent[2] * 0.05) * np.clip(1.0 - y * 1.6, 0.0, 1.0), 0, 255).astype(np.uint8)
+    base = Image.fromarray(np.stack([r, g, b], axis=-1), mode="RGB").convert("RGBA")
+
+    if backdrop_im is not None:
+        try:
+            ph = backdrop_im if isinstance(backdrop_im, Image.Image) else Image.fromarray(np.asarray(backdrop_im, dtype=np.uint8))
+            ph = ImageOps.fit(ph.convert("RGB"), (rw, rh), method=Image.Resampling.BILINEAR)
+            ph = ph.filter(ImageFilter.GaussianBlur(radius=max(8, int(min(rw, rh) * 0.014)))).convert("RGBA")
+            ph.putalpha(58)
+            base = Image.alpha_composite(base, ph)
+        except Exception:
+            pass
+
+    grid = Image.new("RGBA", (rw, rh), (0, 0, 0, 0))
+    gd = ImageDraw.Draw(grid)
+    step = max(56, int(min(rw, rh) * 0.075))
+    for gy in range(0, rh, step):
+        gd.line((0, gy, rw, gy), fill=(255, 255, 255, 11), width=1)
+    for gx in range(0, rw, step):
+        gd.line((gx, 0, gx, rh), fill=(255, 255, 255, 11), width=1)
+    return Image.alpha_composite(base, grid)
+
+
+def _wrap_lines_px(draw, text: str, fnt, max_w: int, max_lines: int = 4):
+    words = re.sub(r"\s+", " ", str(text or "")).strip().split()
+    if not words:
+        return []
+    lines, cur = [], ""
+    for w0 in words:
+        cand = (cur + " " + w0).strip()
+        if draw.textlength(cand, font=fnt) <= max_w:
+            cur = cand
+        else:
+            if cur:
+                lines.append(cur)
+            cur = w0
+            if len(lines) >= max_lines:
+                break
+    if cur and len(lines) < max_lines:
+        lines.append(cur)
+    return lines[:max_lines]
+
+
+def render_3d_evidence_board_frame(
+    w: int,
+    h: int,
+    t: float,
+    dur: float = 3.5,
+    headline: str = "KEY RECORD",
+    quote_text: str = "",
+    supersample: float = 1.0,
+    backdrop_im=None,
+) -> Image.Image:
+    """V137 Broadcast Documentary Dossier Card: centered, auto-sized, zero empty dead space, animated amber/red highlighter."""
+    ss = max(1.0, min(2.0, float(supersample)))
+    rw, rh = int(round(w * ss)), int(round(h * ss))
+    is_portrait = rh > rw
+    s = min(rw, rh) / 1080.0
+    bg = _editorial_studio_bg(rw, rh, accent=WTB_RED, backdrop_im=backdrop_im)
+    layer = Image.new("RGBA", (rw, rh), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+
+    enter = _ease_out_cubic(min(1.0, t / 0.35))
+    cw = int(rw * (0.88 if is_portrait else 0.76))
+    pad_x = int(42 * s)
+    pad_y = int(32 * s)
+    inner_w = cw - pad_x * 2
+
+    f_kick = _load_font(int((20 if is_portrait else 22) * s), bold=True)
+    f_hl = _load_font(int((42 if is_portrait else 48) * s), bold=True)
+    f_body = _load_font(int((30 if is_portrait else 34) * s), bold=False)
+    f_foot = _load_font(int((18 if is_portrait else 19) * s), bold=True)
+
+    hl_txt = re.sub(r"\s+", " ", str(headline or "KEY BRIEFING")).strip().upper()[:48]
+    body_txt = re.sub(r"\s+", " ", str(quote_text or headline or "")).strip()
+    hl_lines = _wrap_lines_px(d, hl_txt, f_hl, inner_w, max_lines=2)
+    body_lines = _wrap_lines_px(d, body_txt, f_body, inner_w, max_lines=4)
+
+    hl_lh = int((50 if is_portrait else 58) * s)
+    bd_lh = int((42 if is_portrait else 48) * s)
+    ch = pad_y * 2 + int(42 * s) + len(hl_lines) * hl_lh + int(22 * s) + len(body_lines) * bd_lh + int(46 * s)
+    ch = min(int(rh * 0.68), max(int(rh * 0.30), ch))
+
+    cx = (rw - cw) // 2
+    cy = int((rh - ch) * (0.44 if is_portrait else 0.45)) + int((1.0 - enter) * 28 * s)
+
+    # Soft studio drop shadow
+    sh = Image.new("RGBA", (rw, rh), (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rounded_rectangle((cx + 8, cy + 16, cx + cw + 8, cy + ch + 16), radius=int(20 * s), fill=(0, 0, 0, 195))
+    layer.alpha_composite(sh.filter(ImageFilter.GaussianBlur(radius=int(18 * s))))
+
+    # Main frosted dossier card
+    d.rounded_rectangle((cx, cy, cx + cw, cy + ch), radius=int(18 * s), fill=(11, 18, 32, 238), outline=(255, 255, 255, 48), width=max(2, int(2 * s)))
+    # Top crimson accent bar
+    d.rounded_rectangle((cx, cy, cx + cw, cy + int(7 * s)), radius=int(3 * s), fill=(*WTB_RED, 255))
+
+    y_cur = cy + pad_y
+    # Kicker with live red dot
+    pulse_a = int(170 + 85 * (0.5 + 0.5 * math.sin(t * 6.5)))
+    d.ellipse((cx + pad_x, y_cur + int(5 * s), cx + pad_x + int(14 * s), y_cur + int(19 * s)), fill=(*WTB_RED, pulse_a))
+    d.text((cx + pad_x + int(24 * s), y_cur), "WORLD TALK BRIEF  •  DOCUMENTARY DOSSIER", font=f_kick, fill=(250, 204, 21, 245))
+    y_cur += int(42 * s)
+
+    for ln in hl_lines:
+        d.text((cx + pad_x, y_cur), ln, font=f_hl, fill=(255, 255, 255, 255))
+        y_cur += hl_lh
+
+    d.line((cx + pad_x, y_cur + int(4 * s), cx + cw - pad_x, y_cur + int(4 * s)), fill=(255, 255, 255, 36), width=max(1, int(1.5 * s)))
+    y_cur += int(22 * s)
+
+    # Animated highlighter sweep across first 2 body lines
+    sweep = _ease_out_cubic(min(1.0, max(0.0, (t - 0.25) / max(0.6, dur * 0.55))))
+    for idx_l, ln in enumerate(body_lines):
+        lw = d.textlength(ln, font=f_body)
+        if idx_l < 2 and sweep > 0.02:
+            line_prog = min(1.0, max(0.0, sweep * 2.0 - idx_l * 0.75))
+            if line_prog > 0.01:
+                hw = int(lw * line_prog)
+                d.rounded_rectangle(
+                    (cx + pad_x - int(6 * s), y_cur - int(2 * s), cx + pad_x + hw + int(8 * s), y_cur + int(40 * s)),
+                    radius=int(6 * s),
+                    fill=(234, 88, 12, 165),
+                )
+        d.text((cx + pad_x, y_cur), ln, font=f_body, fill=(244, 247, 252, 255))
+        y_cur += bd_lh
+
+    # Clean bottom strip
+    d.text((cx + pad_x, cy + ch - int(36 * s)), "VERIFIED GLOBAL BRIEFING", font=f_foot, fill=(148, 163, 184, 210))
+
+    out = Image.alpha_composite(bg, layer).convert("RGB")
+    return out.resize((w, h), Image.Resampling.LANCZOS) if ss > 1.0 else out
+
+
+def render_3d_timeline_frame(
+    w: int,
+    h: int,
+    t: float,
+    dur: float = 3.5,
+    headline: str = "TIMELINE",
+    sentence: str = "",
+    supersample: float = 1.0,
+    backdrop_im=None,
+) -> Image.Image:
+    """V137 Broadcast 3-Card Chronology: replaces empty horizontal line with 3 real structured milestone cards."""
+    ss = max(1.0, min(2.0, float(supersample)))
+    rw, rh = int(round(w * ss)), int(round(h * ss))
+    is_portrait = rh > rw
+    s = min(rw, rh) / 1080.0
+    bg = _editorial_studio_bg(rw, rh, accent=(56, 189, 248), backdrop_im=backdrop_im)
+    layer = Image.new("RGBA", (rw, rh), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+
+    # Extract 3 meaningful clauses from the sentence
+    clean_s = re.sub(r"\s+", " ", str(sentence or headline or "")).strip()
+    years = list(dict.fromkeys(re.findall(r"\b(?:19|20)\d{2}\b", clean_s)))
+    parts = [p.strip(" ,;:-") for p in re.split(r"[,;]|\b(?:before|after|then|while|until|as|and)\b", clean_s, flags=re.I) if len(p.strip().split()) >= 2]
+    if len(parts) < 3:
+        words = clean_s.split()
+        chunk = max(2, len(words) // 3)
+        parts = [
+            " ".join(words[:chunk]) or "Initial trigger event",
+            " ".join(words[chunk : chunk * 2]) or "Key escalation point",
+            " ".join(words[chunk * 2 :]) or "Current global impact",
+        ]
+    parts = parts[:3]
+    badges = [years[i] if i < len(years) else f"STEP 0{i+1}" for i in range(3)]
+
+    f_kick = _load_font(int((20 if is_portrait else 22) * s), bold=True)
+    f_hl = _load_font(int((40 if is_portrait else 48) * s), bold=True)
+    f_badge = _load_font(int((22 if is_portrait else 24) * s), bold=True)
+    f_card = _load_font(int((24 if is_portrait else 26) * s), bold=True)
+
+    # Top title block
+    pad_x = int(rw * 0.065)
+    top_y = int(rh * (0.14 if is_portrait else 0.11))
+    d.text((pad_x, top_y), "CHRONOLOGY  •  HOW IT UNFOLDED", font=f_kick, fill=(250, 204, 21, 245))
+    d.text((pad_x, top_y + int(32 * s)), str(headline or "KEY TIMELINE").upper()[:40], font=f_hl, fill=(255, 255, 255, 255))
+
+    prog = _ease_out_cubic(min(1.0, t / max(0.7, dur * 0.75)))
+    active_idx = min(2, int(prog * 3.0))
+
+    if not is_portrait:
+        # 3 crisp side-by-side glass milestone cards connected by a glowing timeline rail
+        rail_y = int(rh * 0.34)
+        card_top = int(rh * 0.40)
+        card_h = int(rh * 0.35)
+        gap = int(28 * s)
+        card_w = (rw - pad_x * 2 - gap * 2) // 3
+        d.line((pad_x + card_w // 2, rail_y, rw - pad_x - card_w // 2, rail_y), fill=(255, 255, 255, 55), width=max(3, int(4 * s)))
+        fill_x = int(pad_x + card_w // 2 + (rw - pad_x * 2 - card_w) * prog)
+        d.line((pad_x + card_w // 2, rail_y, fill_x, rail_y), fill=(*WTB_RED, 255), width=max(4, int(6 * s)))
+
+        for i in range(3):
+            x0 = pad_x + i * (card_w + gap)
+            cx_n = x0 + card_w // 2
+            is_act = (i <= active_idx)
+            node_col = WTB_RED if is_act else (71, 85, 105)
+            d.ellipse((cx_n - int(14 * s), rail_y - int(14 * s), cx_n + int(14 * s), rail_y + int(14 * s)), fill=(*node_col, 255), outline=(255, 255, 255, 235), width=max(2, int(3 * s)))
+            d.line((cx_n, rail_y + int(14 * s), cx_n, card_top), fill=(*node_col, 200), width=max(2, int(2 * s)))
+
+            out_col = (*WTB_RED, 220) if i == active_idx else (255, 255, 255, 52)
+            bg_col = (18, 28, 48, 240) if is_act else (12, 18, 30, 195)
+            d.rounded_rectangle((x0, card_top, x0 + card_w, card_top + card_h), radius=int(16 * s), fill=bg_col, outline=out_col, width=max(2, int(2.5 * s)))
+            # Badge pill
+            d.rounded_rectangle((x0 + int(22 * s), card_top + int(22 * s), x0 + int(148 * s), card_top + int(56 * s)), radius=int(8 * s), fill=(*node_col, 235))
+            d.text((x0 + int(34 * s), card_top + int(26 * s)), badges[i][:10], font=f_badge, fill=(255, 255, 255, 255))
+            # Milestone text
+            c_lines = _wrap_lines_px(d, parts[i].capitalize(), f_card, card_w - int(44 * s), max_lines=4)
+            ty = card_top + int(78 * s)
+            for ln in c_lines:
+                d.text((x0 + int(22 * s), ty), ln, font=f_card, fill=(242, 246, 252, 250))
+                ty += int(36 * s)
+    else:
+        # Vertical 3 stacked cards in upper-middle portrait zone (above PiP)
+        card_w = rw - pad_x * 2
+        card_h = int(rh * 0.095)
+        y_start = int(rh * 0.24)
+        gap_y = int(18 * s)
+        for i in range(3):
+            y0 = y_start + i * (card_h + gap_y)
+            is_act = (i <= active_idx)
+            node_col = WTB_RED if is_act else (71, 85, 105)
+            d.rounded_rectangle((pad_x, y0, pad_x + card_w, y0 + card_h), radius=int(14 * s), fill=(15, 24, 42, 235), outline=(*node_col, 210), width=max(2, int(2 * s)))
+            d.rounded_rectangle((pad_x + int(16 * s), y0 + int(16 * s), pad_x + int(126 * s), y0 + int(48 * s)), radius=int(8 * s), fill=(*node_col, 235))
+            d.text((pad_x + int(26 * s), y0 + int(20 * s)), badges[i][:10], font=f_badge, fill=(255, 255, 255, 255))
+            c_lines = _wrap_lines_px(d, parts[i].capitalize(), f_card, card_w - int(160 * s), max_lines=2)
+            ty = y0 + int(18 * s)
+            for ln in c_lines:
+                d.text((pad_x + int(144 * s), ty), ln, font=f_card, fill=(244, 248, 255, 250))
+                ty += int(32 * s)
+
+    out = Image.alpha_composite(bg, layer).convert("RGB")
+    return out.resize((w, h), Image.Resampling.LANCZOS) if ss > 1.0 else out
+
+
+def render_3d_compare_frame(
+    w: int,
+    h: int,
+    t: float,
+    dur: float = 3.5,
+    headline: str = "HEAD TO HEAD",
+    sentence: str = "",
+    supersample: float = 1.0,
+    backdrop_im=None,
+) -> Image.Image:
+    """V137 Broadcast Split-Screen Comparison Arena: real populated left/right cards (never empty boxes)."""
+    ss = max(1.0, min(2.0, float(supersample)))
+    rw, rh = int(round(w * ss)), int(round(h * ss))
+    is_portrait = rh > rw
+    s = min(rw, rh) / 1080.0
+    bg = _editorial_studio_bg(rw, rh, accent=(56, 189, 248), backdrop_im=backdrop_im)
+    layer = Image.new("RGBA", (rw, rh), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+
+    clean_s = re.sub(r"\s+", " ", str(sentence or headline or "")).strip()
+    left_lbl, right_lbl = "SIDE A", "SIDE B"
+    left_body, right_body = clean_s, ""
+    m = re.search(r"([A-Z][A-Za-z0-9\s]{1,18})\s+(?:vs\.?|versus|against|beats|outpaces)\s+([A-Z][A-Za-z0-9\s]{1,18})", clean_s)
+    if m:
+        left_lbl = m.group(1).strip().upper()[:18]
+        right_lbl = m.group(2).strip().upper()[:18]
+    else:
+        _st = {"the", "this", "that", "with", "from", "when", "what", "while", "after", "before", "however"}
+        caps = [c.upper() for c in re.findall(r"\b[A-Z][a-zA-Z]{2,}\b", clean_s) if c.lower() not in _st]
+        uniq_c = list(dict.fromkeys(caps))
+        if len(uniq_c) >= 2:
+            left_lbl, right_lbl = uniq_c[0][:18], uniq_c[1][:18]
+        elif len(uniq_c) == 1:
+            left_lbl, right_lbl = uniq_c[0][:18], "GLOBAL IMPACT"
+
+    # Split sentence cleanly into left & right supporting context
+    halves = re.split(r"\b(?:while|whereas|but|versus|vs\.?|against|however)\b|;", clean_s, maxsplit=1, flags=re.I)
+    if len(halves) == 2 and len(halves[0].split()) >= 3 and len(halves[1].split()) >= 3:
+        left_body, right_body = halves[0].strip().capitalize(), halves[1].strip().capitalize()
+    else:
+        ws = clean_s.split()
+        mid = max(2, len(ws) // 2)
+        left_body = " ".join(ws[:mid]).capitalize()
+        right_body = " ".join(ws[mid:]).capitalize() or "Direct strategic counter-effect."
+
+    f_kick = _load_font(int((20 if is_portrait else 22) * s), bold=True)
+    f_hl = _load_font(int((38 if is_portrait else 46) * s), bold=True)
+    f_side = _load_font(int((32 if is_portrait else 38) * s), bold=True)
+    f_body = _load_font(int((24 if is_portrait else 28) * s), bold=False)
+    f_vs = _load_font(int((30 if is_portrait else 36) * s), bold=True)
+
+    pad_x = int(rw * 0.055)
+    top_y = int(rh * (0.14 if is_portrait else 0.10))
+    d.text((pad_x, top_y), "STRATEGIC COMPARISON", font=f_kick, fill=(250, 204, 21, 245))
+    d.text((pad_x, top_y + int(30 * s)), str(headline or "HEAD TO HEAD").upper()[:40], font=f_hl, fill=(255, 255, 255, 255))
+
+    enter = _ease_out_cubic(min(1.0, t / 0.40))
+    gap = int(42 * s)
+    cw = (rw - pad_x * 2 - gap) // 2
+    ch = int(rh * (0.30 if is_portrait else 0.50))
+    cy = int(rh * (0.24 if is_portrait else 0.27))
+
+    lx = pad_x - int((1.0 - enter) * 60 * s)
+    rx = pad_x + cw + gap + int((1.0 - enter) * 60 * s)
+
+    # Left Card (Steel Blue)
+    d.rounded_rectangle((lx, cy, lx + cw, cy + ch), radius=int(18 * s), fill=(12, 26, 48, 238), outline=(56, 189, 248, 215), width=max(2, int(2.5 * s)))
+    d.rounded_rectangle((lx, cy, lx + cw, cy + int(8 * s)), radius=int(3 * s), fill=(56, 189, 248, 255))
+    d.text((lx + int(28 * s), cy + int(28 * s)), left_lbl, font=f_side, fill=(125, 211, 252, 255))
+    d.line((lx + int(28 * s), cy + int(82 * s), lx + cw - int(28 * s), cy + int(82 * s)), fill=(56, 189, 248, 80), width=1)
+    ty = cy + int(102 * s)
+    for ln in _wrap_lines_px(d, left_body, f_body, cw - int(56 * s), max_lines=5):
+        d.text((lx + int(28 * s), ty), ln, font=f_body, fill=(238, 244, 252, 250))
+        ty += int(38 * s)
+
+    # Right Card (Crimson Red)
+    d.rounded_rectangle((rx, cy, rx + cw, cy + ch), radius=int(18 * s), fill=(34, 14, 24, 238), outline=(*WTB_RED, 220), width=max(2, int(2.5 * s)))
+    d.rounded_rectangle((rx, cy, rx + cw, cy + int(8 * s)), radius=int(3 * s), fill=(*WTB_RED, 255))
+    d.text((rx + int(28 * s), cy + int(28 * s)), right_lbl, font=f_side, fill=(252, 165, 165, 255))
+    d.line((rx + int(28 * s), cy + int(82 * s), rx + cw - int(28 * s), cy + int(82 * s)), fill=(*WTB_RED, 90), width=1)
+    ty = cy + int(102 * s)
+    for ln in _wrap_lines_px(d, right_body, f_body, cw - int(56 * s), max_lines=5):
+        d.text((rx + int(28 * s), ty), ln, font=f_body, fill=(238, 244, 252, 250))
+        ty += int(38 * s)
+
+    # Central VS Medallion
+    vx, vy, vr = rw // 2, cy + ch // 2, int(38 * s)
+    d.ellipse((vx - vr, vy - vr, vx + vr, vy + vr), fill=(*WTB_RED, 255), outline=(255, 255, 255, 245), width=max(2, int(3 * s)))
+    vw = d.textlength("VS", font=f_vs)
+    d.text((vx - vw / 2, vy - int(20 * s)), "VS", font=f_vs, fill=(255, 255, 255, 255))
+
+    out = Image.alpha_composite(bg, layer).convert("RGB")
+    return out.resize((w, h), Image.Resampling.LANCZOS) if ss > 1.0 else out

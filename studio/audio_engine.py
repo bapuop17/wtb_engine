@@ -57,6 +57,17 @@ def synthesize_sfx(kind, duration_sec=0.55):
         sig = (np.sin(phase) + 0.35 * np.sin(2 * phase)) * (p ** 2.2) * np.exp(-np.maximum(0, p - 0.92) * 30.0) * 0.30
         return np.stack([sig, sig], axis=1)
 
+    if kind == "camera_click":
+        # Realistic dual-curtain DSLR camera shutter click (sharp front snap + metallic second curtain click)
+        noise = rng.standard_normal(n).astype(np.float32)
+        hi = noise - np.convolve(noise, np.ones(6, dtype=np.float32) / 6.0, mode="same")
+        c1 = np.exp(-t * 165.0) * (hi * 0.75 + np.sin(2 * np.pi * 2850 * t) * 0.35 + np.sin(2 * np.pi * 5200 * t) * 0.20)
+        t2 = np.maximum(0.0, t - 0.052)
+        m2 = (t >= 0.052).astype(np.float32)
+        c2 = m2 * np.exp(-t2 * 190.0) * (hi * 0.62 + np.sin(2 * np.pi * 2150 * t2) * 0.30)
+        sig = (c1 + c2 * 0.85) * 0.52
+        return np.stack([sig * 0.96, sig * 1.04], axis=1)
+
     if kind == "data_tick":
         # Crisp modern UI glass pop/tick for stat counters & charts
         sig = (np.sin(2 * np.pi * 1320 * t) * 0.6 + np.sin(2 * np.pi * 2640 * t) * 0.4) * np.exp(-t * 55.0) * 0.32

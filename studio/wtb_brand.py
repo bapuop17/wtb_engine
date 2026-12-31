@@ -159,6 +159,11 @@ def find_verified_figure(narration, evidence_text):
         unit_raw = (m.group("unit") or "").lower()
         suffix = _UNIT_WORDS.get(unit_raw, "")
         prefix = m.group("pre") or ""
+        # V138: Skip bare single/two-digit model or mission numbers (e.g. "Apollo 9", "Chang'e-7") with no currency/unit!
+        if not prefix and not suffix and value < 100:
+            prev_txt = text[max(0, m.start() - 18) : m.start()].lower()
+            if re.search(r"(?:apollo|chang'?e|artemis|falcon|starship|phase|step|part|chapter|tier|level|mark|mk|v|model|series|block|group|g|f|su|mig|b|s)[\s\-]*$", prev_txt) or value < 10:
+                continue
         tail = text[m.end():]
         label_words = []
         for w in re.findall(r"[A-Za-z][A-Za-z'-]*", tail)[:4]:
@@ -179,7 +184,7 @@ def find_verified_figure(narration, evidence_text):
             "prefix": prefix,
             "suffix": suffix,
             "is_percent": suffix == "%",
-            "display": f"{prefix}{m.group('num')}{suffix}",
+            "display": f"{prefix}{m.group('num').strip(',.;:')}{suffix}",
             "label": " ".join(label_words).upper(),
         }
     return None
@@ -253,7 +258,7 @@ def _bottom_scrim(w, h):
 
 
 def draw_long_captions(im, chunks, t, accent=YELLOW):
-    """Clean documentary subtitles: white bold, black outline, active word highlighted."""
+    """V139 Fancy Kinetic Broadcast Subtitles: frosted dark-glass pill, smooth spring slide-in, glowing crimson active-word pill & pop scale."""
     if not chunks:
         return im
     cue = None
@@ -264,31 +269,116 @@ def draw_long_captions(im, chunks, t, accent=YELLOW):
     if cue is None:
         return im
     w, h = im.size
+    s = h / 1080.0
     base = im.convert("RGBA")
     base = Image.alpha_composite(base, _bottom_scrim(w, h))
-    d = ImageDraw.Draw(base)
-    f = font(int(h * 0.040), True)
-    stroke = max(2, int(h * 0.0035))
+    layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+
+    # Smooth spring slide-up + alpha fade on each new caption chunk
+    dt_in = max(0.0, t - float(cue["start"]))
+    in_p = min(1.0, dt_in / 0.14)
+    ease_in = 1.0 - (1.0 - in_p) ** 3
+    dy_in = int((1.0 - ease_in) * 16 * s)
+    alpha_scale = max(0.25, ease_in)
+
+    f = font(int(h * 0.038), True)
+    f_act = font(int(h * 0.041), True)
+    stroke = max(2, int(h * 0.0028))
     texts = [x["text"] for x in cue["words"]]
     active = -1
+    act_dt = 0.0
     for i, x in enumerate(cue["words"]):
         if x["start"] <= t:
             active = i
-    lines = _wrap(d, texts, f, w * 0.78)[:2]
-    line_h = int(f.size * 1.25)
-    y = int(h * 0.935) - line_h * len(lines)
-    space = d.textlength(" ", font=f)
-    idx = 0
+            act_dt = max(0.0, t - float(x["start"]))
+
+    lines = _wrap(d, texts, f, w * 0.72)[:2]
+    line_h = int(f.size * 1.38)
+    space = d.textlength(" ", font=f) + int(4 * s)
+
+    # Compute tight glass container bounds around wrapped lines
+    line_widths = []
+    idx_probe = 0
     for line in lines:
-        lw = sum(d.textlength(x, font=f) for x in line) + space * (len(line) - 1)
-        x = (w - lw) / 2.0
+        lw = 0.0
+        for wi, word in enumerate(line):
+            wf = f_act if idx_probe == active else f
+            lw += d.textlength(word, font=wf) + (int(14 * s) if idx_probe == active else 0)
+            if wi < len(line) - 1:
+                lw += space
+            idx_probe += 1
+        line_widths.append(lw)
+
+    max_lw = max(line_widths) if line_widths else 0.0
+    pad_x = int(28 * s)
+    pad_y = int(14 * s)
+    box_w = int(max_lw) + pad_x * 2
+    box_h = line_h * len(lines) + pad_y * 2 - int(6 * s)
+    bx0 = (w - box_w) // 2
+    by0 = int(h * 0.942) - box_h + dy_in
+
+    # Subtle drop shadow + sleek frosted dark-glass pill backdrop
+    d.rounded_rectangle(
+        (bx0 + int(3 * s), by0 + int(7 * s), bx0 + box_w + int(3 * s), by0 + box_h + int(7 * s)),
+        radius=int(18 * s),
+        fill=(0, 0, 0, int(135 * alpha_scale)),
+    )
+    d.rounded_rectangle(
+        (bx0, by0, bx0 + box_w, by0 + box_h),
+        radius=int(18 * s),
+        fill=(10, 16, 28, int(212 * alpha_scale)),
+        outline=(255, 255, 255, int(48 * alpha_scale)),
+        width=max(1, int(1.5 * s)),
+    )
+    # Subtle top accent glint bar
+    d.rounded_rectangle(
+        (bx0 + int(22 * s), by0, bx0 + box_w - int(22 * s), by0 + max(2, int(2.5 * s))),
+        radius=2,
+        fill=(220, 38, 38, int(210 * alpha_scale)),
+    )
+
+    y = by0 + pad_y - int(2 * s)
+    idx = 0
+    for li, line in enumerate(lines):
+        x = (w - line_widths[li]) / 2.0
         for word in line:
-            col = accent if idx == active else WHITE
-            d.text((x, y), word, font=f, fill=col + (255,), stroke_width=stroke, stroke_fill=(0, 0, 0, 255))
-            x += d.textlength(word, font=f) + space
+            is_act = (idx == active)
+            is_past = (active >= 0 and idx < active)
+            wf = f_act if is_act else f
+            ww = d.textlength(word, font=wf)
+            if is_act:
+                # Subtle pop-in highlight pill behind active spoken word
+                pop_b = min(1.0, act_dt / 0.09)
+                pill_pad_x = int((9 + 3 * pop_b) * s)
+                pill_pad_y = int(4 * s)
+                px0 = x - int(2 * s)
+                px1 = x + ww + pill_pad_x * 2 - int(8 * s)
+                py0 = y - pill_pad_y
+                py1 = y + int(wf.size * 1.12) + pill_pad_y
+                d.rounded_rectangle(
+                    (px0, py0, px1, py1),
+                    radius=int(10 * s),
+                    fill=(220, 38, 38, int(242 * alpha_scale)),
+                    outline=(254, 202, 202, int(145 * alpha_scale)),
+                    width=max(1, int(1.2 * s)),
+                )
+                d.text((px0 + pill_pad_x - int(2 * s), y - int(2 * s)), word, font=wf, fill=(255, 255, 255, int(255 * alpha_scale)))
+                x += (px1 - px0) + space
+            else:
+                col = (248, 250, 252) if is_past else (216, 224, 236)
+                d.text(
+                    (x, y + int(1 * s)),
+                    word,
+                    font=wf,
+                    fill=col + (int(248 * alpha_scale),),
+                    stroke_width=stroke,
+                    stroke_fill=(6, 10, 18, int(225 * alpha_scale)),
+                )
+                x += ww + space
             idx += 1
         y += line_h
-    return base.convert("RGB")
+    return Image.alpha_composite(base, layer).convert("RGB")
 
 
 def caption_cues_for_shorts(narration, audio, duration=None, max_words=3):
@@ -573,6 +663,13 @@ def build_sfx_events(beats, gain=1.0):
             events.append({"time": t + 0.85, "kind": "highlighter", "gain": 0.55 * gain})
         elif kind == "globe":
             events.append({"time": t + 0.2, "kind": "riser", "gain": 0.35 * gain, "duration": 1.2})
+        elif i > 0 and kind == "photo" and (b.get("asset") or {}).get("kind") == "photo":
+            # V139: Crisp DSLR shutter click synced to documentary photo reveals + mid-beat proof photo cuts
+            if i % 2 == 1:
+                events.append({"time": t + 0.04, "kind": "camera_click", "gain": 0.50 * gain, "duration": 0.22})
+            n_extra = len(b.get("extra_assets") or [])
+            if n_extra >= 2 and dur >= 8.0:
+                events.append({"time": t + dur * 0.50, "kind": "camera_click", "gain": 0.42 * gain, "duration": 0.20})
         if b.get("subscribe_nudge_at") is not None:
             events.append({"time": t + float(b["subscribe_nudge_at"]) + 1.9, "kind": "data_tick", "gain": 0.45 * gain})
         last_chapter = chapter or last_chapter

@@ -1086,8 +1086,11 @@ def render_beat(beat, dossier, audio, out, cfg, portrait=False):
                     # Keep ~50-60% full-bleed real photos by using 3D on explicit graphic beats OR every eligible beat when mode is strong
                     _bnum_m = re.search(r"(\d+)", str(beat.get("id") or "0"))
                     _bnum = int(_bnum_m.group(1)) if _bnum_m else 0
+                    # V136 Documentary Visual Balance: 70%+ real HD documentary media, max ~15% maps (never back-to-back!), zero empty holograms!
                     _explicit_gfx = vis.get("kind") in {"globe", "chart", "stat_callout", "actor_split", "timeline", "diagram"}
-                    if _explicit_gfx or (_bnum % 2 == 0) or _cand_mode == "geo_map":
+                    _allow_map_slot = (_cand_mode == "geo_map") and (vis.get("kind") == "globe" or _bnum in {4, 11, 19, 27, 34})
+                    _allow_data_slot = _explicit_gfx and (_cand_mode != "geo_map")
+                    if _allow_map_slot or _allow_data_slot or (not has_media):
                         v129_mode = _cand_mode
                         v129_cls = _cls
                         _facts_raw = dossier.get("facts") if isinstance(dossier, dict) else []
@@ -1136,9 +1139,9 @@ def render_beat(beat, dossier, audio, out, cfg, portrait=False):
                     elif v129_mode == "tech_3d":
                         im = _v120.render_3d_tech_hologram_frame(w, h, t_now, dur=duration, label=_hl_lbl, supersample=v129_ss)
                     elif v129_mode == "compare_3d":
-                        im = _v120.render_3d_compare_frame(w, h, t_now, dur=duration, headline=_hl_lbl, sentence=_btxt, supersample=v129_ss)
+                        im = _v120.render_3d_compare_frame(w, h, t_now, dur=duration, headline=_hl_lbl, sentence=_btxt, supersample=v129_ss, backdrop_im=v129_pip_im)
                     elif v129_mode == "timeline_3d":
-                        im = _v120.render_3d_timeline_frame(w, h, t_now, dur=duration, headline=_hl_lbl, sentence=_btxt, supersample=v129_ss)
+                        im = _v120.render_3d_timeline_frame(w, h, t_now, dur=duration, headline=_hl_lbl, sentence=_btxt, supersample=v129_ss, backdrop_im=v129_pip_im)
                     elif v129_mode == "space_science_3d":
                         im = _v120.render_3d_space_science_frame(w, h, t_now, dur=duration, label=_hl_lbl, supersample=v129_ss)
                     elif v129_mode == "crisis_weather_3d":
@@ -1162,6 +1165,27 @@ def render_beat(beat, dossier, audio, out, cfg, portrait=False):
                         _fig_sub = str((v129_fig.get("label") if isinstance(v129_fig, dict) else "") or _hl_lbl)[:28]
                         if _fig_str:
                             im = _v120.draw_red_impact_stat(im, _fig_str, subtitle=_fig_sub, kicker=str(beat.get("chapter") or "").upper()[:24], has_pip=(v129_pip_im is not None), t_since_appear=t_now - 0.45)
+                    # V136: Always display readable editorial context (Headline + Key Fact) on every 3D map/graphic!
+                    _kicker_map = {
+                        "geo_map": "GEOGRAPHIC BRIEF",
+                        "market_3d": "ECONOMIC IMPACT",
+                        "tech_3d": "TECH BRIEFING",
+                        "compare_3d": "STRATEGIC COMPARISON",
+                        "timeline_3d": "TIMELINE",
+                        "space_science_3d": "SCIENCE & SPACE",
+                        "election_poll_3d": "KEY DATA",
+                        "crisis_weather_3d": "CRISIS ALERT",
+                        "health_bio_3d": "HEALTH BRIEF",
+                        "network_flow_3d": "KEY CONNECTIONS",
+                    }
+                    if v129_mode not in {"compare_3d", "timeline_3d", "evidence_3d", "election_poll_3d"}:
+                        im = _v120.draw_editorial_info_overlay(
+                            im,
+                            headline=_hl_lbl,
+                            summary=_btxt,
+                            kicker=_kicker_map.get(v129_mode, str(beat.get("chapter") or "KEY BRIEF")),
+                            t=t_now,
+                        )
                     im = _v120.apply_cinema_grade(im)
                     if nudge_at is not None:
                         im = wtb_brand.draw_subscribe_nudge(im, t_now - float(nudge_at))
@@ -1478,12 +1502,15 @@ def _format_thumbnail_hook(raw_hook, title=""):
 
 
 def make_thumbnail(plan, dossier, path):
-    """V114 YouTube Creators High-CTR Thumbnail (1280x720):
-    - Best hero face/subject auto-selected across all beats
-    - True Rule-of-Thirds composition (subject stays bright & unobstructed)
-    - Clean, uncluttered mobile-first typography (2-3 punchy words, zero noisy badges/footers)
-    - Strict YouTube bottom-right duration-pill safe zone
+    """V140 Custom Composite Thumbnail Studio (1280x720):
+    100% original part-by-part assembly with anti-text/chyron photo scrubbing,
+    custom 3D regional map / volumetric studio backdrop, and verified stat proof badge.
     """
+    try:
+        from .thumbnail_studio import build_custom_thumbnail
+        return build_custom_thumbnail(plan, dossier, path)
+    except Exception:
+        pass
     from PIL import ImageEnhance
     style_key = plan.get("style") or dossier.get("style") or "think_school"
     theme = STYLE_THEMES.get(style_key, STYLE_THEMES["think_school"])

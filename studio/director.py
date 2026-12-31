@@ -94,9 +94,9 @@ Each beat references only the supplied facts it uses. Every factual clause needs
 Return this EXACT JSON structure:
 {
  "style":"think_school|bbc_dispatch|nitish_rajput|abhi_niyu",
- "title":"specific, honest, compelling title under 95 characters",
+ "title":"punchy, high-CTR documentary title in 5 to 9 words (strictly 30-65 chars, no fluff)",
  "title_alternatives":["2 further honest alternatives"],
- "thumbnail_text":"2-5 concrete words, no unproven claims",
+ "thumbnail_text":"2 to 3 bold punchy words that complement (never repeat) the title",
  "summary":"two concise sentences", "tags":["up to 8 relevant tags"],
  "beats":[{"id":"B01", "chapter":"The question", "narration":"spoken words",
   "fact_ids":["F1"], "visual":{"kind":"footage", "headline":"one concise takeaway",
@@ -107,7 +107,14 @@ Return this EXACT JSON structure:
 Choose 3-5 consecutive beats making a self-contained 30-60s trailer, without a misleading cutoff.
 Visual rules:
 - footprint is editorial, restrained, cinematic: footage and photos provide real context.
-- Aim for 55-70% real footage/photo beats so viewers see real places, real people, and real events first; use 3D maps/charts/diagrams only where geography, numbers, or timelines genuinely clarify the story.
+- Aim for 65-75% real footage/photo beats so viewers see real places, real people, and real events first; use 3D maps/charts/diagrams only where geography, numbers, or timelines genuinely clarify the story.
+- DEEP POINT-TO-POINT JOURNALISM (ZERO FILLER): Every single beat MUST deliver concrete, high-density information — exact dates, verified numbers, named officials/agencies/companies, specific mechanisms, cause-and-effect consequences, and real-world stakes. Never write vague fluff, generic intros, or minor surface commentary.
+- ON-SCREEN INFORMATION RICHNESS: Give every beat a crisp, specific 2-5 word headline (never vague labels like "The Big Question" or "New Players Arrive") so the broadcast info cards, dossiers, timelines, and comparison screens teach the viewer real facts visually.
+- YOUTUBE ALGORITHM & RETENTION ARCHITECTURE:
+  1) 0-15s PATTERN-INTERRUPT HOOK: Open directly on the sharpest verified conflict or shocking figure and plant a clear curiosity open-loop ("and the hidden number at the end flips everything").
+  2) CHAPTER RE-HOOKS EVERY 60-90s: End every chapter with a tension bridge pulling viewers into the next chapter so Average View Duration stays high.
+  3) PROOF-OF-EVIDENCE DENSITY: Pair every major claim with a concrete receipt (named document, exact date, dollar/percent stat, official quote, or visual proof scene) — zero generic filler.
+  4) HOLD THE FINAL PAYOFF: Never spoil the ultimate verdict in the first half; build escalating stakes into the final 20%.
 - Footage/photo query must describe visible nouns actually discussed; must_include contains 1-3
   literal entity/subject phrases that the asset caption should contain. Do not use abstract rhetoric.
 - Real event footage is never assumed available. Search material will be labeled ARCHIVE / CONTEXT

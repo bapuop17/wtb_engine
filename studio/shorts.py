@@ -134,7 +134,8 @@ def render_dedicated_short(short_beats, dossier, audio_by_id, out_mp4, cfg, styl
             dur = float(beat["duration"])
             nframes = max(1, int(round(dur * fps)))
             if b_idx > 0:
-                sfx_events.append({"time": elapsed, "kind": "whoosh", "gain": 0.75})
+                _s_kind = "camera_click" if (beat.get("asset") or {}).get("kind") == "photo" else "whoosh"
+                sfx_events.append({"time": elapsed, "kind": _s_kind, "gain": 0.68})
             if beat["visual"]["kind"] in {"stat_callout", "chart"}:
                 sfx_events.append({"time": elapsed + 0.35, "kind": "data_tick", "gain": 0.80})
             if beat["visual"]["kind"] == "evidence":
@@ -229,6 +230,10 @@ def render_dedicated_short(short_beats, dossier, audio_by_id, out_mp4, cfg, styl
                     seg_t = max(0.0, t_local - seg["start"])
                     seg_dur = max(0.5, seg["end"] - seg["start"])
                     seg_mode = seg["mode"]
+                    # V136 Shorts Visual Balance: use full-screen HD photo/video on middle beats when available (no map spam or empty holograms!)
+                    if b_idx > 0 and not beat.get("is_cta") and ev_im is not None and beat.get("visual", {}).get("kind") not in {"chart", "stat_callout"}:
+                        if seg_mode in {"geo_map", "timeline_3d", "network_flow_3d", "tech_3d", "compare_3d", "election_poll_3d"}:
+                            seg_mode = "cinema_media"
 
                     # Current live evidence frame (video clip or cycling HD photos)
                     ev_im = None
@@ -297,6 +302,14 @@ def render_dedicated_short(short_beats, dossier, audio_by_id, out_mp4, cfg, styl
                         if use_mblur and prev_3d_im is not None and seg_t >= 0.18 and seg_mode in {"geo_map", "tech_3d", "space_science_3d", "market_3d"}:
                             im = Image.blend(im, prev_3d_im, 0.22)
                         prev_3d_im = im
+                        if seg_mode not in {"cinema_media", "compare_3d", "timeline_3d", "evidence_3d", "election_poll_3d"} and not (b_idx == 0 and seg_idx == 0):
+                            im = v120.draw_editorial_info_overlay(
+                                im,
+                                headline=pip_label,
+                                summary=seg.get("text") or beat.get("narration") or "",
+                                kicker="WORLD TALK BRIEF",
+                                t=seg_t,
+                            )
                         im = v120.apply_cinema_grade(im)
 
                         # Cold open overlay ONLY on Beat 0 (24h timer for news roundups; topic-specific red-highlight hook otherwise)
