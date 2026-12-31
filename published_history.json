@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-31T16:11:44.712291+00:00",
-  "last_upload_epoch": 1798733504,
+  "updated_at": "2026-12-13T21:28:24.269262+00:00",
+  "last_upload_epoch": 1797197304,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9422,12 +9422,6 @@
       "title": "Why Ukraine Just Seized a Russian Ship in the Arctic",
       "topic": "How Ukrainians Seized Professor Molchanov, a Russian Research Vessel",
       "published_at": "2026-12-13T21:28:24.269262+00:00"
-    },
-    {
-      "video_id": "vTcsm078tb0",
-      "title": "The iPhone Hack Nobody Can Explain",
-      "topic": "iPhone attack code found on 2,000 websites, from banks to schools",
-      "published_at": "2026-12-31T16:11:44.712291+00:00"
     }
   ]
 }

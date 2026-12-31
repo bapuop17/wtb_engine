@@ -325,7 +325,7 @@ def _install_v95_research_shield():
 
 if __name__ == "__main__":
     if "--bootstrap" in sys.argv:
-        print("WTB Studio V141 (Custom Thumbnail Studio + 5-9 Word Titles + Zero-Crash Hardening) ready.")
+        print("WTB Studio V147 (Cinema Director + Real CC0 Audio Pack + True 3D Remotion + Custom Thumbnails) ready.")
         raise SystemExit(0)
     _install_v95_research_shield()
     from studio.pipeline import main

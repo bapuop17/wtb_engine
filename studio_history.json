@@ -349,13 +349,6 @@
       "title": "Why Ukraine Just Seized a Russian Ship in the Arctic",
       "style": "think_school",
       "utc": "2026-12-13T21:28:24.268132+00:00"
-    },
-    {
-      "topic": "iPhone attack code found on 2,000 websites, from banks to schools",
-      "long_id": "vTcsm078tb0",
-      "title": "The iPhone Hack Nobody Can Explain",
-      "style": "nitish_rajput",
-      "utc": "2026-12-31T16:11:44.710732+00:00"
     }
   ],
   "uploads": {
@@ -946,18 +939,6 @@
       "video_id": "bttXILjmNuY",
       "title": "Why Ukraine Just Seized a Russian Ship in the Arctic #Shorts",
       "uploaded_utc": "2026-12-13T21:28:27.162944+00:00"
-    },
-    "e5f4305c274838e0bf2a-long": {
-      "status": "uploaded",
-      "video_id": "vTcsm078tb0",
-      "title": "The iPhone Hack Nobody Can Explain",
-      "uploaded_utc": "2026-12-31T16:11:40.413868+00:00"
-    },
-    "e5f4305c274838e0bf2a-short": {
-      "status": "uploaded",
-      "video_id": "kbbYW-PjNSs",
-      "title": "The iPhone Hack Nobody Can Explain #Shorts",
-      "uploaded_utc": "2026-12-31T16:11:48.454682+00:00"
     }
   },
   "legacy_titles": [
@@ -1046,10 +1027,6 @@
     "Nairobi's Water Clock Is Ticking Down",
     "Why Nvidia's China Strategy Angers US Lawmakers",
     "Why Scientists Are Shocked by the 2027 Heat Record",
-    "1.7M Passports Stolen: The Changi Breach No One Explained",
-    "Why Ukraine Just Seized a Russian Ship in the Arctic"
-  ],
-  "playlists": {
-    "Global AI, Big Tech & Cyber Investigations | World Talk Brief": "PLZ5T0JBY0FaU"
-  }
+    "1.7M Passports Stolen: The Changi Breach No One Explained"
+  ]
 }
