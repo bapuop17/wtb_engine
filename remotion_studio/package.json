@@ -1,15 +1,21 @@
 {
   "name": "wtb-remotion-studio",
-  "version": "1.0.0",
+  "version": "1.43.0",
   "private": true,
-  "description": "World Talk Brief V98 React/Remotion Programmatic Documentary Video Engine",
+  "description": "World Talk Brief V143 True 3D Remotion Documentary Engine (16:9 Long-Form + Native 9:16 Shorts)",
   "scripts": {
-    "render": "remotion render src/index.ts WTBDocumentary ../output/remotion_documentary.mp4 --props=../output/latest_storyboard.json"
+    "typecheck": "tsc --noEmit",
+    "render:long": "remotion render src/index.ts WTBLong169 ../output/remotion_long.mp4 --props=../output/remotion_props_long.json",
+    "render:short": "remotion render src/index.ts WTBShort916 ../output/remotion_short.mp4 --props=../output/remotion_props_short.json"
   },
   "dependencies": {
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "remotion": "^4.0.240",
-    "@remotion/cli": "^4.0.240"
+    "@remotion/cli": "4.0.240",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.240"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.12",
+    "typescript": "5.6.3"
   }
 }
