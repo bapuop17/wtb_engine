@@ -1,4 +1,4 @@
-name: WTB Studio V135 (30fps 4K-Supersampled Cinema + Zero-Crash AI + Auto-Short)
+name: WTB Studio V141 (Custom Composite Thumbnails + 5-9 Word Titles + Kinetic Subtitles)
 
 on:
   workflow_dispatch:
