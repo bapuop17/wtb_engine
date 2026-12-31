@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-13T21:28:24.269262+00:00",
-  "last_upload_epoch": 1797197304,
+  "updated_at": "2026-12-31T14:08:33.164096+00:00",
+  "last_upload_epoch": 1798726113,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9422,6 +9422,12 @@
       "title": "Why Ukraine Just Seized a Russian Ship in the Arctic",
       "topic": "How Ukrainians Seized Professor Molchanov, a Russian Research Vessel",
       "published_at": "2026-12-13T21:28:24.269262+00:00"
+    },
+    {
+      "video_id": "F5cGd1SKS2Y",
+      "title": "China Just Refueled a Satellite in GEO Orbit",
+      "topic": "Pentagon details China’s advances in orbital maneuvering and space networks",
+      "published_at": "2026-12-31T14:08:33.164096+00:00"
     }
   ]
 }

@@ -349,6 +349,13 @@
       "title": "Why Ukraine Just Seized a Russian Ship in the Arctic",
       "style": "think_school",
       "utc": "2026-12-13T21:28:24.268132+00:00"
+    },
+    {
+      "topic": "Pentagon details China’s advances in orbital maneuvering and space networks",
+      "long_id": "F5cGd1SKS2Y",
+      "title": "China Just Refueled a Satellite in GEO Orbit",
+      "style": "think_school",
+      "utc": "2026-12-31T14:08:33.162987+00:00"
     }
   ],
   "uploads": {
@@ -939,6 +946,18 @@
       "video_id": "bttXILjmNuY",
       "title": "Why Ukraine Just Seized a Russian Ship in the Arctic #Shorts",
       "uploaded_utc": "2026-12-13T21:28:27.162944+00:00"
+    },
+    "9301d472619fc3d7a808-long": {
+      "status": "uploaded",
+      "video_id": "F5cGd1SKS2Y",
+      "title": "China Just Refueled a Satellite in GEO Orbit",
+      "uploaded_utc": "2026-12-31T14:08:28.794859+00:00"
+    },
+    "9301d472619fc3d7a808-short": {
+      "status": "uploaded",
+      "video_id": "lb3LH_oTvJk",
+      "title": "China Just Refueled a Satellite in GEO Orbit #Shorts",
+      "uploaded_utc": "2026-12-31T14:08:36.738195+00:00"
     }
   },
   "legacy_titles": [
@@ -1027,6 +1046,10 @@
     "Nairobi's Water Clock Is Ticking Down",
     "Why Nvidia's China Strategy Angers US Lawmakers",
     "Why Scientists Are Shocked by the 2027 Heat Record",
-    "1.7M Passports Stolen: The Changi Breach No One Explained"
-  ]
+    "1.7M Passports Stolen: The Changi Breach No One Explained",
+    "Why Ukraine Just Seized a Russian Ship in the Arctic"
+  ],
+  "playlists": {
+    "Global AI, Big Tech & Cyber Investigations | World Talk Brief": "PLZ5T0JBY0FaU"
+  }
 }
