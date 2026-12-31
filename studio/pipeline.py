@@ -98,6 +98,28 @@ def build(args):
                     assets_found = media.find_multi(beat, count=4) if hasattr(media, "find_multi") else ([a] if (a := media.find(beat)) else [])
                     if assets_found:
                         report["warnings"].append(beat["id"] + ": video unavailable; used multi-shot event photos")
+                # V144 Per-Sentence Dynamic Visual Enrichment (Nitish Rajput / HKR style: match each sentence's subject!)
+                try:
+                    import re as _re_s
+                    _sents = [s.strip() for s in _re_s.split(r"(?<=[.!?])\s+", str(beat.get("narration") or "")) if len(s.split()) >= 5]
+                    if len(_sents) >= 2 and len(assets_found) < 4 and hasattr(media, "find"):
+                        _seen_p = {str(a.get("path")) for a in assets_found if isinstance(a, dict)}
+                        for _st in _sents[1:4]:
+                            if len(assets_found) >= 4:
+                                break
+                            _kws = [w for w in _re_s.findall(r"[A-Za-z][A-Za-z'-]{2,}", _st) if w.lower() not in {"the","and","for","with","that","this","from","have","were","been","into","over","after","their","about","which","there","would","could","should","while","where","when"}][:5]
+                            if len(_kws) >= 2:
+                                _sub_beat = {
+                                    "id": f"{beat['id']}_S",
+                                    "narration": _st,
+                                    "visual": {"kind": "photo", "query": " ".join(_kws), "headline": beat["visual"].get("headline", ""), "must_include": _kws[:2]},
+                                }
+                                _extra = media.find(_sub_beat)
+                                if isinstance(_extra, dict) and _extra.get("path") and str(_extra["path"]) not in _seen_p:
+                                    _seen_p.add(str(_extra["path"]))
+                                    assets_found.append(_extra)
+                except Exception:
+                    pass
                 if assets_found:
                     beat["asset"] = assets_found[0]
                     if len(assets_found) > 1:
@@ -108,6 +130,11 @@ def build(args):
             elif kind == "globe":
                 try:
                     beat["visual"]["data"]["resolved_places"] = resolve_places(beat["visual"]["data"]["places"])
+                    if not beat.get("asset") and hasattr(media, "find"):
+                        _g_beat = {"id": f"{beat['id']}_P", "narration": beat.get("narration", ""), "visual": {"kind": "photo", "query": beat["visual"].get("query") or beat["visual"].get("headline") or "", "headline": beat["visual"].get("headline", ""), "must_include": beat["visual"].get("must_include") or []}}
+                        _g_photo = media.find(_g_beat)
+                        if isinstance(_g_photo, dict) and _g_photo.get("path"):
+                            beat["extra_assets"] = [_g_photo]
                 except StudioError:
                     beat["fallback"] = True
                     beat["visual"].update(kind="evidence", data={"fact_id": beat["fact_ids"][0]})
@@ -234,67 +261,93 @@ def build(args):
             save_json(out / "visual_quality.json", gate)
         if not gate["passed"]:
             report["warnings"].append("Visual gate notice: " + "; ".join(gate["issues"]))
+        final = out / "documentary.mp4"
+        use_remotion = os.getenv("WTB_RENDERER", str(cfg.get("renderer", "remotion_3d"))).strip().lower() in {"remotion_3d", "remotion", "remotion_react"}
+        remotion_long_ok = False
+        if use_remotion:
+            try:
+                from . import remotion_bridge
+                if remotion_bridge.remotion_available(ROOT):
+                    remotion_long_ok = remotion_bridge.render_with_remotion(
+                        plan["beats"], dossier, audio_by_id, final, cfg,
+                        title=plan["title"], style=plan.get("style", "think_school"),
+                        is_short=False, repo_root=ROOT,
+                    )
+            except Exception as exc:
+                report["warnings"].append(f"Remotion 3D Long-Form fallback: {exc}")
+                remotion_long_ok = False
+
         segments = []
         elapsed = 0
         srt = []
         turbo_logged = False
-        for i, beat in enumerate(plan["beats"], 1):
-            budget.check()
-            rem_min = (budget.deadline - time.monotonic()) / 60.0
-            beat_cfg = cfg
-            if rem_min < 75.0:
-                beat_cfg = dict(cfg, supersample=1.0, preset="fast")
-                if not turbo_logged:
-                    print(f"Adaptive Speed Guard: {rem_min:.0f}m left — switching remaining scenes to 1080p turbo finish so upload never times out.", flush=True)
-                    turbo_logged = True
-            print(f"Rendering scene {i}/{len(plan['beats'])}", flush=True)
-            path = out / (beat["id"] + ".mp4")
-            audio = audio_by_id[beat["id"]]
-            actual_dur = render_beat(beat, dossier, audio, path, beat_cfg)
-            beat["duration"] = actual_dur
-            segments.append(path)
-            for cue in captions(beat["narration"], audio):
-                srt.append(
-                    f"{len(srt) + 1}\n{srt_time(elapsed + cue['start'])} --> {srt_time(elapsed + cue['end'])}\n{cue['text']}\n"
-                )
-            elapsed += actual_dur
-        (out / "captions.srt").write_text("\n".join(srt), encoding="utf-8")
-        final = out / "documentary.mp4"
-        music = None
-        if cfg.get("music_file"):
-            music = ROOT / cfg["music_file"]
-            if not music.is_file() or not cfg.get("music_credit"):
-                raise StudioError("Music needs an existing file and rights/credit entry")
-        from .audio_engine import build_synced_voice_track, render_sfx_track
-        total_t = sum(float(b["duration"]) for b in plan["beats"])
-        master_voice = None
-        try:
-            master_voice = build_synced_voice_track(plan["beats"], audio_by_id, out / "master_voice.wav")
-        except Exception as exc:
-            report["warnings"].append(f"Master voice sync fallback: {exc}")
-        sfx_track = None
-        if not cfg.get("music_file") and cfg.get("auto_soundtrack"):
-            music = ensure_studio_soundtrack(
-                out / f"score_{plan.get('style', 'think_school')}.wav",
-                max(30.0, total_t + 2.0),
-                plan.get("style", "think_school"),
-                sfx_events=None,
-                is_short=False,
-            )
-        if cfg.get("sfx", True):
-            try:
-                from .wtb_brand import build_sfx_events
-                sfx_track = render_sfx_track(out / "sfx_stem.wav", total_t + 2.0, build_sfx_events(plan["beats"]))
-            except Exception as exc:
-                report["warnings"].append(f"SFX stem skipped: {exc}")
-        if music or sfx_track:
-            concatenate(segments, final, music, sfx=sfx_track,
-                        music_volume=float(cfg.get("music_volume", 0.12)), sfx_volume=float(cfg.get("sfx_volume", 0.9)),
-                        voice_wav=master_voice, cinema_master=bool(cfg.get("cinema_master", False)))
+        if remotion_long_ok:
+            for beat in plan["beats"]:
+                audio = audio_by_id[beat["id"]]
+                actual_dur = float(beat.get("duration") or audio.get("duration") or 5.0)
+                for cue in captions(beat["narration"], audio):
+                    srt.append(
+                        f"{len(srt) + 1}\n{srt_time(elapsed + cue['start'])} --> {srt_time(elapsed + cue['end'])}\n{cue['text']}\n"
+                    )
+                elapsed += actual_dur
+            (out / "captions.srt").write_text("\n".join(srt), encoding="utf-8")
         else:
-            concatenate(segments, final, music, voice_wav=master_voice, cinema_master=bool(cfg.get("cinema_master", False)))
-        if master_voice and Path(master_voice).exists():
-            Path(master_voice).unlink(missing_ok=True)
+            for i, beat in enumerate(plan["beats"], 1):
+                budget.check()
+                rem_min = (budget.deadline - time.monotonic()) / 60.0
+                beat_cfg = cfg
+                if rem_min < 75.0:
+                    beat_cfg = dict(cfg, supersample=1.0, preset="fast")
+                    if not turbo_logged:
+                        print(f"Adaptive Speed Guard: {rem_min:.0f}m left — switching remaining scenes to 1080p turbo finish so upload never times out.", flush=True)
+                        turbo_logged = True
+                print(f"Rendering scene {i}/{len(plan['beats'])}", flush=True)
+                path = out / (beat["id"] + ".mp4")
+                audio = audio_by_id[beat["id"]]
+                actual_dur = render_beat(beat, dossier, audio, path, beat_cfg)
+                beat["duration"] = actual_dur
+                segments.append(path)
+                for cue in captions(beat["narration"], audio):
+                    srt.append(
+                        f"{len(srt) + 1}\n{srt_time(elapsed + cue['start'])} --> {srt_time(elapsed + cue['end'])}\n{cue['text']}\n"
+                    )
+                elapsed += actual_dur
+            (out / "captions.srt").write_text("\n".join(srt), encoding="utf-8")
+            music = None
+            if cfg.get("music_file"):
+                music = ROOT / cfg["music_file"]
+                if not music.is_file() or not cfg.get("music_credit"):
+                    raise StudioError("Music needs an existing file and rights/credit entry")
+            from .audio_engine import build_synced_voice_track, render_sfx_track
+            total_t = sum(float(b["duration"]) for b in plan["beats"])
+            master_voice = None
+            try:
+                master_voice = build_synced_voice_track(plan["beats"], audio_by_id, out / "master_voice.wav")
+            except Exception as exc:
+                report["warnings"].append(f"Master voice sync fallback: {exc}")
+            sfx_track = None
+            if not cfg.get("music_file") and cfg.get("auto_soundtrack"):
+                music = ensure_studio_soundtrack(
+                    out / f"score_{plan.get('style', 'think_school')}.wav",
+                    max(30.0, total_t + 2.0),
+                    plan.get("style", "think_school"),
+                    sfx_events=None,
+                    is_short=False,
+                )
+            if cfg.get("sfx", True):
+                try:
+                    from .wtb_brand import build_sfx_events
+                    sfx_track = render_sfx_track(out / "sfx_stem.wav", total_t + 2.0, build_sfx_events(plan["beats"]))
+                except Exception as exc:
+                    report["warnings"].append(f"SFX stem skipped: {exc}")
+            if music or sfx_track:
+                concatenate(segments, final, music, sfx=sfx_track,
+                            music_volume=float(cfg.get("music_volume", 0.12)), sfx_volume=float(cfg.get("sfx_volume", 0.9)),
+                            voice_wav=master_voice, cinema_master=bool(cfg.get("cinema_master", False)))
+            else:
+                concatenate(segments, final, music, voice_wav=master_voice, cinema_master=bool(cfg.get("cinema_master", False)))
+            if master_voice and Path(master_voice).exists():
+                Path(master_voice).unlink(missing_ok=True)
         make_thumbnail(plan, dossier, out / "thumbnail.jpg")
         qc = check_video(final, plan["beats"], cfg, out / "quality_report.json")
         if not qc["passed"]:
@@ -355,7 +408,20 @@ def build(args):
                 short_path = out / "short.mp4"
                 rem_short = (budget.deadline - time.monotonic()) / 60.0
                 short_cfg = dict(cfg, supersample=1.0, preset="fast") if rem_short < 50.0 else cfg
-                render_dedicated_short(short_beats, dossier, audio_by_id, short_path, short_cfg, style=plan.get("style", "think_school"))
+                remotion_short_ok = False
+                if use_remotion:
+                    try:
+                        from . import remotion_bridge
+                        if remotion_bridge.remotion_available(ROOT):
+                            remotion_short_ok = remotion_bridge.render_with_remotion(
+                                short_beats, dossier, audio_by_id, short_path, short_cfg,
+                                title=plan["title"], style=plan.get("style", "think_school"),
+                                is_short=True, repo_root=ROOT,
+                            )
+                    except Exception as exc:
+                        report["warnings"].append(f"Remotion 3D Short fallback: {exc}")
+                if not remotion_short_ok:
+                    render_dedicated_short(short_beats, dossier, audio_by_id, short_path, short_cfg, style=plan.get("style", "think_school"))
                 short_qc = check_video(short_path, short_beats, short_cfg, out / "short_quality_report.json", short=True)
                 if not short_qc["passed"]:
                     s_soft = ("Sustained black frames detected", "Long silent gap detected")

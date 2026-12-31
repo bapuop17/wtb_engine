@@ -26,7 +26,7 @@ from pathlib import Path
 from typing import Optional
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont, ImageOps
 
 from .satellite_map import fetch_satellite_basemap
 from .world_atlas import load_world_polygons, lookup_gazetteer
@@ -2577,3 +2577,272 @@ def render_3d_compare_frame(
 
     out = Image.alpha_composite(bg, layer).convert("RGB")
     return out.resize((w, h), Image.Resampling.LANCZOS) if ss > 1.0 else out
+
+
+# ===========================================================================
+# V142 REFERENCE-GRADE POLAROID-GLOBE DOCUMENTARY OVERLAYS (HKR / VOX STYLE)
+# ===========================================================================
+from PIL import ImageEnhance
+WTB_ORANGE = (255, 142, 36)
+WTB_GOLD = (245, 196, 56)
+POLAROID_CREAM = (236, 231, 218)
+
+
+def draw_glass_pip_card(im: Image.Image, evidence_im: Image.Image, label: str = "WORLD TALK BRIEF", t: float = 0.0) -> Image.Image:
+    """V142 Archival Polaroid Documentary Card: tilted cream Polaroid with soft 3D shadow floating cleanly over the 3D Globe."""
+    w, h = im.size
+    is_portrait = h > w
+    s = min(w, h) / 1080.0
+    if is_portrait:
+        card_w = int(w * 0.62)
+        photo_h = int(card_w * 0.66)
+    else:
+        card_w = int(w * 0.27)
+        photo_h = int(card_w * 0.64)
+    pad_side = max(10, int(18 * s))
+    pad_top = max(10, int(18 * s))
+    pad_bot = max(46, int(74 * s))
+    total_w = card_w + pad_side * 2
+    total_h = photo_h + pad_top + pad_bot
+
+    enter = _ease_out_back(min(1.0, max(0.0, t / 0.34))) if t < 0.34 else 1.0
+    scale_p = 0.86 + 0.14 * enter
+    alpha_p = min(1.0, max(0.0, t / 0.18)) if t < 0.18 else 1.0
+
+    # Build Polaroid card on its own RGBA canvas so we can rotate cleanly with soft shadow
+    card = Image.new("RGBA", (total_w, total_h), (0, 0, 0, 0))
+    cd = ImageDraw.Draw(card)
+    cd.rounded_rectangle((0, 0, total_w - 1, total_h - 1), radius=max(4, int(6 * s)), fill=(*POLAROID_CREAM, 255))
+    # Subtle archival paper inner bevel
+    cd.rounded_rectangle((1, 1, total_w - 2, total_h - 2), radius=max(4, int(6 * s)), outline=(205, 198, 182, 220), width=max(1, int(2 * s)))
+
+    ev_pil = evidence_im if isinstance(evidence_im, Image.Image) else Image.fromarray(np.asarray(evidence_im, dtype=np.uint8))
+    fitted = ImageOps.fit(ev_pil.convert("RGB"), (card_w, photo_h), method=Image.Resampling.LANCZOS, centering=(0.5, 0.28))
+    fitted = ImageEnhance.Contrast(fitted).enhance(1.12)
+    fitted = ImageEnhance.Color(fitted).enhance(1.10)
+    card.paste(fitted.convert("RGBA"), (pad_side, pad_top))
+    cd.rectangle((pad_side, pad_top, pad_side + card_w - 1, pad_top + photo_h - 1), outline=(35, 38, 46, 160), width=max(1, int(2 * s)))
+
+    clean_lbl = re.sub(r"\b(BBC|REUTERS|RT|CBS|NBC|AL JAZEERA|FRANCE 24|DESANTA|CNN|FOX|FORBES|CGTN)\b", "", (label or "").upper()).strip()
+    clean_lbl = re.sub(r"\s+", " ", clean_lbl)[:26] or "WORLD TALK BRIEF"
+    f_cap = _load_font(int((30 if is_portrait else 24) * s), bold=True)
+    f_sub = _load_font(int((17 if is_portrait else 15) * s), bold=False)
+    cap_y = pad_top + photo_h + int(14 * s)
+    cd.text((pad_side + int(4 * s), cap_y), clean_lbl, font=f_cap, fill=(22, 24, 30, 255))
+    cd.text((pad_side + int(4 * s), cap_y + int((34 if is_portrait else 27) * s)), "WORLD TALK BRIEF ARCHIVE", font=f_sub, fill=(95, 92, 84, 235))
+
+    # Crisp circular WTB dark stamp in bottom-right of Polaroid margin
+    st_r = max(12, int(18 * s))
+    st_cx = total_w - pad_side - st_r - int(2 * s)
+    st_cy = pad_top + photo_h + pad_bot // 2
+    cd.ellipse((st_cx - st_r, st_cy - st_r, st_cx + st_r, st_cy + st_r), fill=(24, 28, 36, 245))
+    f_wtb = _load_font(max(9, int(11 * s)), bold=True)
+    wtb_w = cd.textlength("WTB", font=f_wtb)
+    cd.text((st_cx - wtb_w / 2.0, st_cy - int(6 * s)), "WTB", font=f_wtb, fill=(245, 242, 234, 255))
+
+    # Scale for pop-in + gentle archival tilt (-2.4 deg)
+    if abs(scale_p - 1.0) > 0.005:
+        nw = max(40, int(total_w * scale_p))
+        nh = max(40, int(total_h * scale_p))
+        card = card.resize((nw, nh), Image.Resampling.BILINEAR)
+    tilt = -2.2 if (hash(clean_lbl) % 2 == 0) else 2.0
+    card_rot = card.rotate(tilt, resample=Image.Resampling.BICUBIC, expand=True)
+
+    # Drop shadow
+    sh_alpha = card_rot.split()[-1].point(lambda v: int(v * 0.72))
+    sh_img = Image.new("RGBA", card_rot.size, (0, 0, 0, 255))
+    sh_img.putalpha(sh_alpha)
+    sh_img = sh_img.filter(ImageFilter.GaussianBlur(radius=max(8, int(18 * s))))
+
+    slide_dy = int((1.0 - min(1.0, enter)) * 38 * s)
+    if is_portrait:
+        # Float cleanly over upper-center above the globe horizon (exact PhUy2dFrwY4 framing!)
+        px = (w - card_rot.width) // 2
+        py = int(h * 0.078) + slide_dy
+    else:
+        px = w - card_rot.width - int(w * 0.045)
+        py = int(h * 0.14) + slide_dy
+
+    if alpha_p < 0.99:
+        card_rot.putalpha(card_rot.split()[-1].point(lambda v: int(v * alpha_p)))
+        sh_img.putalpha(sh_img.split()[-1].point(lambda v: int(v * alpha_p)))
+
+    out = im.convert("RGBA")
+    out.alpha_composite(sh_img, (px + int(6 * s), py + int(16 * s)))
+    out.alpha_composite(card_rot, (px, py))
+    return out.convert("RGB")
+
+
+def draw_red_impact_stat(im: Image.Image, number_str: str, subtitle: str = "", kicker: str = "", has_pip: bool = False, t_since_appear: float = 1.0) -> Image.Image:
+    """V142 Clean Editorial Gold/White Stat Overlay (exact reference documentary style, zero clunky boxes)."""
+    if isinstance(number_str, dict):
+        if not subtitle:
+            subtitle = str(number_str.get("label") or "")
+        number_str = str(number_str.get("display") or number_str.get("raw") or "")
+    if not number_str or str(number_str).strip().startswith("{"):
+        return im
+    w, h = im.size
+    is_portrait = h > w
+    s = min(w, h) / 1080.0
+    pop = _ease_out_back(min(1.0, max(0.0, t_since_appear / 0.34)))
+    eff_s = s * (0.82 + 0.18 * pop)
+
+    layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    f_num = _load_font(int((134 if is_portrait else 118) * eff_s), bold=True)
+    f_sub = _load_font(int((36 if is_portrait else 30) * s), bold=True)
+    f_kick = _load_font(int((24 if is_portrait else 20) * s), bold=True)
+
+    num_txt = str(number_str).strip()
+    nw = d.textlength(num_txt, font=f_num)
+    sub_txt = subtitle.strip()[:34] if subtitle else ""
+    sub_w = d.textlength(sub_txt, font=f_sub) if sub_txt else 0
+
+    cx = w / 2.0 if is_portrait else (w * 0.28 if has_pip else w * 0.50)
+    base_y = int(h * (0.50 if has_pip else 0.14)) if is_portrait else int(h * 0.13)
+
+    # Subtle radial dark readability scrim behind stat (never a heavy bordered rectangle)
+    scrim_w = int(max(nw, sub_w, 320 * s) + 90 * s)
+    scrim_h = int((210 if sub_txt else 155) * s)
+    sc = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    ImageDraw.Draw(sc).rounded_rectangle(
+        (int(cx - scrim_w / 2), base_y - int(42 * s), int(cx + scrim_w / 2), base_y + scrim_h),
+        radius=int(36 * s),
+        fill=(4, 8, 16, 138),
+    )
+    layer.alpha_composite(sc.filter(ImageFilter.GaussianBlur(radius=int(24 * s))))
+
+    if kicker:
+        kw = d.textlength(kicker.upper(), font=f_kick)
+        d.text((cx - kw / 2.0, base_y - int(30 * s)), kicker.upper(), font=f_kick, fill=(*WTB_GOLD, 245))
+    nx = cx - nw / 2.0
+    for ox, oy in [(-4, 5), (4, 5), (0, 8)]:
+        d.text((nx + ox, base_y + oy), num_txt, font=f_num, fill=(0, 0, 0, 225))
+    d.text((nx, base_y), num_txt, font=f_num, fill=(*WTB_GOLD, 255))
+    if sub_txt:
+        sx = cx - sub_w / 2.0
+        for ox, oy in [(-2, 3), (2, 3), (0, 4)]:
+            d.text((sx + ox, base_y + int(134 * s) + oy), sub_txt, font=f_sub, fill=(0, 0, 0, 220))
+        d.text((sx, base_y + int(134 * s)), sub_txt, font=f_sub, fill=(*WHITE, 252))
+    return Image.alpha_composite(im.convert("RGBA"), layer).convert("RGB")
+
+
+def draw_kinetic_top_captions(im: Image.Image, cues: list, t: float, accent_color: tuple = WTB_ORANGE) -> Image.Image:
+    """V142 Clean Reference Orange-Highlight Subtitles (exact PhUy2dFrwY4 look: crisp white text + glowing orange active word, zero bulky boxes)."""
+    cue = next((c for c in cues if c["start"] - 0.04 <= t <= c["end"] + 0.08), None)
+    if not cue:
+        return im
+    w, h = im.size
+    s = w / 1080.0
+    raw_txt = str(cue.get("text") or "").strip()
+    words = raw_txt.split()
+    if not words:
+        return im
+
+    timed = cue.get("words") or []
+    if timed and len(timed) == len(words):
+        active_idx = 0
+        for i_w, tw in enumerate(timed):
+            if float(tw.get("start", 0.0)) <= t:
+                active_idx = i_w
+    else:
+        dur = max(0.15, float(cue["end"]) - float(cue["start"]))
+        active_idx = min(len(words) - 1, int(max(0.0, min(0.999, (t - float(cue["start"])) / dur)) * len(words)))
+
+    layer = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    f = _load_font(int(48 * s), bold=True)
+    space_w = d.textlength(" ", font=f) + int(2 * s)
+    max_w = w * 0.84
+
+    lines, cur, cur_w = [], [], 0.0
+    for idx, wd in enumerate(words):
+        ww = d.textlength(wd, font=f)
+        if cur and cur_w + space_w + ww > max_w:
+            lines.append(cur)
+            cur, cur_w = [(idx, wd, ww)], ww
+        else:
+            cur.append((idx, wd, ww))
+            cur_w += (space_w if len(cur) > 1 else 0.0) + ww
+    if cur:
+        lines.append(cur)
+
+    line_h = int(60 * s)
+    total_h = len(lines) * line_h
+    # Clean lower-center placement (matches PhUy2dFrwY4 at ~76% height, safely above YouTube Shorts UI!)
+    y = int(h * 0.77 - total_h / 2.0)
+
+    # Subtle soft dark gradient behind subtitle line only
+    sc = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    ImageDraw.Draw(sc).rounded_rectangle(
+        (int(w * 0.08), y - int(18 * s), int(w * 0.92), y + total_h + int(14 * s)),
+        radius=int(24 * s),
+        fill=(0, 0, 0, 105),
+    )
+    layer.alpha_composite(sc.filter(ImageFilter.GaussianBlur(radius=int(18 * s))))
+
+    hi_col = WTB_ORANGE if accent_color == WTB_RED else accent_color
+    for line in lines:
+        lw = sum(item[2] for item in line) + space_w * max(0, len(line) - 1)
+        x = (w - lw) / 2.0
+        for idx, wd, ww in line:
+            col = hi_col if idx == active_idx else WHITE
+            for ox, oy in [(-3, 3), (3, 3), (0, 5), (-2, -2), (2, -2)]:
+                d.text((x + ox, y + oy), wd, font=f, fill=(0, 0, 0, 238))
+            d.text((x, y), wd, font=f, fill=(*col, 255))
+            x += ww + space_w
+        y += line_h
+    return Image.alpha_composite(im.convert("RGBA"), layer).convert("RGB")
+
+
+def draw_editorial_info_overlay(
+    im: Image.Image,
+    headline: str = "",
+    summary: str = "",
+    kicker: str = "WORLD TALK BRIEF",
+    t: float = 1.0,
+) -> Image.Image:
+    """V142 Minimalist Documentary Top Header (exact PhUy2dFrwY4 look: gold kicker + bold white headline over soft top scrim)."""
+    hl = re.sub(r"\s+", " ", str(headline or "")).strip()[:48]
+    if not hl:
+        return im
+    w, h = im.size
+    is_portrait = h > w
+    s = min(w, h) / 1080.0
+    slide = _ease_out_cubic(min(1.0, max(0.0, t / 0.30)))
+    dy = int((1.0 - slide) * 20 * s)
+
+    layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    # Soft top readability scrim (no boxy border!)
+    scrim_h = int(h * (0.20 if is_portrait else 0.18))
+    for yi in range(scrim_h):
+        a = int(175 * ((1.0 - yi / max(1, scrim_h)) ** 1.45) * slide)
+        d.line((0, yi, w, yi), fill=(4, 8, 16, a))
+
+    f_kick = _load_font(int((24 if is_portrait else 20) * s), bold=True)
+    f_hl = _load_font(int((52 if is_portrait else 44) * s), bold=True)
+    kick_txt = str(kicker or "WORLD TALK BRIEF").upper()[:28]
+
+    if is_portrait:
+        ky = int(h * 0.048) + dy
+        kw = d.textlength(kick_txt, font=f_kick)
+        d.text(((w - kw) / 2.0, ky), kick_txt, font=f_kick, fill=(*WTB_GOLD, int(248 * slide)))
+        lines = _wrap_lines_px(d, hl, f_hl, int(w * 0.86), max_lines=2)
+        hy = ky + int(34 * s)
+        for ln in lines:
+            lw = d.textlength(ln, font=f_hl)
+            lx = (w - lw) / 2.0
+            for ox, oy in [(-3, 4), (3, 4), (0, 6)]:
+                d.text((lx + ox, hy + oy), ln, font=f_hl, fill=(0, 0, 0, int(225 * slide)))
+            d.text((lx, hy), ln, font=f_hl, fill=(*WHITE, int(252 * slide)))
+            hy += int(58 * s)
+    else:
+        lx = int(w * 0.045)
+        ky = int(h * 0.045) + dy
+        d.text((lx, ky), kick_txt, font=f_kick, fill=(*WTB_GOLD, int(248 * slide)))
+        hy = ky + int(28 * s)
+        for ox, oy in [(-2, 3), (2, 3), (0, 5)]:
+            d.text((lx + ox, hy + oy), hl, font=f_hl, fill=(0, 0, 0, int(220 * slide)))
+        d.text((lx, hy), hl, font=f_hl, fill=(*WHITE, int(252 * slide)))
+    return Image.alpha_composite(im.convert("RGBA"), layer).convert("RGB")

@@ -230,18 +230,21 @@ def render_dedicated_short(short_beats, dossier, audio_by_id, out_mp4, cfg, styl
                     seg_t = max(0.0, t_local - seg["start"])
                     seg_dur = max(0.5, seg["end"] - seg["start"])
                     seg_mode = seg["mode"]
-                    # V136 Shorts Visual Balance: use full-screen HD photo/video on middle beats when available (no map spam or empty holograms!)
-                    if b_idx > 0 and not beat.get("is_cta") and ev_im is not None and beat.get("visual", {}).get("kind") not in {"chart", "stat_callout"}:
-                        if seg_mode in {"geo_map", "timeline_3d", "network_flow_3d", "tech_3d", "compare_3d", "election_poll_3d"}:
-                            seg_mode = "cinema_media"
-
-                    # Current live evidence frame (video clip or cycling HD photos)
+                    # Current live evidence frame (video clip or cycling HD photos) — computed BEFORE mode balance!
                     ev_im = None
                     if v_data is not None:
                         ev_im = Image.frombytes("RGB", (w, h), v_data)
                     elif short_stills:
                         s_idx = min(len(short_stills) - 1, int(t_local / max(2.0, dur / max(1, len(short_stills)))))
                         ev_im = short_stills[s_idx]
+
+                    # V142 Reference Polaroid-Globe Rhythm:
+                    # Alternate Globe + Floating Archival Polaroid Card (even beats) <-> Full-Screen Documentary Photo/Video (odd beats)
+                    if b_idx > 0 and not beat.get("is_cta") and ev_im is not None and beat.get("visual", {}).get("kind") not in {"chart", "stat_callout"}:
+                        if b_idx % 2 == 1 and seg_mode in {"geo_map", "timeline_3d", "network_flow_3d", "tech_3d", "compare_3d", "election_poll_3d"}:
+                            seg_mode = "cinema_media"
+                        elif b_idx % 2 == 0 and seg_mode in {"tech_3d", "network_flow_3d", "election_poll_3d"}:
+                            seg_mode = "geo_map"
 
                     if use_geonews and beat.get("is_cta"):
                         full_story_geo_txt = f"{(dossier.get('topic') if isinstance(dossier, dict) else '') or ''} {story_title} " + " ".join(str(b.get("narration") or "") for b in short_beats)
@@ -302,7 +305,7 @@ def render_dedicated_short(short_beats, dossier, audio_by_id, out_mp4, cfg, styl
                         if use_mblur and prev_3d_im is not None and seg_t >= 0.18 and seg_mode in {"geo_map", "tech_3d", "space_science_3d", "market_3d"}:
                             im = Image.blend(im, prev_3d_im, 0.22)
                         prev_3d_im = im
-                        if seg_mode not in {"cinema_media", "compare_3d", "timeline_3d", "evidence_3d", "election_poll_3d"} and not (b_idx == 0 and seg_idx == 0):
+                        if seg_mode not in {"compare_3d", "timeline_3d", "evidence_3d", "election_poll_3d"} and not (b_idx == 0 and seg_idx == 0) and not (ev_im is not None and seg_mode != "cinema_media"):
                             im = v120.draw_editorial_info_overlay(
                                 im,
                                 headline=pip_label,
@@ -368,8 +371,8 @@ def render_dedicated_short(short_beats, dossier, audio_by_id, out_mp4, cfg, styl
                     if beat.get("is_cta") and not use_geonews:
                         im = wtb_brand.draw_short_cta(im, t_local, dur, bar_col, cfg)
                     # Captions: top-center white/red kinetic in V120 Geonews mode, else classic lower-center
-                    if use_geonews and b_idx > 0:
-                        im = v120.draw_kinetic_top_captions(im, cues, t_local, accent_color=v120.WTB_RED)
+                    if use_geonews:
+                        im = v120.draw_kinetic_top_captions(im, cues, t_local, accent_color=v120.WTB_ORANGE)
                     elif not use_geonews:
                         im = draw_shorts_word_highlight_captions(im, cues, t_local, accent_color=(250, 204, 21))
                     encoder.stdin.write(im.tobytes())

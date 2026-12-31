@@ -257,8 +257,8 @@ def _bottom_scrim(w, h):
     return layer
 
 
-def draw_long_captions(im, chunks, t, accent=YELLOW):
-    """V139 Fancy Kinetic Broadcast Subtitles: frosted dark-glass pill, smooth spring slide-in, glowing crimson active-word pill & pop scale."""
+def draw_long_captions(im, chunks, t, accent=(255, 142, 36)):
+    """V142 Clean Documentary Subtitles (exact reference style): crisp white bold typography + glowing warm orange active word, smooth spring slide-in, zero bulky pill box."""
     if not chunks:
         return im
     cue = None
@@ -275,111 +275,59 @@ def draw_long_captions(im, chunks, t, accent=YELLOW):
     layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
 
-    # Smooth spring slide-up + alpha fade on each new caption chunk
     dt_in = max(0.0, t - float(cue["start"]))
     in_p = min(1.0, dt_in / 0.14)
     ease_in = 1.0 - (1.0 - in_p) ** 3
-    dy_in = int((1.0 - ease_in) * 16 * s)
+    dy_in = int((1.0 - ease_in) * 14 * s)
     alpha_scale = max(0.25, ease_in)
 
-    f = font(int(h * 0.038), True)
-    f_act = font(int(h * 0.041), True)
-    stroke = max(2, int(h * 0.0028))
+    f = font(int(h * 0.040), True)
+    f_act = font(int(h * 0.042), True)
     texts = [x["text"] for x in cue["words"]]
     active = -1
-    act_dt = 0.0
     for i, x in enumerate(cue["words"]):
         if x["start"] <= t:
             active = i
-            act_dt = max(0.0, t - float(x["start"]))
 
-    lines = _wrap(d, texts, f, w * 0.72)[:2]
-    line_h = int(f.size * 1.38)
+    lines = _wrap(d, texts, f, w * 0.74)[:2]
+    line_h = int(f.size * 1.32)
     space = d.textlength(" ", font=f) + int(4 * s)
 
-    # Compute tight glass container bounds around wrapped lines
     line_widths = []
     idx_probe = 0
     for line in lines:
         lw = 0.0
         for wi, word in enumerate(line):
             wf = f_act if idx_probe == active else f
-            lw += d.textlength(word, font=wf) + (int(14 * s) if idx_probe == active else 0)
+            lw += d.textlength(word, font=wf)
             if wi < len(line) - 1:
                 lw += space
             idx_probe += 1
         line_widths.append(lw)
 
-    max_lw = max(line_widths) if line_widths else 0.0
-    pad_x = int(28 * s)
-    pad_y = int(14 * s)
-    box_w = int(max_lw) + pad_x * 2
-    box_h = line_h * len(lines) + pad_y * 2 - int(6 * s)
-    bx0 = (w - box_w) // 2
-    by0 = int(h * 0.942) - box_h + dy_in
+    total_h = line_h * len(lines)
+    y = int(h * 0.925) - total_h + dy_in
+    hi_col = (255, 142, 36) if accent == YELLOW else accent
 
-    # Subtle drop shadow + sleek frosted dark-glass pill backdrop
-    d.rounded_rectangle(
-        (bx0 + int(3 * s), by0 + int(7 * s), bx0 + box_w + int(3 * s), by0 + box_h + int(7 * s)),
-        radius=int(18 * s),
-        fill=(0, 0, 0, int(135 * alpha_scale)),
-    )
-    d.rounded_rectangle(
-        (bx0, by0, bx0 + box_w, by0 + box_h),
-        radius=int(18 * s),
-        fill=(10, 16, 28, int(212 * alpha_scale)),
-        outline=(255, 255, 255, int(48 * alpha_scale)),
-        width=max(1, int(1.5 * s)),
-    )
-    # Subtle top accent glint bar
-    d.rounded_rectangle(
-        (bx0 + int(22 * s), by0, bx0 + box_w - int(22 * s), by0 + max(2, int(2.5 * s))),
-        radius=2,
-        fill=(220, 38, 38, int(210 * alpha_scale)),
-    )
-
-    y = by0 + pad_y - int(2 * s)
     idx = 0
     for li, line in enumerate(lines):
         x = (w - line_widths[li]) / 2.0
         for word in line:
             is_act = (idx == active)
-            is_past = (active >= 0 and idx < active)
             wf = f_act if is_act else f
             ww = d.textlength(word, font=wf)
+            wy = y - (int(2 * s) if is_act else 0)
+            # Crisp soft black outline/drop-shadow for 100% legibility over any footage
+            for ox, oy in [(-3, 3), (3, 3), (0, 5), (-2, -2), (2, -2)]:
+                d.text((x + ox, wy + oy), word, font=wf, fill=(0, 0, 0, int(235 * alpha_scale)))
             if is_act:
-                # Subtle pop-in highlight pill behind active spoken word
-                pop_b = min(1.0, act_dt / 0.09)
-                pill_pad_x = int((9 + 3 * pop_b) * s)
-                pill_pad_y = int(4 * s)
-                px0 = x - int(2 * s)
-                px1 = x + ww + pill_pad_x * 2 - int(8 * s)
-                py0 = y - pill_pad_y
-                py1 = y + int(wf.size * 1.12) + pill_pad_y
-                d.rounded_rectangle(
-                    (px0, py0, px1, py1),
-                    radius=int(10 * s),
-                    fill=(220, 38, 38, int(242 * alpha_scale)),
-                    outline=(254, 202, 202, int(145 * alpha_scale)),
-                    width=max(1, int(1.2 * s)),
-                )
-                d.text((px0 + pill_pad_x - int(2 * s), y - int(2 * s)), word, font=wf, fill=(255, 255, 255, int(255 * alpha_scale)))
-                x += (px1 - px0) + space
+                d.text((x, wy), word, font=wf, fill=(*hi_col, int(255 * alpha_scale)))
             else:
-                col = (248, 250, 252) if is_past else (216, 224, 236)
-                d.text(
-                    (x, y + int(1 * s)),
-                    word,
-                    font=wf,
-                    fill=col + (int(248 * alpha_scale),),
-                    stroke_width=stroke,
-                    stroke_fill=(6, 10, 18, int(225 * alpha_scale)),
-                )
-                x += ww + space
+                d.text((x, wy), word, font=wf, fill=(255, 255, 255, int(248 * alpha_scale)))
+            x += ww + space
             idx += 1
         y += line_h
     return Image.alpha_composite(base, layer).convert("RGB")
-
 
 def caption_cues_for_shorts(narration, audio, duration=None, max_words=3):
     """Chunks for big Shorts captions; each cue keeps per-word timing for the active highlight."""
