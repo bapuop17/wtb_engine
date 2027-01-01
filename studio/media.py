@@ -1216,7 +1216,7 @@ class Media:
                 self.vision_total += 1
                 try:
                     verdict = self.brain.json(
-                        "You are a strict 1080p documentary photo editor. Does this image sharply and accurately depict the exact person, place, object or event in 'query' and 'narration' WITHOUT being blurry/pixelated, a TV news studio anchor, a watermarked photo, a chart/infographic/timeline, or unrelated content? Return JSON with boolean key pass and string key reason.",
+                        "You are a strict 1080p documentary photo editor. Does this image sharply and accurately depict the exact person, place, object or event in 'query' and 'narration' WITHOUT being blurry/pixelated, a TV news studio anchor, a spliced two-face clickbait collage/YouTube thumbnail, a watermarked photo, a chart/infographic/timeline, or unrelated content? Return JSON with boolean key pass and string key reason.",
                         {"query": query, "narration": str(beat.get("narration", ""))[:220]},
                         image=_jpeg_bytes(reg["path"]),
                     )

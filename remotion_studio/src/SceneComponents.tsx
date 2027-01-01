@@ -410,7 +410,7 @@ export const BrollCinemaScene: React.FC<{
       <AbsoluteFill
         style={{
           background:
-            `radial-gradient(circle at 50% 45%, rgba(0,0,0,0) 44%, rgba(4,8,16,0.76) 100%), linear-gradient(0deg, ${glowColor} 0%, rgba(0,0,0,0) 32%)`,
+            `radial-gradient(circle at 50% 45%, rgba(0,0,0,0) 42%, rgba(4,8,16,0.78) 100%), linear-gradient(0deg, rgba(4,8,16,0.82) 0%, ${glowColor} 22%, rgba(0,0,0,0) 40%)`,
         }}
       />
       {flashOpacity > 0 && (

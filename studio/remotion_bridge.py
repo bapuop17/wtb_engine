@@ -142,6 +142,17 @@ def export_remotion_props(
     globe_used = 0
     climax_idx = max(2, int(len(beats or []) * 0.72))
 
+    # V150: Build story-wide unique photo pool so no beat ever sits frozen on a single photo for 10+ seconds
+    _story_photo_pool = []
+    _pool_seen = set()
+    for _b in (beats or []):
+        for _a in ([_b.get("asset")] + list(_b.get("extra_assets") or [])):
+            if isinstance(_a, dict) and _a.get("kind") == "photo" and _a.get("path"):
+                _ps = str(_a["path"])
+                if _ps not in _pool_seen and Path(_ps).exists():
+                    _pool_seen.add(_ps)
+                    _story_photo_pool.append(_a)
+
     for idx, beat in enumerate(beats or []):
         dur = float(beat.get("duration") or 5.0)
         nframes = max(fps, int(round(dur * fps)))
@@ -158,6 +169,17 @@ def export_remotion_props(
         for ea in beat.get("extra_assets") or []:
             if isinstance(ea, dict) and ea.get("path"):
                 raw_assets.append(ea)
+        # V150: If beat has < 3 shots (and is >= 5s), top up with fresh distinct photos from the story pool for crisp 3s documentary cuts
+        if len(raw_assets) < 3 and dur >= 5.0 and _story_photo_pool and not (beat.get("is_outro") or beat.get("is_cta")):
+            _cur_p = {str(a.get("path")) for a in raw_assets if isinstance(a, dict)}
+            _start_off = (idx * 2) % len(_story_photo_pool)
+            for _k in range(len(_story_photo_pool)):
+                _cand = _story_photo_pool[(_start_off + _k) % len(_story_photo_pool)]
+                if str(_cand.get("path")) not in _cur_p:
+                    raw_assets.append(_cand)
+                    _cur_p.add(str(_cand.get("path")))
+                    if len(raw_assets) >= 3:
+                        break
 
         staged_assets = []
         seen_src = set()
@@ -345,7 +367,7 @@ def render_with_remotion(
             "--gl", "swangle",
         ]
         t_start = time.time()
-        print(f"Remotion 3D Studio V149 (Cinema Director + Real CC0 Audio + 3D): rendering {comp_id} ({len(beats)} scenes @ {fps}fps, conc={eff_conc})...", flush=True)
+        print(f"Remotion 3D Studio V150 (Cinema Director + Real CC0 Audio + 3D): rendering {comp_id} ({len(beats)} scenes @ {fps}fps, conc={eff_conc})...", flush=True)
         res = subprocess.run(cmd, cwd=str(rem_dir), capture_output=True, text=True, timeout=timeout)
         print(f"Remotion 3D Studio finished {comp_id} in {time.time() - t_start:.1f}s (rc={res.returncode})", flush=True)
         if res.returncode != 0 or not raw_mp4.exists() or raw_mp4.stat().st_size < 50_000:

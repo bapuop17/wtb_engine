@@ -28,7 +28,7 @@
   "channel_tagline": "Global stories. Clearly explained.",
   "channel_outro": true,
   "short_cta": true,
-  "subscribe_nudge": true,
+  "subscribe_nudge": false,
   "channel_bug": true,
   "burn_long_captions": true,
   "upload_captions": true,
