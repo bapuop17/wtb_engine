@@ -190,7 +190,7 @@ def _pick_scene_type(beat: dict, idx: int, places: list, assets: list, years: li
 
 
 def _ai_direct_beats(beats: list, title: str, dossier: dict, brain, is_short: bool = False) -> dict:
-    """V154 Autonomous AI Creative Director: chooses sceneType, highlightPhrase, markerFocus, and compareBars by meaning (via Groq/NVIDIA/OpenRouter/Gemini)."""
+    """V156 Autonomous AI Creative Director: chooses sceneType, highlightPhrase, markerFocus, and compareBars by meaning (via Groq/NVIDIA/OpenRouter/Gemini)."""
     if brain is None or not hasattr(brain, "json") or not beats:
         return {}
     allowed_scenes = {
@@ -239,10 +239,10 @@ def _ai_direct_beats(beats: list, title: str, dossier: dict, brain, is_short: bo
                 "compareBars": item.get("compareBars") if isinstance(item.get("compareBars"), list) else [],
             }
         if out:
-            print(f"V154 AI Creative Director planned {len(out)} beats via {getattr(brain, 'provider', 'ai')}/{getattr(brain, 'model', '')}", flush=True)
+            print(f"V156 AI Creative Director planned {len(out)} beats via {getattr(brain, 'provider', 'ai')}/{getattr(brain, 'model', '')}", flush=True)
         return out
     except Exception as exc:
-        print(f"V154 AI Creative Director skipped (using deterministic director): {str(exc)[:100]}", flush=True)
+        print(f"V156 AI Creative Director skipped (using deterministic director): {str(exc)[:100]}", flush=True)
         return {}
 
 
@@ -560,7 +560,7 @@ def render_with_remotion(
             "--gl", "swangle",
         ]
         t_start = time.time()
-        print(f"Remotion 3D Studio V154 (Cinema Director + Real CC0 Audio + 3D): rendering {comp_id} ({len(beats)} scenes @ {fps}fps, conc={eff_conc})...", flush=True)
+        print(f"Remotion 3D Studio V156 (Cinema Director + Real CC0 Audio + 3D): rendering {comp_id} ({len(beats)} scenes @ {fps}fps, conc={eff_conc})...", flush=True)
         res = subprocess.run(cmd, cwd=str(rem_dir), capture_output=True, text=True, timeout=timeout)
         print(f"Remotion 3D Studio finished {comp_id} in {time.time() - t_start:.1f}s (rc={res.returncode})", flush=True)
         if res.returncode != 0 or not raw_mp4.exists() or raw_mp4.stat().st_size < 50_000:

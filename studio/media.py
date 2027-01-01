@@ -4,6 +4,7 @@ import io
 import json
 import os
 import re
+import time
 import shutil
 import subprocess
 from pathlib import Path
@@ -196,7 +197,7 @@ def youtube_event_clips(query, work_dir, max_clips=3):
     clean_q = re.sub(r"[^\w\s-]", " ", str(query or "")).strip()
     if not clean_q:
         return []
-    search_q = f"ytsearch8:{clean_q} documentary b-roll aerial footage -anchor -debate -live"
+    search_q = f"ytsearch10:{clean_q} footage OR raw video OR press briefing -anchor -debate -live -podcast -reaction"
     results = []
     try:
         proc = subprocess.run(
@@ -397,7 +398,7 @@ def serper_google_videos(query, work_dir, max_clips=2):
             "POST",
             "https://google.serper.dev/videos",
             headers={"X-API-KEY": api_key, "Content-Type": "application/json"},
-            json={"q": f"{clean_q} documentary b-roll aerial footage -anchor -debate -live", "num": 10},
+            json={"q": f"{clean_q} footage OR raw video OR press -anchor -debate -live -podcast", "num": 12},
             timeout=15,
             retries=1,
         ).json()
@@ -669,6 +670,387 @@ def wikipedia_entity_photos(query, max_results=5):
     except Exception:
         pass
     return results
+
+
+
+
+def openverse_global_photos(query, max_results=12):
+    """V155: Keyless Openverse API (800M+ worldwide openly licensed photos from Flickr, Wikimedia, press archives)."""
+    clean_q = re.sub(r"[^\w\s-]", " ", str(query or "")).strip()
+    if not clean_q:
+        return []
+    out = []
+    try:
+        r = request(
+            "GET",
+            "https://api.openverse.org/v1/images/",
+            params={"q": clean_q, "page_size": min(20, max_results), "aspect_ratio": "wide", "size": "large"},
+            headers={"User-Agent": "WorldTalkBriefStudio/4.0 (https://github.com/bapuop17/wtb_engine)"},
+            timeout=14,
+            retries=1,
+        ).json()
+        for it in (r.get("results") or []):
+            url = str(it.get("url") or "").strip()
+            if not url.startswith("http"):
+                continue
+            w, h = int(it.get("width") or 0), int(it.get("height") or 0)
+            if (w and w < 900) or (h and h < 500):
+                continue
+            title = str(it.get("title") or clean_q).strip()
+            if any(jt in title.lower() for jt in JUNK_MEDIA_TERMS):
+                continue
+            lic = str(it.get("license") or "cc-by").upper()
+            out.append({
+                "provider": "Openverse Global Archive",
+                "kind": "photo",
+                "url": url,
+                "fallback_url": str(it.get("thumbnail") or ""),
+                "page_url": str(it.get("foreign_landing_url") or url),
+                "caption": title[:160],
+                "creator": str(it.get("creator") or "Openverse Contributor"),
+                "license": f"CC {lic}",
+                "license_url": str(it.get("license_url") or "https://creativecommons.org/licenses/by/4.0/"),
+                "date": "recent",
+                "label": "GLOBAL ARCHIVE PHOTO",
+            })
+            if len(out) >= max_results:
+                break
+    except Exception:
+        pass
+    return out
+
+
+def nasa_public_media(query, work_dir, kind="footage", max_results=2):
+    """V155: Keyless NASA Image & Video Library API (100% Public Domain HD MP4 video & 4K photos)."""
+    clean_q = re.sub(r"[^\w\s-]", " ", str(query or "")).strip()
+    if not clean_q:
+        return []
+    mtype = "video" if kind == "footage" else "image"
+    out = []
+    try:
+        r = request(
+            "GET",
+            "https://images-api.nasa.gov/search",
+            params={"q": clean_q, "media_type": mtype, "page_size": max(4, max_results * 3)},
+            timeout=14,
+            retries=1,
+        ).json()
+        items = ((r.get("collection") or {}).get("items") or [])
+        for it in items:
+            if len(out) >= max_results:
+                break
+            data = (it.get("data") or [{}])[0]
+            title = str(data.get("title") or clean_q).strip()
+            nasa_id = str(data.get("nasa_id") or "")
+            href = str(it.get("href") or "")
+            if not href.startswith("http"):
+                continue
+            if kind == "photo":
+                links = it.get("links") or []
+                img_u = next((l.get("href") for l in links if str(l.get("href") or "").startswith("http")), "")
+                if img_u:
+                    out.append({
+                        "provider": "NASA Public Domain",
+                        "kind": "photo",
+                        "url": img_u,
+                        "page_url": f"https://images.nasa.gov/details/{nasa_id}",
+                        "caption": title[:160],
+                        "creator": "NASA",
+                        "license": "Public Domain",
+                        "license_url": "https://www.nasa.gov/multimedia/guidelines/index.html",
+                        "date": str(data.get("date_created") or "recent")[:10],
+                        "label": "NASA OFFICIAL PHOTO",
+                    })
+            else:
+                assets = request("GET", href, timeout=12, retries=0).json()
+                mp4_u = next((u for u in assets if isinstance(u, str) and u.lower().endswith(".mp4") and ("orig" in u.lower() or "medium" in u.lower() or "large" in u.lower())), "")
+                if not mp4_u:
+                    mp4_u = next((u for u in assets if isinstance(u, str) and u.lower().endswith(".mp4")), "")
+                if not mp4_u:
+                    continue
+                out_raw = Path(work_dir) / f"nasa_{digest(mp4_u)}.mp4"
+                out_clean = Path(work_dir) / f"nasa_{digest(mp4_u)}_clean.mp4"
+                if not out_clean.exists():
+                    download(mp4_u, out_raw)
+                    run_ff([
+                        "-i", str(out_raw), "-an", "-t", "12",
+                        "-vf", "scale=1920:1080:flags=lanczos:force_original_aspect_ratio=increase,crop=1920:1080,fps=30",
+                        "-c:v", "libx264", "-preset", "fast", "-crf", "16", "-pix_fmt", "yuv420p",
+                        str(out_clean),
+                    ], timeout=60)
+                    out_raw.unlink(missing_ok=True)
+                if out_clean.exists() and out_clean.stat().st_size > 40_000:
+                    out.append({
+                        "provider": "NASA Public Domain Video",
+                        "kind": "footage",
+                        "url": mp4_u,
+                        "page_url": f"https://images.nasa.gov/details/{nasa_id}",
+                        "path": str(out_clean),
+                        "caption": title[:160],
+                        "creator": "NASA",
+                        "license": "Public Domain",
+                        "license_url": "https://www.nasa.gov/multimedia/guidelines/index.html",
+                        "date": str(data.get("date_created") or "recent")[:10],
+                        "label": "NASA RAW FOOTAGE",
+                    })
+    except Exception:
+        pass
+    return out
+
+
+def wikimedia_raw_videos(query, work_dir, max_clips=2):
+    """V155: Keyless Wikimedia Commons Raw Video API (WebM/MP4/OGG global event, leader, country & press clips)."""
+    clean_q = re.sub(r"[^\w\s-]", " ", str(query or "")).strip()
+    if not clean_q:
+        return []
+    out = []
+    try:
+        r = request(
+            "GET",
+            "https://commons.wikimedia.org/w/api.php",
+            params={
+                "action": "query",
+                "generator": "search",
+                "gsrnamespace": 6,
+                "gsrsearch": f"filetype:video {clean_q}",
+                "gsrlimit": 8,
+                "prop": "imageinfo",
+                "iiprop": "url|size|mime|extmetadata",
+                "format": "json",
+            },
+            headers={"User-Agent": "WorldTalkBriefStudio/4.0 (https://github.com/bapuop17/wtb_engine)"},
+            timeout=15,
+            retries=1,
+        ).json()
+        pages = ((r.get("query") or {}).get("pages") or {}).values()
+        for pg in pages:
+            if len(out) >= max_clips:
+                break
+            ii = (pg.get("imageinfo") or [{}])[0]
+            vurl = str(ii.get("url") or "")
+            mime = str(ii.get("mime") or "").lower()
+            size = int(ii.get("size") or 0)
+            if not vurl.startswith("http") or "video" not in mime or size > 45_000_000:
+                continue
+            title = str(pg.get("title") or clean_q).replace("File:", "").strip()
+            ext = Path(vurl.split("?")[0]).suffix.lower() or ".webm"
+            out_raw = Path(work_dir) / f"wm_{digest(vurl)}{ext}"
+            out_clean = Path(work_dir) / f"wm_{digest(vurl)}_clean.mp4"
+            if not out_clean.exists():
+                try:
+                    download(vurl, out_raw)
+                    run_ff([
+                        "-ss", "2", "-i", str(out_raw), "-an", "-t", "12",
+                        "-vf", "scale=1920:1080:flags=lanczos:force_original_aspect_ratio=increase,crop=1920:1080,fps=30",
+                        "-c:v", "libx264", "-preset", "fast", "-crf", "16", "-pix_fmt", "yuv420p",
+                        str(out_clean),
+                    ], timeout=60)
+                    out_raw.unlink(missing_ok=True)
+                except Exception:
+                    out_raw.unlink(missing_ok=True)
+                    out_clean.unlink(missing_ok=True)
+                    continue
+            if out_clean.exists() and out_clean.stat().st_size > 40_000 and _is_clean_broll_clip(out_clean):
+                meta = ii.get("extmetadata") or {}
+                lic = str((meta.get("LicenseShortName") or {}).get("value") or "CC-BY-SA")
+                out.append({
+                    "provider": "Wikimedia Commons Video",
+                    "kind": "footage",
+                    "url": vurl,
+                    "page_url": str(ii.get("descriptionurl") or vurl),
+                    "path": str(out_clean),
+                    "caption": title[:160],
+                    "creator": "Wikimedia Commons",
+                    "license": lic,
+                    "license_url": str(ii.get("descriptionurl") or "https://commons.wikimedia.org/"),
+                    "date": "recent",
+                    "label": "GLOBAL RAW FOOTAGE",
+                })
+    except Exception:
+        pass
+    return out
+
+
+def dvids_raw_media(query, work_dir, kind="footage", max_results=2):
+    """V155: Optional Free US DoD DVIDS API (1.8M+ Public Domain military/geopolitics raw HD clips & photos)."""
+    api_key = os.getenv("DVIDS_API_KEY", "").strip()
+    clean_q = re.sub(r"[^\w\s-]", " ", str(query or "")).strip()
+    if not api_key or not clean_q:
+        return []
+    out = []
+    try:
+        r = request(
+            "GET",
+            "https://api.dvidshub.net/search",
+            params={"q": clean_q, "type": "video" if kind == "footage" else "image", "max_results": max(4, max_results * 2), "api_key": api_key},
+            timeout=14,
+            retries=1,
+        ).json()
+        for it in (r.get("results") or []):
+            if len(out) >= max_results:
+                break
+            title = str(it.get("title") or clean_q).strip()
+            page_u = str(it.get("url") or "https://www.dvidshub.net/")
+            thumb_u = str(it.get("thumbnail") or "")
+            if kind == "photo" and thumb_u.startswith("http"):
+                out.append({
+                    "provider": "DVIDS Public Domain",
+                    "kind": "photo",
+                    "url": thumb_u,
+                    "page_url": page_u,
+                    "caption": title[:160],
+                    "creator": str(it.get("unit_name") or "DVIDS"),
+                    "license": "Public Domain",
+                    "license_url": "https://www.dvidshub.net/about/copyright",
+                    "date": str(it.get("date_published") or "recent")[:10],
+                    "label": "OFFICIAL RAW PHOTO",
+                })
+    except Exception:
+        pass
+    return out
+
+
+
+
+def fundus_global_news_images(query, max_results=20):
+    """V156: Uses flairNLP/fundus open-source global news crawler when installed to pull highest-res press photos + captions worldwide."""
+    clean_q = re.sub(r"[^\w\s-]", " ", str(query or "")).strip()
+    if not clean_q:
+        return []
+    q_words = [w.lower() for w in re.findall(r"[A-Za-z0-9]{3,}", clean_q)]
+    if not q_words:
+        return []
+    out = []
+    try:
+        from fundus import Crawler, PublisherCollection
+        # Sample global English/international collections quickly with a strict time/article cap
+        cols = []
+        for cname in ("us", "uk", "in_", "au", "ca", "de", "fr"):
+            c_obj = getattr(PublisherCollection, cname, None)
+            if c_obj is not None:
+                cols.append(c_obj)
+        if not cols:
+            return []
+        crawler = Crawler(*cols[:4])
+        t0 = time.time()
+        scanned = 0
+        for art in crawler.crawl(max_articles=30):
+            scanned += 1
+            if time.time() - t0 > 12.0 or len(out) >= max_results:
+                break
+            title_l = str(getattr(art, "title", "") or "").lower()
+            body_l = str(getattr(art, "plaintext", "") or "")[:600].lower()
+            hits = sum(1 for w in q_words if w in title_l or w in body_l)
+            if hits < max(1, min(2, len(q_words))):
+                continue
+            for img in (getattr(art, "images", None) or []):
+                vers = getattr(img, "versions", None) or []
+                best_u = ""
+                if vers:
+                    vers_sorted = sorted(vers, key=lambda v: int(getattr(v, "size", None).width if getattr(v, "size", None) else 0), reverse=True)
+                    best_u = str(getattr(vers_sorted[0], "url", "") or "")
+                if not best_u.startswith("http"):
+                    continue
+                cap = str(getattr(img, "caption", "") or getattr(img, "description", "") or getattr(art, "title", "") or clean_q).strip()
+                out.append({
+                    "provider": "Fundus Global News",
+                    "kind": "photo",
+                    "url": best_u,
+                    "page_url": str(getattr(art, "url", "") or best_u),
+                    "caption": cap[:180],
+                    "creator": str(getattr(art, "publisher", "") or "Global Press"),
+                    "license": "Editorial News Fair Use",
+                    "license_url": str(getattr(art, "url", "") or ""),
+                    "date": "recent",
+                    "label": "GLOBAL PRESS PHOTO",
+                })
+                if len(out) >= max_results:
+                    break
+    except Exception:
+        pass
+    return out
+
+
+def un_global_press_photos(query, max_results=12):
+    """V156: Official United Nations Photo Library (193 countries — summits, crises, diplomacy, zero TV logos)."""
+    clean_q = re.sub(r"[^\w\s-]", " ", str(query or "")).strip()
+    if not clean_q:
+        return []
+    out = []
+    seen = set()
+    try:
+        r = request(
+            "GET",
+            "https://media.un.org/photo/en/search",
+            params={"search_api_fulltext": clean_q},
+            headers={"User-Agent": "WorldTalkBriefStudio/4.0 (https://github.com/bapuop17/wtb_engine)"},
+            timeout=12,
+            retries=0,
+        )
+        html = r.text[:140000]
+        for m in re.finditer(r'https?://[^"\'\s<>]+media\.un\.org[^"\'\s<>]+\.(?:jpg|jpeg|webp)', html, re.I):
+            u = m.group(0).strip()
+            if u in seen or any(b in u.lower() for b in ("logo", "icon", "thumb_small", "avatar")):
+                continue
+            seen.add(u)
+            out.append({
+                "provider": "UN Official Photo",
+                "kind": "photo",
+                "url": u,
+                "page_url": f"https://media.un.org/photo/en/search?search_api_fulltext={quote(clean_q)}",
+                "caption": f"{clean_q} — United Nations Official Press Photo",
+                "creator": "United Nations Photo",
+                "license": "UN Editorial Press",
+                "license_url": "https://media.un.org/photo/en",
+                "date": "recent",
+                "label": "UN OFFICIAL PHOTO",
+            })
+            if len(out) >= max_results:
+                break
+    except Exception:
+        pass
+    return out
+
+
+def eu_audiovisual_media(query, max_results=10):
+    """V156: European Commission Audiovisual Service (official global summits, leaders & crisis press photos, zero logos)."""
+    clean_q = re.sub(r"[^\w\s-]", " ", str(query or "")).strip()
+    if not clean_q:
+        return []
+    out = []
+    seen = set()
+    try:
+        r = request(
+            "GET",
+            "https://audiovisual.ec.europa.eu/en/search",
+            params={"text": clean_q, "type": "PHOTO"},
+            headers={"User-Agent": "WorldTalkBriefStudio/4.0 (https://github.com/bapuop17/wtb_engine)"},
+            timeout=12,
+            retries=0,
+        )
+        html = r.text[:140000]
+        for m in re.finditer(r'https?://[^"\'\s<>]+audiovisual\.ec\.europa\.eu[^"\'\s<>]+\.(?:jpg|jpeg|webp)', html, re.I):
+            u = m.group(0).strip()
+            if u in seen or any(b in u.lower() for b in ("logo", "icon", "avatar", "sprite")):
+                continue
+            seen.add(u)
+            out.append({
+                "provider": "EU Audiovisual Press",
+                "kind": "photo",
+                "url": u,
+                "page_url": "https://audiovisual.ec.europa.eu/en/media/photo",
+                "caption": f"{clean_q} — European Commission Official Press Photo",
+                "creator": "European Union Audiovisual Service",
+                "license": "EU Free Editorial",
+                "license_url": "https://audiovisual.ec.europa.eu/en/copyright",
+                "date": "recent",
+                "label": "OFFICIAL PRESS PHOTO",
+            })
+            if len(out) >= max_results:
+                break
+    except Exception:
+        pass
+    return out
 
 
 def generate_ai_documentary_scene(prompt_text, work_dir, beat_id="B01"):
@@ -978,7 +1360,7 @@ class Media:
         self.topic_anchor = " ".join(t_words[:4])
         urls = [s.get("url") for s in (dossier.get("sources") or []) if isinstance(s, dict) and s.get("url")]
         try:
-            self.article_photos = extract_article_og_images(urls, max_images=8)
+            self.article_photos = extract_article_og_images(urls, max_images=32)
         except Exception:
             self.article_photos = []
 
@@ -1074,6 +1456,22 @@ class Media:
         primary = self.find(beat) if not results else None
         if primary:
             results.append(primary)
+        # V155: On key beats (B01, B04, B07, B10), also try fetching 1 real same-event video clip alongside photos!
+        if kind == "photo" and str(beat.get("id")) in {"B01", "B04", "B07", "B10"} and not any(r.get("kind") == "footage" for r in results):
+            vid_key = (query.lower(), "event_video")
+            if vid_key not in self.cache:
+                v_found = serper_google_videos(query, self.dir, max_clips=1)
+                if not v_found:
+                    v_found = youtube_event_clips(query, self.dir, max_clips=1)
+                if not v_found:
+                    v_found = wikimedia_raw_videos(query, self.dir, max_clips=1)
+                self.cache[vid_key] = v_found
+            for vc in self.cache[vid_key][:1]:
+                if self.uses.get(vc["url"], 0) < 1:
+                    vreg = self._download_and_register(vc, beat["id"], query)
+                    if vreg:
+                        results.insert(0, vreg)
+                        break
 
         # 2. Additional distinct news photos for 4-second fast B-roll sub-cuts!
         if len(results) < count:
@@ -1081,14 +1479,19 @@ class Media:
             photo_key = (alt_q.lower(), "photo")
             if photo_key not in self.cache:
                 found = (
-                    serper_google_images(alt_q, max_results=18)
-                    + gdelt_news_photos(alt_q, max_results=12)
-                    + tavily_web_images(alt_q, max_results=10)
-                    + brave_web_images(alt_q, max_results=10)
-                    + wikipedia_entity_photos(alt_q, max_results=6)
+                    serper_google_images(alt_q, max_results=30)
+                    + gdelt_news_photos(alt_q, max_results=35)
+                    + tavily_web_images(alt_q, max_results=16)
+                    + brave_web_images(alt_q, max_results=16)
+                    + openverse_global_photos(alt_q, max_results=20)
+                    + un_global_press_photos(alt_q, max_results=10)
+                    + eu_audiovisual_media(alt_q, max_results=8)
+                    + wikipedia_entity_photos(alt_q, max_results=8)
+                    + fundus_global_news_images(alt_q, max_results=15)
+                    + dvids_raw_media(alt_q, self.dir, kind="photo", max_results=4)
                 )
                 q_kws = [w.lower() for w in re.findall(r"[A-Za-z]{4,}", alt_q)]
-                for item in ddgs_news_photos(alt_q, max_results=20):
+                for item in ddgs_news_photos(alt_q, max_results=35):
                     cap_l = (item.get("caption", "") + " " + item.get("url", "")).lower()
                     if not q_kws or any(k in cap_l for k in q_kws):
                         found.append(item)
@@ -1143,6 +1546,10 @@ class Media:
                 found.extend(serper_google_videos(query, self.dir, max_clips=2))
                 if len(found) < 2:
                     found.extend(youtube_event_clips(query, self.dir, max_clips=2))
+                if len(found) < 3:
+                    found.extend(wikimedia_raw_videos(query, self.dir, max_clips=2))
+                if len(found) < 3 and any(k in query.lower() for k in ("space", "nasa", "satellite", "earth", "climate", "rocket", "orbit", "solar", "mars", "moon", "ocean", "storm", "launch")):
+                    found.extend(nasa_public_media(query, self.dir, kind="footage", max_results=2))
                 for prov in (pexels, pixabay, commons):
                     if len(found) >= 5:
                         break
@@ -1203,7 +1610,7 @@ class Media:
                 continue
             # V99 Gemini Vision Script-to-Visual Verification (rejects off-topic or watermarked photos when GEMINI_API_KEY is live)
             if (
-                kind == "photo"
+                kind in {"photo", "footage"}
                 and (os.getenv("GROQ_API_KEY") or os.getenv("NVIDIA_API_KEY") or os.getenv("OPENROUTER_API_KEY") or os.getenv("GEMINI_API_KEY"))
                 and self.brain is not None
                 and hasattr(self.brain, "json")
@@ -1218,7 +1625,7 @@ class Media:
                     verdict = self.brain.json(
                         "You are a strict 1080p documentary photo editor. Does this image sharply and accurately depict the exact person, place, object or event in 'query' and 'narration' WITHOUT being blurry/pixelated, a TV news studio anchor, a spliced two-face clickbait collage/YouTube thumbnail, an anime/CGI/fantasy/theater image, a photo with any news/media corner logo or text watermark, a chart/infographic/timeline, or unrelated content? Return JSON with boolean key pass and string key reason.",
                         {"query": query, "narration": str(beat.get("narration", ""))[:220]},
-                        image=_jpeg_bytes(reg["path"]),
+                        image=_jpeg_bytes(str(Path(reg["path"]).with_suffix(".jpg")) if reg.get("kind") == "footage" and Path(reg["path"]).with_suffix(".jpg").exists() else reg["path"]),
                     )
                     if isinstance(verdict, dict) and verdict.get("pass") is False:
                         print(f"Vision QC rejected mismatched photo for '{query}': {verdict.get('reason', '')}", flush=True)
@@ -1271,34 +1678,55 @@ def resolve_places(names):
     return resolved
 
 
-def extract_article_og_images(urls, max_images=16):
-    """V98.3: Extracts real breaking-news hero press photos (og:image / twitter:image) directly from researched news articles."""
+def extract_article_og_images(urls, max_images=20):
+    """V155: Multi-Image Global News Extractor — pulls og:image, twitter:image, JSON-LD ImageObject, and in-article press photos from every researched worldwide article."""
     out = []
     seen = set()
-    for u in (urls or [])[:10]:
+    _bad_img = ("logo", "favicon", "avatar", "sprite", "icon", ".svg", "pixel", "tracker", "badge", "button", "1x1", "blank", "placeholder", "doubleclick", "gravatar", "author", "profile")
+    for u in (urls or [])[:12]:
         if len(out) >= max_images or not u or not str(u).startswith("http"):
             continue
         try:
-            html = request("GET", u, timeout=10, retries=0).text[:60000]
-            m = re.search(r'<meta[^>]+(?:property|name)=["\'](?:og:image|twitter:image)["\'][^>]+content=["\'](https?://[^"\']+)["\']', html, re.I)
-            if not m:
-                m = re.search(r'<meta[^>]+content=["\'](https?://[^"\']+)["\'][^>]+(?:property|name)=["\'](?:og:image|twitter:image)["\']', html, re.I)
-            if m:
-                img_u = m.group(1).strip()
-                if img_u not in seen and not any(bad in img_u.lower() for bad in ("logo", "favicon", "avatar", "sprite", "icon", ".svg")):
-                    seen.add(img_u)
-                    out.append({
-                        "kind": "photo",
-                        "url": img_u,
-                        "page_url": u,
-                        "caption": "Breaking News Press Photo",
-                        "provider": "Breaking News Article",
-                        "license_url": u,
-                        "date": "recent",
-                        "creator": "News Source Editorial",
-                        "license": "Editorial News Fair Use",
-                        "label": "BREAKING NEWS PHOTO",
-                    })
+            html = request("GET", u, timeout=10, retries=0).text[:140000]
+            cand_urls = []
+            # 1. og:image & twitter:image
+            for pat in (
+                r'<meta[^>]+(?:property|name)=["\'](?:og:image|twitter:image)["\'][^>]+content=["\'](https?://[^"\']+)["\']',
+                r'<meta[^>]+content=["\'](https?://[^"\']+)["\'][^>]+(?:property|name)=["\'](?:og:image|twitter:image)["\']',
+            ):
+                for m in re.finditer(pat, html, re.I):
+                    cand_urls.append(m.group(1).strip())
+            # 2. JSON-LD ImageObject URLs (used by Reuters, AP, BBC, Al Jazeera, DW, France24, Nikkei, Hindu, etc.)
+            for m in re.finditer(r'"@type"\s*:\s*"ImageObject"[^}]{0,400}"url"\s*:\s*"(https?://[^"]+)"', html, re.I):
+                cand_urls.append(m.group(1).strip())
+            # 3. In-article high-res <img> tags (up to 3 extra per article)
+            art_added = 0
+            for m in re.finditer(r'<img[^>]+(?:src|data-src)=["\'](https?://[^"\']+\.(?:jpg|jpeg|webp|png)(?:\?[^"\']*)?)["\']', html, re.I):
+                cand_urls.append(m.group(1).strip())
+                art_added += 1
+                if art_added >= 5:
+                    break
+            per_article = 0
+            for img_u in cand_urls:
+                if len(out) >= max_images or per_article >= 3:
+                    break
+                il = img_u.lower()
+                if img_u in seen or any(bad in il for bad in _bad_img):
+                    continue
+                seen.add(img_u)
+                per_article += 1
+                out.append({
+                    "kind": "photo",
+                    "url": img_u,
+                    "page_url": u,
+                    "caption": "Breaking News Press Photo",
+                    "provider": "Breaking News Article",
+                    "license_url": u,
+                    "date": "recent",
+                    "creator": "News Source Editorial",
+                    "license": "Editorial News Fair Use",
+                    "label": "BREAKING NEWS PHOTO",
+                })
         except Exception:
             continue
     return out

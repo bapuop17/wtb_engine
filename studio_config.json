@@ -35,7 +35,7 @@
   "sfx": true,
   "music_volume": 0.12,
   "sfx_volume": 0.9,
-  "max_vision_checks": 80,
+  "max_vision_checks": 36,
   "legacy_gate_hacks": false,
   "supersample": 1.5,
   "shorts_theme": "v120_geonews",
