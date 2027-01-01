@@ -1,6 +1,6 @@
 {
-  "updated_at": "2027-01-01T06:56:33.184186+00:00",
-  "last_upload_epoch": 1798786593,
+  "updated_at": "2027-01-01T13:02:47.875587+00:00",
+  "last_upload_epoch": 1798808567,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9428,6 +9428,12 @@
       "title": "2,000 vs 178: DarkSword's Conflicting Counts",
       "topic": "iPhone attack code found on 2,000 websites, from banks to schools",
       "published_at": "2027-01-01T06:56:33.184186+00:00"
+    },
+    {
+      "video_id": "rvTwXHumf3k",
+      "title": "What the CommSec Hack Reveals About Your Online Identity",
+      "topic": "CommSec customers caught in hack",
+      "published_at": "2027-01-01T13:02:47.875587+00:00"
     }
   ]
 }
