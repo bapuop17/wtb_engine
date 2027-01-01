@@ -92,27 +92,29 @@ def build(args):
                 beat["voice"] = {k: v for k, v in audio.items() if k not in {"path", "timings"}}
                 continue
             if kind in {"footage", "photo"}:
-                assets_found = media.find_multi(beat, count=4) if hasattr(media, "find_multi") else ([a] if (a := media.find(beat)) else [])
+                assets_found = media.find_multi(beat, count=6) if hasattr(media, "find_multi") else ([a] if (a := media.find(beat)) else [])
                 if not assets_found and kind == "footage":
                     beat["visual"]["kind"] = "photo"
-                    assets_found = media.find_multi(beat, count=4) if hasattr(media, "find_multi") else ([a] if (a := media.find(beat)) else [])
+                    assets_found = media.find_multi(beat, count=6) if hasattr(media, "find_multi") else ([a] if (a := media.find(beat)) else [])
                     if assets_found:
                         report["warnings"].append(beat["id"] + ": video unavailable; used multi-shot event photos")
                 # V144 Per-Sentence Dynamic Visual Enrichment (Nitish Rajput / HKR style: match each sentence's subject!)
                 try:
                     import re as _re_s
                     _sents = [s.strip() for s in _re_s.split(r"(?<=[.!?])\s+", str(beat.get("narration") or "")) if len(s.split()) >= 5]
-                    if len(_sents) >= 2 and len(assets_found) < 4 and hasattr(media, "find"):
+                    if len(_sents) >= 2 and len(assets_found) < 6 and hasattr(media, "find"):
                         _seen_p = {str(a.get("path")) for a in assets_found if isinstance(a, dict)}
-                        for _st in _sents[1:4]:
-                            if len(assets_found) >= 4:
+                        _topic_ctx = " ".join([w for w in _re_s.findall(r"[A-Za-z]{3,}", str(topic or "")) if w.lower() not in {"the","and","for","with","why","how","now","just","new"}][:2])
+                        for _s_idx, _st in enumerate(_sents[1:6], start=1):
+                            if len(assets_found) >= 6:
                                 break
-                            _kws = [w for w in _re_s.findall(r"[A-Za-z][A-Za-z'-]{2,}", _st) if w.lower() not in {"the","and","for","with","that","this","from","have","were","been","into","over","after","their","about","which","there","would","could","should","while","where","when"}][:5]
+                            _kws = [w for w in _re_s.findall(r"[A-Za-z][A-Za-z'-]{2,}", _st) if w.lower() not in {"the","and","for","with","that","this","from","have","were","been","into","over","after","their","about","which","there","would","could","should","while","where","when"}][:4]
                             if len(_kws) >= 2:
+                                _q_sent = f"{_topic_ctx} {' '.join(_kws)}".strip() if _topic_ctx else " ".join(_kws)
                                 _sub_beat = {
-                                    "id": f"{beat['id']}_S",
+                                    "id": f"{beat['id']}_S{_s_idx}",
                                     "narration": _st,
-                                    "visual": {"kind": "photo", "query": " ".join(_kws), "headline": beat["visual"].get("headline", ""), "must_include": _kws[:2]},
+                                    "visual": {"kind": "photo", "query": _q_sent, "headline": beat["visual"].get("headline", ""), "must_include": _kws[:2]},
                                 }
                                 _extra = media.find(_sub_beat)
                                 if isinstance(_extra, dict) and _extra.get("path") and str(_extra["path"]) not in _seen_p:
@@ -127,6 +129,16 @@ def build(args):
                 else:
                     beat["fallback"] = True
                     beat["visual"].update(kind="evidence", data={"fact_id": beat["fact_ids"][0]})
+            elif kind in {"evidence", "timeline", "stat_callout", "actor_split", "chart", "diagram"}:
+                if not beat.get("asset") and hasattr(media, "find_multi"):
+                    try:
+                        _ev_beat = {"id": f"{beat['id']}_EV", "narration": beat.get("narration", ""), "visual": {"kind": "photo", "query": beat["visual"].get("query") or beat["visual"].get("headline") or str(topic or ""), "headline": beat["visual"].get("headline", ""), "must_include": beat["visual"].get("must_include") or []}}
+                        _ev_assets = media.find_multi(_ev_beat, count=3)
+                        if _ev_assets:
+                            beat["asset"] = _ev_assets[0]
+                            beat["extra_assets"] = _ev_assets
+                    except Exception:
+                        pass
             elif kind == "globe":
                 try:
                     beat["visual"]["data"]["resolved_places"] = resolve_places(beat["visual"]["data"]["places"])
@@ -271,7 +283,7 @@ def build(args):
                     remotion_long_ok = remotion_bridge.render_with_remotion(
                         plan["beats"], dossier, audio_by_id, final, cfg,
                         title=plan["title"], style=plan.get("style", "think_school"),
-                        is_short=False, repo_root=ROOT,
+                        is_short=False, repo_root=ROOT, brain=brain,
                     )
             except Exception as exc:
                 report["warnings"].append(f"Remotion 3D Long-Form fallback: {exc}")
@@ -349,6 +361,32 @@ def build(args):
             if master_voice and Path(master_voice).exists():
                 Path(master_voice).unlink(missing_ok=True)
         make_thumbnail(plan, dossier, out / "thumbnail.jpg")
+        # V154 Pre-Upload Thumbnail Vision Critic + FLUX Auto-Repair (uses Groq/NVIDIA/OpenRouter/Gemini Vision)
+        if brain is not None and hasattr(brain, "json") and (out / "thumbnail.jpg").exists():
+            try:
+                _t_bytes = (out / "thumbnail.jpg").read_bytes()
+                _t_verdict = brain.json(
+                    "You are a strict YouTube documentary thumbnail director. Inspect this thumbnail for the video title. "
+                    "Reject (pass=false) if: (1) any headline word is cut off mid-word or unreadable, "
+                    "(2) the background photo is unrelated, anime/cartoon/fantasy/theater, or has a third-party news logo/watermark, "
+                    "or (3) it looks broken or cluttered. Return JSON: {\"pass\": boolean, \"reason\": string}.",
+                    {"title": plan.get("title", ""), "topic": dossier.get("topic", "")},
+                    image=_t_bytes,
+                )
+                if isinstance(_t_verdict, dict) and _t_verdict.get("pass") is False:
+                    print(f"V154 Thumbnail Vision Critic rejected thumbnail ({_t_verdict.get('reason', '')}) — auto-repairing with bespoke AI scene...", flush=True)
+                    from .media import generate_ai_documentary_scene
+                    _ai_hero = generate_ai_documentary_scene(f"{plan.get('title', '')} editorial documentary hero visual", out / "media", "THUMB_FIX")
+                    if _ai_hero and _ai_hero.get("path") and Path(_ai_hero["path"]).exists():
+                        _fix_plan = dict(plan)
+                        _fix_beats = [dict(b) for b in (plan.get("beats") or [])]
+                        if _fix_beats:
+                            _fix_beats[0]["asset"] = _ai_hero
+                        _fix_plan["beats"] = _fix_beats
+                        make_thumbnail(_fix_plan, dossier, out / "thumbnail.jpg")
+                        print("V154 Thumbnail Auto-Repair complete.", flush=True)
+            except Exception as _exc:
+                print(f"V154 Thumbnail Vision Critic note: {str(_exc)[:100]}", flush=True)
         qc = check_video(final, plan["beats"], cfg, out / "quality_report.json")
         if not qc["passed"]:
             soft_prefixes = (
@@ -416,7 +454,7 @@ def build(args):
                             remotion_short_ok = remotion_bridge.render_with_remotion(
                                 short_beats, dossier, audio_by_id, short_path, short_cfg,
                                 title=plan["title"], style=plan.get("style", "think_school"),
-                                is_short=True, repo_root=ROOT,
+                                is_short=True, repo_root=ROOT, brain=brain,
                             )
                     except Exception as exc:
                         report["warnings"].append(f"Remotion 3D Short fallback: {exc}")

@@ -91,6 +91,8 @@ _GENERIC_SCENIC_TOKENS = (
     "skyline", "cityscape", "downtown", "riverfront", "river", "sunset", "sunrise",
     "bridge", "highway", "corridor", "hallway", "interior", "wall", "building exterior",
     "street view", "aerial view", "park", "trees", "clouds", "landscape",
+    "theater", "theatre", "cinema", "stage", "concert", "audience", "auditorium",
+    "beach", "sword", "knight", "medieval", "anime", "cartoon", "silhouette", "cpi journalism",
 )
 _THUMB_STOP = {"the", "and", "for", "with", "from", "that", "this", "how", "why", "into", "over", "world", "talk", "brief", "hours", "days", "nobody", "explain"}
 
@@ -370,10 +372,18 @@ def build_custom_thumbnail(plan: dict, dossier: dict, out_path: str | Path) -> P
     # Optional Verified Stat Proof Badge below hook (strictly above bottom-left monogram, ZERO duplicate words!)
     if stat_fig and curr_y < 520:
         st_num = str(stat_fig.get("display") or stat_fig.get("raw") or "").strip()
-        st_lbl_raw = str(stat_fig.get("label") or "").strip()[:18]
+        st_lbl_raw = str(stat_fig.get("label") or "").strip()
         hook_tokens = {re.sub(r"[^A-Z0-9]", "", w.upper()) for ln in lines for w in ln.split()}
-        lbl_words = [w for w in st_lbl_raw.split() if re.sub(r"[^A-Z0-9]", "", w.upper()) not in hook_tokens]
-        st_lbl = " ".join(lbl_words).strip()[:16]
+        # Whole-word clean trim (max 2 clean words, <= 16 chars, NEVER chop mid-word like "CONF"!)
+        lbl_words = [
+            w for w in re.sub(r"[^A-Za-z0-9\s]", " ", st_lbl_raw).split()
+            if len(w) >= 2 and re.sub(r"[^A-Z0-9]", "", w.upper()) not in hook_tokens
+        ]
+        st_lbl = ""
+        for w_tok in lbl_words[:2]:
+            cand_l = f"{st_lbl} {w_tok}".strip()
+            if len(cand_l) <= 16:
+                st_lbl = cand_l
         num_norm = re.sub(r"[^A-Z0-9]", "", st_num.upper())
         # Skip badge entirely if its core number is already in the hook lines
         badge_txt = "" if (num_norm and num_norm in hook_tokens and not st_lbl) else f"{st_num}  {st_lbl}".strip()

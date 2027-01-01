@@ -29,6 +29,13 @@ export interface StatFigure {
   label: string;
 }
 
+export interface CompareBar {
+  label: string;
+  value: number;
+  display: string;
+  accent?: boolean;
+}
+
 export type StoryMood = "conflict" | "economy" | "tech" | "history" | "briefing";
 
 export interface RemotionBeat {
@@ -47,6 +54,7 @@ export interface RemotionBeat {
     | "timeline_track"
     | "actor_split"
     | "stat_impact"
+    | "stat_chart"
     | "outro";
   isOutro?: boolean;
   isColdOpen?: boolean;
@@ -59,6 +67,9 @@ export interface RemotionBeat {
   actors?: string[];
   captions: CaptionChunk[];
   vehicle?: string;
+  compareBars?: CompareBar[];
+  highlightPhrase?: string;
+  markerFocus?: boolean;
 }
 
 export interface DocumentaryProps {

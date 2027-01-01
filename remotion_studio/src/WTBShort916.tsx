@@ -10,6 +10,7 @@ import {
   PolaroidCard3D,
   PolaroidCollage3D,
   StatImpactOverlay,
+  StatChart3D,
   StepChain3D,
   CinemaFrameOverlay,
   CinemaPhotoBackdrop,
@@ -84,6 +85,8 @@ const ShortBeatView: React.FC<{ beat: RemotionBeat; idx: number; mood?: StoryMoo
           <CinemaPhotoBackdrop asset={firstAsset} mood={mood} />
           <PolaroidCollage3D assets={beat.assets} fallbackCaption={beat.headline} isShort={true} />
         </AbsoluteFill>
+      ) : beat.sceneType === "stat_chart" ? (
+        <StatChart3D beat={beat} isShort={true} mood={mood} />
       ) : beat.sceneType === "document_highlight" ? (
         <DocumentHighlight3D beat={beat} isShort={true} mood={mood} />
       ) : beat.sceneType === "step_chain" ? (
@@ -112,7 +115,7 @@ const ShortBeatView: React.FC<{ beat: RemotionBeat; idx: number; mood?: StoryMoo
         </AbsoluteFill>
       )}
 
-      {beat.stat && !usePolaroidGlobe && !["document_highlight", "timeline_track", "actor_split", "polaroid_collage"].includes(beat.sceneType) && (
+      {beat.stat && !usePolaroidGlobe && !["document_highlight", "timeline_track", "actor_split", "polaroid_collage", "stat_chart"].includes(beat.sceneType) && (
         <StatImpactOverlay
           display={beat.stat.display}
           label={beat.stat.label}

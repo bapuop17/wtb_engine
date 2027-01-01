@@ -329,7 +329,7 @@ def ddgs_news_photos(query, max_results=12):
 
 
 
-def serper_google_images(query, max_results=10):
+def serper_google_images(query, max_results=18):
     """V99: Real Google Images search via Serper.dev (2,500 free queries, no credit card) for exact faces, suspects & breaking-news photos."""
     api_key = os.getenv("SERPER_API_KEY", "").strip() or "247d3b097e204df7bb9da062ad4b2310dfd7d47d"
     clean_q = re.sub(r"[^\w\s-]", " ", str(query or "")).strip()
@@ -473,7 +473,7 @@ def serper_google_videos(query, work_dir, max_clips=2):
 
 
 
-def gdelt_news_photos(query, max_results=10):
+def gdelt_news_photos(query, max_results=14):
     """V105: 100% FREE, ZERO API KEY — GDELT DOC 2.0 Global News Press Photos (100+ countries, 65 languages, updated every 15m)."""
     clean_q = re.sub(r"[^\w\s-]", " ", str(query or "")).strip()
     if not clean_q:
@@ -525,7 +525,7 @@ def gdelt_news_photos(query, max_results=10):
     return results
 
 
-def tavily_web_images(query, max_results=8):
+def tavily_web_images(query, max_results=12):
     """V105: Optional Free Tavily Search API (TAVILY_API_KEY) — AI-ranked real web & news images with descriptions."""
     api_key = os.getenv("TAVILY_API_KEY", "").strip()
     clean_q = re.sub(r"[^\w\s-]", " ", str(query or "")).strip()
@@ -575,7 +575,7 @@ def tavily_web_images(query, max_results=8):
     return results
 
 
-def brave_web_images(query, max_results=8):
+def brave_web_images(query, max_results=12):
     """V105: Optional Free Brave Search API (BRAVE_API_KEY) — Independent open-web news photo index."""
     api_key = os.getenv("BRAVE_API_KEY", "").strip()
     clean_q = re.sub(r"[^\w\s-]", " ", str(query or "")).strip()
@@ -1046,7 +1046,7 @@ class Media:
         except Exception:
             return None
 
-    def find_multi(self, beat, count=3):
+    def find_multi(self, beat, count=6):
         """Returns up to `count` distinct real visuals (footage + news photos + AI scene) for fast 4-second sub-cuts!"""
         v = beat["visual"]
         kind = v["kind"]
@@ -1081,14 +1081,14 @@ class Media:
             photo_key = (alt_q.lower(), "photo")
             if photo_key not in self.cache:
                 found = (
-                    serper_google_images(alt_q, max_results=6)
-                    + gdelt_news_photos(alt_q, max_results=5)
-                    + tavily_web_images(alt_q, max_results=4)
-                    + brave_web_images(alt_q, max_results=4)
-                    + wikipedia_entity_photos(alt_q, max_results=3)
+                    serper_google_images(alt_q, max_results=18)
+                    + gdelt_news_photos(alt_q, max_results=12)
+                    + tavily_web_images(alt_q, max_results=10)
+                    + brave_web_images(alt_q, max_results=10)
+                    + wikipedia_entity_photos(alt_q, max_results=6)
                 )
                 q_kws = [w.lower() for w in re.findall(r"[A-Za-z]{4,}", alt_q)]
-                for item in ddgs_news_photos(alt_q, max_results=12):
+                for item in ddgs_news_photos(alt_q, max_results=20):
                     cap_l = (item.get("caption", "") + " " + item.get("url", "")).lower()
                     if not q_kws or any(k in cap_l for k in q_kws):
                         found.append(item)
@@ -1204,7 +1204,7 @@ class Media:
             # V99 Gemini Vision Script-to-Visual Verification (rejects off-topic or watermarked photos when GEMINI_API_KEY is live)
             if (
                 kind == "photo"
-                and (os.getenv("NVIDIA_API_KEY") or os.getenv("GEMINI_API_KEY"))
+                and (os.getenv("GROQ_API_KEY") or os.getenv("NVIDIA_API_KEY") or os.getenv("OPENROUTER_API_KEY") or os.getenv("GEMINI_API_KEY"))
                 and self.brain is not None
                 and hasattr(self.brain, "json")
                 and vision_checks < 2
@@ -1216,7 +1216,7 @@ class Media:
                 self.vision_total += 1
                 try:
                     verdict = self.brain.json(
-                        "You are a strict 1080p documentary photo editor. Does this image sharply and accurately depict the exact person, place, object or event in 'query' and 'narration' WITHOUT being blurry/pixelated, a TV news studio anchor, a spliced two-face clickbait collage/YouTube thumbnail, a watermarked photo, a chart/infographic/timeline, or unrelated content? Return JSON with boolean key pass and string key reason.",
+                        "You are a strict 1080p documentary photo editor. Does this image sharply and accurately depict the exact person, place, object or event in 'query' and 'narration' WITHOUT being blurry/pixelated, a TV news studio anchor, a spliced two-face clickbait collage/YouTube thumbnail, an anime/CGI/fantasy/theater image, a photo with any news/media corner logo or text watermark, a chart/infographic/timeline, or unrelated content? Return JSON with boolean key pass and string key reason.",
                         {"query": query, "narration": str(beat.get("narration", ""))[:220]},
                         image=_jpeg_bytes(reg["path"]),
                     )
@@ -1271,7 +1271,7 @@ def resolve_places(names):
     return resolved
 
 
-def extract_article_og_images(urls, max_images=6):
+def extract_article_og_images(urls, max_images=16):
     """V98.3: Extracts real breaking-news hero press photos (og:image / twitter:image) directly from researched news articles."""
     out = []
     seen = set()

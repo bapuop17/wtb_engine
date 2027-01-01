@@ -10,6 +10,7 @@ import {
   PolaroidCard3D,
   PolaroidCollage3D,
   StatImpactOverlay,
+  StatChart3D,
   StepChain3D,
   ChapterBannerRibbon,
   CinemaFrameOverlay,
@@ -62,6 +63,8 @@ const LongBeatView: React.FC<{ beat: RemotionBeat; idx: number; mood?: StoryMood
         </AbsoluteFill>
       ) : beat.sceneType === "step_chain" ? (
         <StepChain3D beat={beat} isShort={false} mood={mood} />
+      ) : beat.sceneType === "stat_chart" ? (
+        <StatChart3D beat={beat} isShort={false} mood={mood} />
       ) : beat.sceneType === "document_highlight" ? (
         <DocumentHighlight3D beat={beat} isShort={false} mood={mood} />
       ) : beat.sceneType === "outro" ? (
@@ -99,7 +102,7 @@ const LongBeatView: React.FC<{ beat: RemotionBeat; idx: number; mood?: StoryMood
         </AbsoluteFill>
       )}
 
-      {beat.stat && !["polaroid_globe", "polaroid_collage", "document_highlight", "timeline_track", "actor_split"].includes(beat.sceneType) && (
+      {beat.stat && !["polaroid_globe", "polaroid_collage", "document_highlight", "timeline_track", "actor_split", "stat_chart"].includes(beat.sceneType) && (
         <StatImpactOverlay
           display={beat.stat.display}
           label={beat.stat.label}

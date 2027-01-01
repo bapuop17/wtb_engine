@@ -70,7 +70,85 @@ def _extract_years(text: str) -> list[str]:
     return []
 
 
-def _pick_scene_type(beat: dict, idx: int, places: list, assets: list, years: list, is_short: bool, prev_scene: str = "", globe_used: int = 0) -> str:
+
+def _extract_compare_bars(narration: str, headline: str = "") -> list[dict]:
+    """V153: Extracts 2 exact script-spoken numeric figures when a beat compares numbers (e.g., 2,000 vs 178)."""
+    txt = str(narration or "")
+    matches = list(re.finditer(
+        r"(\$?\d[\d,]*(?:\.\d+)?(?:\s*(?:%|billion|million|thousand|trillion|hours|days|years|sites|countries|people|targets|users|iphones|devices)|[KMBkmb]\b)?)",
+        txt, re.I,
+    ))
+    _pre_skip = {
+        "nbc", "cbs", "fox", "abc", "bbc", "cnn", "channel", "ios", "macos", "android",
+        "version", "part", "step", "phase", "article", "section", "chapter", "tier",
+        "level", "grade", "top", "no", "number", "g", "f", "b", "su", "mig", "j",
+    }
+    _stop = {
+        "and", "the", "that", "this", "with", "from", "were", "was", "have", "has",
+        "only", "more", "than", "over", "into", "onto", "for", "while", "whereas",
+        "versus", "vs", "between", "about", "around", "nearly", "almost", "just",
+        "billion", "million", "thousand", "trillion", "percent",
+    }
+    bars = []
+    seen_vals = set()
+    for m in matches:
+        disp = re.sub(r"\s+", " ", m.group(1)).strip()
+        num_m = re.search(r"\d[\d,]*(?:\.\d+)?", disp)
+        if not num_m:
+            continue
+        raw_num = num_m.group(0)
+        val = float(raw_num.replace(",", ""))
+        # Skip channel/model/version numbers like "NBC 5", "iOS 18", "Article 5"
+        pre_tok = re.findall(r"[A-Za-z]+", txt[max(0, m.start() - 16):m.start()])
+        if pre_tok and pre_tok[-1].lower() in _pre_skip and "," not in raw_num and not any(u in disp.lower() for u in ("$", "%", "billion", "million", "thousand")):
+            continue
+        # Skip standalone 4-digit years like 2024-2027 (comma-formatted "2,000" is a count, NOT a year!)
+        if 1950 <= val <= 2035 and "," not in raw_num and not any(u in disp.lower() for u in ("$", "%", "k", "m", "b", "million", "billion", "thousand", "sites", "hours", "targets", "users", "people")):
+            continue
+        if val <= 0 or val in seen_vals:
+            continue
+        seen_vals.add(val)
+        # Scale value for accurate relative bar length when units differ (e.g., million vs billion)
+        scale = 1.0
+        dl = disp.lower()
+        if "trillion" in dl:
+            scale = 1e12
+        elif "billion" in dl or re.search(r"\d\s*b\b", dl):
+            scale = 1e9
+        elif "million" in dl or re.search(r"\d\s*m\b", dl):
+            scale = 1e6
+        elif "thousand" in dl or re.search(r"\d\s*k\b", dl):
+            scale = 1e3
+        # Extract clean 2-3 word label from the same clause around the number
+        post_clause = re.split(r"[,;:.!?]|\b(?:to|vs|versus|while|whereas|compared)\b", txt[m.end():min(len(txt), m.end() + 40)], maxsplit=1, flags=re.I)[0]
+        post_words = [w for w in re.findall(r"[A-Za-z][A-Za-z'-]{2,}", post_clause) if w.lower() not in _stop][:3]
+        pre_clause = re.split(r"[,;:.!?]|\b(?:while|whereas|and|from)\b", txt[max(0, m.start() - 40):m.start()], flags=re.I)[-1]
+        pre_words = [w for w in re.findall(r"[A-Za-z][A-Za-z'-]{2,}", pre_clause) if w.lower() not in _stop][-3:]
+        ctx_words = post_words if len(post_words) >= 2 else (pre_words or post_words)
+        lbl = " ".join(ctx_words).upper()[:24] or f"METRIC {len(bars)+1}"
+        bars.append({"label": lbl, "value": val * scale, "display": disp.upper(), "accent": len(bars) == 0})
+        if len(bars) >= 2:
+            break
+    if len(bars) == 2 and (
+        any(k in f"{headline} {txt}".lower() for k in (" vs ", "versus", "compared", "only ", "while ", "whereas", "dropped", "surged", "rose", "fell", "conflict", "count", "gap", "between"))
+        or (max(bars[0]["value"], bars[1]["value"]) / max(0.001, min(bars[0]["value"], bars[1]["value"])) >= 1.5)
+    ):
+        return bars
+    return []
+
+
+def _extract_highlight_phrase(narration: str, quote: str) -> str:
+    """V153: Picks the exact punchy 4-9 word clause from narration/quote for live yellow marker sweep."""
+    src = str(quote or narration or "").strip()
+    clauses = [c.strip() for c in re.split(r"[,;:.!?]+", src) if len(c.strip().split()) >= 4]
+    for cl in clauses:
+        if re.search(r"\d", cl):
+            return " ".join(cl.split()[:9])
+    if clauses:
+        return " ".join(clauses[0].split()[:8])
+    return " ".join(src.split()[:7])
+
+def _pick_scene_type(beat: dict, idx: int, places: list, assets: list, years: list, is_short: bool, prev_scene: str = "", globe_used: int = 0, has_compare: bool = False) -> str:
     """V149 Visual Director: Real HD documentary footage/photos + editorial cards FIRST; strict Globe cap (max 1 Short / max 2 Long)."""
     if beat.get("is_outro") or beat.get("is_cta"):
         return "outro"
@@ -78,6 +156,8 @@ def _pick_scene_type(beat: dict, idx: int, places: list, assets: list, years: li
     nar = str(beat.get("narration") or "").lower()
     max_globes = 1 if is_short else 2
 
+    if prev_scene != "stat_chart" and has_compare:
+        return "stat_chart"
     if prev_scene != "document_highlight" and (
         vis_kind == "evidence"
         or any(k in nar for k in ("according to", "document", "report revealed", "court filing", "leaked", "official statement", "classified", "warning", "advisory"))
@@ -108,6 +188,64 @@ def _pick_scene_type(beat: dict, idx: int, places: list, assets: list, years: li
     return "document_highlight" if prev_scene != "document_highlight" else "broll_cinema"
 
 
+
+def _ai_direct_beats(beats: list, title: str, dossier: dict, brain, is_short: bool = False) -> dict:
+    """V154 Autonomous AI Creative Director: chooses sceneType, highlightPhrase, markerFocus, and compareBars by meaning (via Groq/NVIDIA/OpenRouter/Gemini)."""
+    if brain is None or not hasattr(brain, "json") or not beats:
+        return {}
+    allowed_scenes = {
+        "broll_cinema", "stat_chart", "document_highlight",
+        "polaroid_collage", "actor_split", "timeline_track", "step_chain", "polaroid_globe",
+    }
+    compact = []
+    for idx, b in enumerate(beats):
+        if b.get("is_outro") or b.get("is_cta"):
+            continue
+        compact.append({
+            "id": str(b.get("id") or f"B{idx:02d}"),
+            "idx": idx,
+            "chapter": str(b.get("chapter") or "")[:36],
+            "headline": str((b.get("visual") or {}).get("headline") or "")[:64],
+            "narration": str(b.get("narration") or "")[:260],
+            "assets_count": (1 if isinstance(b.get("asset"), dict) and b["asset"].get("path") else 0) + len(b.get("extra_assets") or []),
+        })
+    if not compact:
+        return {}
+    prompt = (
+        "You are an award-winning Nitish Rajput / Vox / Johnny Harris documentary editor. "
+        "Plan the exact visual direction for every beat in this video. "
+        "Allowed sceneType values: broll_cinema, stat_chart, document_highlight, polaroid_collage, actor_split, timeline_track, step_chain, polaroid_globe. "
+        "Strict rules: "
+        f"(1) Use polaroid_globe AT MOST {'1' if is_short else '2'} times total and ONLY when geography/location is central. "
+        "(2) NEVER use the same sceneType on two consecutive beats. "
+        "(3) Use stat_chart ONLY when narration explicitly compares 2 real numbers, and include compareBars=[{label, value, display}] using ONLY exact numbers from narration. "
+        "(4) Set markerFocus=true on 2-4 key broll_cinema beats where a hand-drawn red marker circle should emphasize the subject. "
+        "(5) For EVERY beat, provide highlightPhrase (exact 4-8 word verbatim substring from narration for yellow highlighter sweep). "
+        "Return JSON: {\"directions\": [{\"id\": \"B01\", \"sceneType\": \"broll_cinema\", \"markerFocus\": true, \"highlightPhrase\": \"...\", \"compareBars\": []}]}"
+    )
+    try:
+        res = brain.json(prompt, {"title": title, "is_short": is_short, "beats": compact})
+        out = {}
+        for item in (res.get("directions") or []):
+            if not isinstance(item, dict) or not item.get("id"):
+                continue
+            st = str(item.get("sceneType") or "").strip().lower()
+            if st not in allowed_scenes:
+                st = ""
+            out[str(item["id"])] = {
+                "sceneType": st,
+                "markerFocus": bool(item.get("markerFocus", False)),
+                "highlightPhrase": str(item.get("highlightPhrase") or "").strip()[:80],
+                "compareBars": item.get("compareBars") if isinstance(item.get("compareBars"), list) else [],
+            }
+        if out:
+            print(f"V154 AI Creative Director planned {len(out)} beats via {getattr(brain, 'provider', 'ai')}/{getattr(brain, 'model', '')}", flush=True)
+        return out
+    except Exception as exc:
+        print(f"V154 AI Creative Director skipped (using deterministic director): {str(exc)[:100]}", flush=True)
+        return {}
+
+
 def export_remotion_props(
     beats: list,
     dossier: dict,
@@ -118,6 +256,7 @@ def export_remotion_props(
     fps: int = 30,
     is_short: bool = False,
     repo_root=None,
+    brain=None,
 ) -> tuple[Path, Path, list[dict], list[float]]:
     """Exports staged assets + V145 DocumentaryProps JSON + synced SFX cues + strategic silence music_drops."""
     root = Path(repo_root or Path(__file__).resolve().parent.parent)
@@ -134,6 +273,7 @@ def export_remotion_props(
     )
 
     mood = _detect_story_mood(title, dossier or {})
+    ai_plan = _ai_direct_beats(beats, title, dossier or {}, brain, is_short=is_short)
     rem_beats = []
     sfx_events = [{"time": 0.04, "kind": "braam" if mood == "conflict" else "impact_boom", "gain": 0.82}]
     music_drops: list[float] = []
@@ -170,7 +310,7 @@ def export_remotion_props(
             if isinstance(ea, dict) and ea.get("path"):
                 raw_assets.append(ea)
         # V150: If beat has < 3 shots (and is >= 5s), top up with fresh distinct photos from the story pool for crisp 3s documentary cuts
-        if len(raw_assets) < 3 and dur >= 5.0 and _story_photo_pool and not (beat.get("is_outro") or beat.get("is_cta")):
+        if len(raw_assets) < 4 and dur >= 4.0 and _story_photo_pool and not (beat.get("is_outro") or beat.get("is_cta")):
             _cur_p = {str(a.get("path")) for a in raw_assets if isinstance(a, dict)}
             _start_off = (idx * 2) % len(_story_photo_pool)
             for _k in range(len(_story_photo_pool)):
@@ -178,7 +318,7 @@ def export_remotion_props(
                 if str(_cand.get("path")) not in _cur_p:
                     raw_assets.append(_cand)
                     _cur_p.add(str(_cand.get("path")))
-                    if len(raw_assets) >= 3:
+                    if len(raw_assets) >= 4:
                         break
 
         staged_assets = []
@@ -220,7 +360,7 @@ def export_remotion_props(
             if isinstance(e, dict)
         ]
         ev_text = " ".join(ev_quotes) or narration
-        fig = wtb_brand.find_verified_figure(f"{headline} {narration}", ev_text)
+        fig = wtb_brand.find_verified_figure(narration, ev_text)
         stat_obj = (
             {"display": str(fig.get("display") or fig.get("raw") or ""), "label": str(fig.get("label") or "")[:28]}
             if isinstance(fig, dict) and (fig.get("display") or fig.get("raw"))
@@ -243,7 +383,51 @@ def export_remotion_props(
         else:
             captions = wtb_brand.build_caption_chunks(narration, aud_meta, dur_exact, max_words=6)
 
-        scene_type = _pick_scene_type(beat, idx, places, staged_assets, years, is_short, prev_scene=prev_scene, globe_used=globe_used)
+        beat_id_str = str(beat.get("id") or f"B{idx:02d}")
+        ai_dir = ai_plan.get(beat_id_str) or {}
+        compare_bars = _extract_compare_bars(narration, headline)
+        # Validate any AI-provided compareBars against exact numbers in narration
+        if not compare_bars and len(ai_dir.get("compareBars") or []) >= 2:
+            valid_ai_bars = []
+            for b_i, cb in enumerate(ai_dir["compareBars"][:2]):
+                if isinstance(cb, dict) and cb.get("display") and cb.get("value") is not None:
+                    raw_d = str(cb["display"]).strip()
+                    num_part = re.search(r"\d[\d,]*(?:\.\d+)?", raw_d)
+                    if num_part and num_part.group(0) in narration:
+                        try:
+                            v_f = float(cb["value"])
+                            if v_f > 0:
+                                valid_ai_bars.append({
+                                    "label": str(cb.get("label") or f"METRIC {b_i+1}").upper()[:24],
+                                    "value": v_f,
+                                    "display": raw_d.upper()[:18],
+                                    "accent": b_i == 0,
+                                })
+                        except Exception:
+                            pass
+            if len(valid_ai_bars) == 2:
+                compare_bars = valid_ai_bars
+
+        ai_st = ai_dir.get("sceneType") or ""
+        max_g = 1 if is_short else 2
+        if beat.get("is_outro") or beat.get("is_cta"):
+            scene_type = "outro"
+        elif ai_st and ai_st != prev_scene and (
+            (ai_st == "stat_chart" and bool(compare_bars))
+            or (ai_st == "polaroid_globe" and globe_used < max_g and bool(places))
+            or (ai_st == "timeline_track" and bool(years))
+            or (ai_st == "actor_split" and len(places) >= 2)
+            or (ai_st in {"polaroid_collage", "step_chain"} and len(staged_assets) >= 2)
+            or (ai_st == "broll_cinema" and bool(staged_assets))
+            or (ai_st == "document_highlight")
+        ):
+            scene_type = ai_st
+        else:
+            scene_type = _pick_scene_type(beat, idx, places, staged_assets, years, is_short, prev_scene=prev_scene, globe_used=globe_used, has_compare=bool(compare_bars))
+
+        ai_hp = str(ai_dir.get("highlightPhrase") or "").strip()
+        highlight_phrase = ai_hp if (ai_hp and len(ai_hp.split()) >= 3 and ai_hp.lower() in narration.lower()) else _extract_highlight_phrase(narration, ev_quotes[0] if ev_quotes else narration)
+        marker_focus = (scene_type == "broll_cinema" and bool(staged_assets) and (bool(ai_dir.get("markerFocus")) if ai_dir else (idx % 3 == 1)))
         if scene_type == "polaroid_globe":
             globe_used += 1
         prev_scene = scene_type
@@ -257,6 +441,9 @@ def export_remotion_props(
             elif scene_type == "polaroid_collage":
                 for c_i in range(min(3, len(staged_assets))):
                     sfx_events.append({"time": elapsed + 0.15 + c_i * 0.85, "kind": "camera_click", "gain": 0.68})
+            elif scene_type == "stat_chart":
+                sfx_events.append({"time": elapsed + 0.18, "kind": "data_tick", "gain": 0.74})
+                sfx_events.append({"time": elapsed + 0.52, "kind": "data_tick", "gain": 0.70})
             elif scene_type == "document_highlight":
                 sfx_events.append({"time": elapsed + 0.05, "kind": "paper_rustle", "gain": 0.72})
                 sfx_events.append({"time": elapsed + 0.40, "kind": "marker_scratch", "gain": 0.76})
@@ -273,6 +460,8 @@ def export_remotion_props(
             else:
                 sfx_events.append({"time": elapsed, "kind": "whoosh", "gain": 0.58})
 
+        if marker_focus:
+            sfx_events.append({"time": elapsed + 0.45, "kind": "marker_scratch", "gain": 0.68})
         if scene_type == "broll_cinema" and len(staged_assets) >= 2:
             shot_d = dur_exact / min(6, len(staged_assets))
             for s_i in range(1, min(6, len(staged_assets))):
@@ -302,6 +491,9 @@ def export_remotion_props(
             "years": years,
             "actors": actors,
             "captions": captions,
+            "compareBars": compare_bars,
+            "highlightPhrase": highlight_phrase,
+            "markerFocus": marker_focus,
         })
         elapsed += dur_exact
 
@@ -331,6 +523,7 @@ def render_with_remotion(
     is_short: bool = False,
     repo_root=None,
     timeout: int = 7200,
+    brain=None,
 ) -> bool:
     """Renders WTBLong169 or WTBShort916 via Remotion CLI + masters synced voice/music/SFX at -14 LUFS."""
     root = Path(repo_root or Path(__file__).resolve().parent.parent)
@@ -349,7 +542,7 @@ def render_with_remotion(
     media_stage = None
     try:
         props_path, media_stage, sfx_events, music_drops = export_remotion_props(
-            beats, dossier, audio_by_id, props_json, title=title, fps=fps, is_short=is_short, repo_root=root
+            beats, dossier, audio_by_id, props_json, title=title, fps=fps, is_short=is_short, repo_root=root, brain=brain
         )
         req_conc = int(cfg.get("remotion_concurrency", 4))
         eff_conc = max(2, min(req_conc, os.cpu_count() or 2))
@@ -367,7 +560,7 @@ def render_with_remotion(
             "--gl", "swangle",
         ]
         t_start = time.time()
-        print(f"Remotion 3D Studio V150 (Cinema Director + Real CC0 Audio + 3D): rendering {comp_id} ({len(beats)} scenes @ {fps}fps, conc={eff_conc})...", flush=True)
+        print(f"Remotion 3D Studio V154 (Cinema Director + Real CC0 Audio + 3D): rendering {comp_id} ({len(beats)} scenes @ {fps}fps, conc={eff_conc})...", flush=True)
         res = subprocess.run(cmd, cwd=str(rem_dir), capture_output=True, text=True, timeout=timeout)
         print(f"Remotion 3D Studio finished {comp_id} in {time.time() - t_start:.1f}s (rc={res.returncode})", flush=True)
         if res.returncode != 0 or not raw_mp4.exists() or raw_mp4.stat().st_size < 50_000:

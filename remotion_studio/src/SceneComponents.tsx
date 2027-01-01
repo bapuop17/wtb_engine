@@ -413,8 +413,48 @@ export const BrollCinemaScene: React.FC<{
             `radial-gradient(circle at 50% 45%, rgba(0,0,0,0) 42%, rgba(4,8,16,0.78) 100%), linear-gradient(0deg, rgba(4,8,16,0.82) 0%, ${glowColor} 22%, rgba(0,0,0,0) 40%)`,
         }}
       />
+      {beat.markerFocus && activeShot === 0 && (() => {
+        const fp = String(asset.facePos || "50% 34%").split(/\s+/);
+        const cxP = parseFloat(fp[0]) || 50;
+        const cyP = parseFloat(fp[1]) || 34;
+        return (
+          <HandDrawnMarkerCircle
+            cxPct={cxP}
+            cyPct={cyP}
+            rx={isShort ? 175 : 165}
+            ry={isShort ? 145 : 125}
+            color="#EF4444"
+            delayFrames={14}
+          />
+        );
+      })()}
       {flashOpacity > 0 && (
         <AbsoluteFill style={{ backgroundColor: `rgba(255,255,255,${flashOpacity})`, pointerEvents: "none" }} />
+      )}
+      {shotCount > 1 && (
+        <div
+          style={{
+            position: "absolute",
+            top: isShort ? 136 : 44,
+            right: isShort ? 36 : 196,
+            display: "flex",
+            gap: 6,
+            pointerEvents: "none",
+          }}
+        >
+          {Array.from({ length: shotCount }).map((_, si) => (
+            <div
+              key={si}
+              style={{
+                width: si === activeShot ? 26 : 8,
+                height: 5,
+                borderRadius: 4,
+                backgroundColor: si === activeShot ? "#F5C438" : "rgba(255,255,255,0.32)",
+                boxShadow: si === activeShot ? "0 0 10px rgba(245,196,56,0.7)" : "none",
+              }}
+            />
+          ))}
+        </div>
       )}
       <EditorialTopHeader kicker={beat.chapter} headline={beat.headline} isShort={isShort} mood={mood} />
     </AbsoluteFill>
@@ -592,15 +632,42 @@ export const DocumentHighlight3D: React.FC<{
               color: "#111827",
             }}
           >
-            <span
-              style={{
-                background: `linear-gradient(90deg, rgba(250, 204, 21, 0.72) ${hiWidth}%, rgba(250, 204, 21, 0) ${hiWidth}%)`,
-                padding: "2px 6px",
-                borderRadius: 4,
-              }}
-            >
-              “{quote}”
-            </span>
+            {(() => {
+              const hp = (beat.highlightPhrase || "").trim();
+              const idxH = hp ? quote.toLowerCase().indexOf(hp.toLowerCase()) : -1;
+              if (hp && idxH >= 0) {
+                const pre = quote.slice(0, idxH);
+                const mid = quote.slice(idxH, idxH + hp.length);
+                const post = quote.slice(idxH + hp.length);
+                return (
+                  <>
+                    “{pre}
+                    <span
+                      style={{
+                        background: `linear-gradient(90deg, rgba(250, 204, 21, 0.82) ${hiWidth}%, rgba(250, 204, 21, 0) ${hiWidth}%)`,
+                        padding: "2px 6px",
+                        borderRadius: 4,
+                        fontWeight: 900,
+                      }}
+                    >
+                      {mid}
+                    </span>
+                    {post}”
+                  </>
+                );
+              }
+              return (
+                <span
+                  style={{
+                    background: `linear-gradient(90deg, rgba(250, 204, 21, 0.76) ${hiWidth}%, rgba(250, 204, 21, 0) ${hiWidth}%)`,
+                    padding: "2px 6px",
+                    borderRadius: 4,
+                  }}
+                >
+                  “{quote}”
+                </span>
+              );
+            })()}
           </div>
         </div>
       </AbsoluteFill>
@@ -978,6 +1045,184 @@ export const CinemaPhotoBackdrop: React.FC<{
           backgroundSize: "64px 64px",
         }}
       />
+    </AbsoluteFill>
+  );
+};
+
+
+// ---------------------------------------------------------------------------
+// V153 Hand-Drawn Red/Gold Marker Circle (Nitish Rajput / Vox / Johnny Harris Evidence Focus!)
+// ---------------------------------------------------------------------------
+export const HandDrawnMarkerCircle: React.FC<{
+  cxPct?: number;
+  cyPct?: number;
+  rx?: number;
+  ry?: number;
+  color?: string;
+  delayFrames?: number;
+}> = ({ cxPct = 50, cyPct = 42, rx = 145, ry = 105, color = "#EF4444", delayFrames = 12 }) => {
+  const frame = useCurrentFrame();
+  const prog = interpolate(frame, [delayFrames, delayFrames + 18], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  if (prog <= 0.01) return null;
+  const eased = 1 - Math.pow(1 - prog, 3);
+  const pathLen = 960;
+  const dashOff = pathLen * (1 - eased);
+  const w = rx * 2 + 44;
+  const h = ry * 2 + 44;
+  const cx = w / 2;
+  const cy = h / 2;
+  // Slightly organic hand-drawn double-loop ellipse path
+  const d = `M ${cx - rx * 0.92} ${cy - ry * 0.22} C ${cx - rx * 1.04} ${cy - ry * 1.05}, ${cx + rx * 0.98} ${cy - ry * 1.08}, ${cx + rx * 0.96} ${cy - ry * 0.04} C ${cx + rx * 0.98} ${cy + ry * 0.98}, ${cx - rx * 0.96} ${cy + ry * 1.04}, ${cx - rx * 0.98} ${cy + ry * 0.06} C ${cx - rx * 0.98} ${cy - ry * 0.52}, ${cx - rx * 0.55} ${cy - ry * 0.88}, ${cx - rx * 0.15} ${cy - ry * 0.95}`;
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: `${cxPct}%`,
+        top: `${cyPct}%`,
+        width: w,
+        height: h,
+        transform: "translate(-50%, -50%) rotate(-3deg)",
+        pointerEvents: "none",
+        filter: `drop-shadow(0 0 12px ${color}88)`,
+      }}
+    >
+      <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} fill="none">
+        <path
+          d={d}
+          stroke={color}
+          strokeWidth={7}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeDasharray={pathLen}
+          strokeDashoffset={dashOff}
+          opacity={0.94}
+        />
+      </svg>
+    </div>
+  );
+};
+
+// ---------------------------------------------------------------------------
+// V153 Animated Broadcast Comparison Chart (Exact Script-Spoken Numbers!)
+// ---------------------------------------------------------------------------
+export const StatChart3D: React.FC<{
+  beat: RemotionBeat;
+  isShort?: boolean;
+  mood?: StoryMood;
+}> = ({ beat, isShort = false, mood }) => {
+  const frame = useCurrentFrame();
+  const accent = moodAccent(mood);
+  const bars = (beat.compareBars && beat.compareBars.length >= 2)
+    ? beat.compareBars.slice(0, 3)
+    : [
+        { label: "PRIMARY", value: 78, display: "78%", accent: true },
+        { label: "BASELINE", value: 22, display: "22%", accent: false },
+      ];
+  const maxVal = Math.max(1, ...bars.map((b) => Math.abs(b.value) || 1));
+  const bgAsset = beat.assets?.[0];
+
+  return (
+    <AbsoluteFill style={{ backgroundColor: "#060b16" }}>
+      <CinemaPhotoBackdrop asset={bgAsset} mood={mood} />
+      <EditorialTopHeader kicker={beat.chapter} headline={beat.headline} isShort={isShort} mood={mood} />
+      <AbsoluteFill
+        style={{
+          alignItems: "center",
+          justifyContent: "center",
+          padding: isShort ? "240px 56px 260px" : "180px 150px 140px",
+        }}
+      >
+        <div
+          style={{
+            width: "100%",
+            maxWidth: isShort ? 940 : 1280,
+            backgroundColor: "rgba(10, 17, 32, 0.86)",
+            border: "1px solid rgba(255,255,255,0.14)",
+            borderRadius: 20,
+            padding: isShort ? "42px 38px" : "46px 56px",
+            boxShadow: "0 32px 80px rgba(0,0,0,0.72)",
+            display: "flex",
+            flexDirection: "column",
+            gap: isShort ? 34 : 30,
+          }}
+        >
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              borderBottom: "1px solid rgba(255,255,255,0.12)",
+              paddingBottom: 14,
+              fontFamily: "Inter, system-ui, sans-serif",
+              fontWeight: 800,
+              fontSize: isShort ? 22 : 20,
+              letterSpacing: "0.12em",
+              color: "#94A3B8",
+            }}
+          >
+            <span>VERIFIED DATA COMPARISON</span>
+            <span style={{ color: "#F5C438" }}>WORLD TALK BRIEF</span>
+          </div>
+          {bars.map((bar, idx) => {
+            const delay = 6 + idx * 9;
+            const p = interpolate(frame, [delay, delay + 22], [0, 1], {
+              extrapolateLeft: "clamp",
+              extrapolateRight: "clamp",
+            });
+            const eased = 1 - Math.pow(1 - p, 3);
+            const pct = Math.max(12, Math.min(100, (Math.abs(bar.value) / maxVal) * 100)) * eased;
+            const barCol = bar.accent || idx === 0 ? accent : "#38BDF8";
+            return (
+              <div key={idx} style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "baseline",
+                    fontFamily: "Inter, system-ui, sans-serif",
+                  }}
+                >
+                  <span style={{ color: "#E2E8F0", fontWeight: 800, fontSize: isShort ? 32 : 28 }}>
+                    {bar.label}
+                  </span>
+                  <span
+                    style={{
+                      color: bar.accent || idx === 0 ? "#F5C438" : "#FFFFFF",
+                      fontWeight: 900,
+                      fontSize: isShort ? 48 : 44,
+                      letterSpacing: "-0.02em",
+                    }}
+                  >
+                    {bar.display}
+                  </span>
+                </div>
+                <div
+                  style={{
+                    width: "100%",
+                    height: isShort ? 30 : 28,
+                    backgroundColor: "rgba(255,255,255,0.09)",
+                    borderRadius: 10,
+                    overflow: "hidden",
+                  }}
+                >
+                  <div
+                    style={{
+                      width: `${pct}%`,
+                      height: "100%",
+                      background: `linear-gradient(90deg, ${barCol} 0%, #F5C438 100%)`,
+                      borderRadius: 10,
+                      boxShadow: `0 0 24px ${barCol}88`,
+                    }}
+                  />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 };
