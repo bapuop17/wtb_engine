@@ -183,6 +183,25 @@ def _pick_scene_type(beat: dict, idx: int, places: list, assets: list, years: li
             return "polaroid_globe"
         if not is_short and (idx == 0 or (idx >= 5 and vis_kind == "globe")):
             return "polaroid_globe"
+    # V159: Route abstract/analytical beats to dynamic broadcast motion graphics instead of generic static photos
+    has_footage = any(isinstance(a, dict) and a.get("kind") == "footage" for a in (assets or []))
+    is_abstract = any(
+        k in nar
+        for k in (
+            "recourse", "supply chain", "risk", "impact", "consequence", "regulation",
+            "privacy", "policy", "investors", "mechanism", "behind the scenes",
+            "why this matters", "how it works", "vulnerability", "exposed", "systemic",
+        )
+    )
+    if not has_footage and (prev_scene == "broll_cinema" or is_abstract):
+        if prev_scene != "document_highlight" and (idx % 3 == 0 or is_abstract):
+            return "document_highlight"
+        if prev_scene != "step_chain" and len(assets or []) >= 2 and idx % 3 == 1:
+            return "step_chain"
+        if prev_scene != "polaroid_collage" and len(assets or []) >= 2:
+            return "polaroid_collage"
+        if prev_scene != "document_highlight":
+            return "document_highlight"
     if assets:
         return "broll_cinema"
     return "document_highlight" if prev_scene != "document_highlight" else "broll_cinema"
@@ -190,7 +209,7 @@ def _pick_scene_type(beat: dict, idx: int, places: list, assets: list, years: li
 
 
 def _ai_direct_beats(beats: list, title: str, dossier: dict, brain, is_short: bool = False) -> dict:
-    """V156 Autonomous AI Creative Director: chooses sceneType, highlightPhrase, markerFocus, and compareBars by meaning (via Groq/NVIDIA/OpenRouter/Gemini)."""
+    """V159 Autonomous AI Creative Director: chooses sceneType, highlightPhrase, markerFocus, and compareBars by meaning (via Groq/NVIDIA/OpenRouter/Gemini)."""
     if brain is None or not hasattr(brain, "json") or not beats:
         return {}
     allowed_scenes = {
@@ -221,6 +240,7 @@ def _ai_direct_beats(beats: list, title: str, dossier: dict, brain, is_short: bo
         "(3) Use stat_chart ONLY when narration explicitly compares 2 real numbers, and include compareBars=[{label, value, display}] using ONLY exact numbers from narration. "
         "(4) Set markerFocus=true on 2-4 key broll_cinema beats where a hand-drawn red marker circle should emphasize the subject. "
         "(5) For EVERY beat, provide highlightPhrase (exact 4-8 word verbatim substring from narration for yellow highlighter sweep). "
+        "(6) Use dynamic broadcast motion graphics (document_highlight, step_chain, stat_chart, polaroid_collage, timeline_track, actor_split) for at least 45% of beats, especially abstract/analytical lines, and reserve broll_cinema for concrete events or real video footage. "
         "Return JSON: {\"directions\": [{\"id\": \"B01\", \"sceneType\": \"broll_cinema\", \"markerFocus\": true, \"highlightPhrase\": \"...\", \"compareBars\": []}]}"
     )
     try:
@@ -239,10 +259,10 @@ def _ai_direct_beats(beats: list, title: str, dossier: dict, brain, is_short: bo
                 "compareBars": item.get("compareBars") if isinstance(item.get("compareBars"), list) else [],
             }
         if out:
-            print(f"V156 AI Creative Director planned {len(out)} beats via {getattr(brain, 'provider', 'ai')}/{getattr(brain, 'model', '')}", flush=True)
+            print(f"V159 AI Creative Director planned {len(out)} beats via {getattr(brain, 'provider', 'ai')}/{getattr(brain, 'model', '')}", flush=True)
         return out
     except Exception as exc:
-        print(f"V156 AI Creative Director skipped (using deterministic director): {str(exc)[:100]}", flush=True)
+        print(f"V159 AI Creative Director skipped (using deterministic director): {str(exc)[:100]}", flush=True)
         return {}
 
 
@@ -474,6 +494,21 @@ def export_remotion_props(
         elif stat_obj:
             sfx_events.append({"time": elapsed + 0.30, "kind": "data_tick", "gain": 0.72})
 
+        # V159: Render real Python 3D Phong Earth Globe (world_countries + NASA biomes) for globe & outro scenes
+        globe_image = None
+        if scene_type in ("polaroid_globe", "outro"):
+            try:
+                gw, gh = (1080, 1920) if is_short else (1920, 1080)
+                g_places = places if scene_type == "polaroid_globe" else []
+                g_im = v120.render_3d_globe_frame(
+                    gw, gh, g_places, t=dur_exact * 0.72, dur=max(1.0, dur_exact), cold_open=(scene_type == "outro")
+                )
+                g_name = f"globe_{idx:02d}.jpg"
+                g_im.convert("RGB").save(media_stage / g_name, quality=93)
+                globe_image = f"media/{run_tag}/{g_name}"
+            except Exception as _gexc:
+                print(f"V159 Python 3D globe render fallback for beat {idx}: {str(_gexc)[:80]}", flush=True)
+
         rem_beats.append({
             "id": str(beat.get("id") or f"B{idx:02d}"),
             "chapter": str(beat.get("chapter") or "WORLD TALK BRIEF").upper()[:32],
@@ -486,6 +521,7 @@ def export_remotion_props(
             "isColdOpen": idx == 0,
             "assets": staged_assets,
             "places": places,
+            "globeImage": globe_image,
             "stat": stat_obj,
             "quote": (ev_quotes[0] if ev_quotes else narration)[:200],
             "years": years,
@@ -560,7 +596,7 @@ def render_with_remotion(
             "--gl", "swangle",
         ]
         t_start = time.time()
-        print(f"Remotion 3D Studio V156 (Cinema Director + Real CC0 Audio + 3D): rendering {comp_id} ({len(beats)} scenes @ {fps}fps, conc={eff_conc})...", flush=True)
+        print(f"Remotion 3D Studio V159 (Cinema Director + Real CC0 Audio + 3D): rendering {comp_id} ({len(beats)} scenes @ {fps}fps, conc={eff_conc})...", flush=True)
         res = subprocess.run(cmd, cwd=str(rem_dir), capture_output=True, text=True, timeout=timeout)
         print(f"Remotion 3D Studio finished {comp_id} in {time.time() - t_start:.1f}s (rc={res.returncode})", flush=True)
         if res.returncode != 0 or not raw_mp4.exists() or raw_mp4.stat().st_size < 50_000:

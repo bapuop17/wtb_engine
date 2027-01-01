@@ -31,7 +31,7 @@ const ShortBeatView: React.FC<{ beat: RemotionBeat; idx: number; mood?: StoryMoo
     <AbsoluteFill style={{ opacity: fadeIn, transform: `scale(${punchScale})`, backgroundColor: "#040812" }}>
       {beat.sceneType === "outro" ? (
         <AbsoluteFill>
-          <Globe3D places={beat.places || []} isShort={true} />
+          <Globe3D places={beat.places || []} isShort={true} globeImage={beat.globeImage} />
           <div
             style={{
               position: "absolute",
@@ -93,7 +93,7 @@ const ShortBeatView: React.FC<{ beat: RemotionBeat; idx: number; mood?: StoryMoo
         <StepChain3D beat={beat} isShort={true} mood={mood} />
       ) : usePolaroidGlobe ? (
         <AbsoluteFill>
-          <Globe3D places={beat.places || []} isShort={true} />
+          <Globe3D places={beat.places || []} isShort={true} globeImage={beat.globeImage} />
           {firstAsset ? (
             <PolaroidCard3D
               asset={firstAsset}

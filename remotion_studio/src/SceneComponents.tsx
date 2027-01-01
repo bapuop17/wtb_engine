@@ -63,12 +63,18 @@ export const OrangeSubtitles: React.FC<{
     >
       <div
         style={{
+          display: "flex",
+          flexWrap: "wrap",
+          justifyContent: "center",
+          alignItems: "baseline",
+          columnGap: isShort ? 16 : 14,
+          rowGap: 6,
           textAlign: "center",
           fontFamily: "Inter, system-ui, -apple-system, sans-serif",
           fontWeight: 800,
           fontSize: isShort ? 48 : 44,
           lineHeight: 1.28,
-          letterSpacing: "-0.01em",
+          letterSpacing: "0.0em",
           textShadow: "0 4px 14px rgba(0,0,0,0.95), 0 0 6px rgba(0,0,0,0.95)",
         }}
       >
@@ -79,7 +85,7 @@ export const OrangeSubtitles: React.FC<{
               key={`${i}-${w.text}`}
               style={{
                 color: isAct ? "#FF8E24" : "#FFFFFF",
-                marginRight: 11,
+                padding: "0 2px",
                 display: "inline-block",
                 transform: isAct ? "scale(1.06)" : "scale(1.0)",
               }}
@@ -309,9 +315,9 @@ export const PolaroidCollage3D: React.FC<{
   const picks = (assets || []).slice(0, 3);
   const layouts = isShort
     ? [
-        { ox: -145, oy: -20, tilt: -4.2, delay: 4, sc: 0.72 },
-        { ox: 145, oy: 120, tilt: 3.4, delay: 28, sc: 0.72 },
-        { ox: -110, oy: 280, tilt: -2.5, delay: 54, sc: 0.72 },
+        { ox: -105, oy: 70, tilt: -3.8, delay: 4, sc: 0.88 },
+        { ox: 105, oy: 385, tilt: 3.2, delay: 26, sc: 0.88 },
+        { ox: -75, oy: 705, tilt: -2.4, delay: 50, sc: 0.88 },
       ]
     : [
         { ox: -160, oy: -10, tilt: -3.8, delay: 4, sc: 0.80 },
@@ -375,7 +381,9 @@ export const BrollCinemaScene: React.FC<{
     tx = interpolate(localF, [0, shotFrames], [18, -18], { extrapolateRight: "clamp" });
   }
 
-  // Crisp 2-frame DSLR camera flash on every cut after shot 0 (synced with real CC0 camera_click)
+  // V158: Smooth 6-frame cinematic whip-zoom punch on every shot cut + crisp 2-frame DSLR flash
+  const cutPunch = activeShot > 0 && localF < 6 ? interpolate(localF, [0, 6], [1.07, 1.0], { extrapolateRight: "clamp" }) : 1.0;
+  const effZoom = zoom * cutPunch;
   const flashOpacity = activeShot > 0 && localF < 4 ? interpolate(localF, [0, 3], [0.22, 0], { extrapolateRight: "clamp" }) : 0;
   const glowColor = mood === "tech" ? "rgba(56,189,248,0.16)" : mood === "economy" || mood === "history" ? "rgba(245,196,56,0.14)" : "rgba(220,38,38,0.14)";
 
@@ -390,7 +398,7 @@ export const BrollCinemaScene: React.FC<{
             height: "100%",
             objectFit: "cover",
             objectPosition: asset.facePos || "50% 24%",
-            transform: `translateX(${tx}px) scale(${zoom})`,
+            transform: `translateX(${tx}px) scale(${effZoom})`,
             filter: "contrast(1.12) saturate(1.12)",
           }}
         />
@@ -402,7 +410,7 @@ export const BrollCinemaScene: React.FC<{
             height: "100%",
             objectFit: "cover",
             objectPosition: asset.facePos || "50% 24%",
-            transform: `translateX(${tx}px) scale(${zoom})`,
+            transform: `translateX(${tx}px) scale(${effZoom})`,
             filter: "contrast(1.12) saturate(1.14)",
           }}
         />

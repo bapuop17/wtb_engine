@@ -127,9 +127,12 @@ def _pick_clean_subject_part(plan: dict, topic: str = "", title: str = "") -> tu
                     continue
                 im = _trim_edge_watermarks(im, margin=0.06)
                 score, face_box = _score_thumbnail_candidate(im)
-                meta = " ".join(str(asset.get(k) or "") for k in ("label", "caption", "query", "url", "page_url")).lower()
+                meta = " ".join(str(asset.get(k) or "") for k in ("label", "caption", "query", "url", "page_url", "provider")).lower()
                 kw_hits = sum(1 for kw in topic_kw if kw in meta)
                 score += kw_hits * 2.5
+                # V157: Always prefer real press photos over AI reconstructions on YouTube thumbnails
+                if "ai documentary" in meta or "visual reconstruction" in meta:
+                    score -= 12.0
                 if is_tech_or_cyber and kw_hits == 0 and any(tok in meta for tok in _GENERIC_SCENIC_TOKENS):
                     score -= 4.5
                 if best is None or score > best[0]:

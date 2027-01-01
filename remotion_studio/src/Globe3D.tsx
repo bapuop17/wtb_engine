@@ -1,5 +1,5 @@
 import React from "react";
-import { interpolate, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { GeoPlace } from "./types";
 
 // Stylized continent outlines (lon, lat) rendered synchronously in pure SVG (zero useEffect/WebGL race conditions!)
@@ -38,16 +38,39 @@ export const Globe3D: React.FC<{
   places: GeoPlace[];
   isShort?: boolean;
   shiftLeft?: boolean;
-}> = ({ places, isShort = false, shiftLeft = false }) => {
+  globeImage?: string | null;
+}> = ({ places, isShort = false, shiftLeft = false, globeImage = null }) => {
   const frame = useCurrentFrame();
   const { width, height, durationInFrames } = useVideoConfig();
 
-  const p1 = places[0] || { name: "UNITED STATES", lat: 38.9, lon: -77.0 };
+  const prog = interpolate(frame, [0, Math.max(1, durationInFrames)], [0, 1], { extrapolateRight: "clamp" });
+
+  // V157: Real Python Phong-shaded 3D Earth Globe (208 countries + NASA biome shading + accurate beacons)
+  if (globeImage) {
+    const imgSrc = globeImage.startsWith("http") || globeImage.startsWith("data:") ? globeImage : staticFile(globeImage);
+    const camScale = interpolate(prog, [0, 1], [1.0, 1.09], { extrapolateRight: "clamp" });
+    const camShiftX = !isShort && shiftLeft ? -Math.round(width * 0.11) : 0;
+    const camShiftY = interpolate(prog, [0, 1], [0, isShort ? -14 : -8], { extrapolateRight: "clamp" });
+    return (
+      <AbsoluteFill style={{ backgroundColor: "#040812", overflow: "hidden" }}>
+        <Img
+          src={imgSrc}
+          style={{
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+            transform: `translate(${camShiftX}px, ${camShiftY}px) scale(${camScale})`,
+          }}
+        />
+      </AbsoluteFill>
+    );
+  }
+
+  const p1 = places[0] || { name: "", lat: 20.0, lon: 15.0 };
   const p2 = places[1] || null;
   const targetLat = p2 ? (p1.lat + p2.lat) * 0.5 : p1.lat;
   const targetLon = p2 ? (p1.lon + p2.lon) * 0.5 : p1.lon;
 
-  const prog = interpolate(frame, [0, Math.max(1, durationInFrames)], [0, 1], { extrapolateRight: "clamp" });
   const ease = 1 - Math.pow(1 - Math.min(1, prog * 1.45), 3);
   const curLon = targetLon - 26 * (1 - ease) + prog * 6;
   const curLat = targetLat - 8 * (1 - ease);
@@ -232,7 +255,7 @@ export const Globe3D: React.FC<{
       )}
 
       {/* Pulsing Country Hotspot Beacons */}
-      {renderBeacon(pt1, p1.name, "#ef4444")}
+      {p1.name ? renderBeacon(pt1, p1.name, "#ef4444") : null}
       {pt2 && p2 && renderBeacon(pt2, p2.name, "#f59e0b")}
     </svg>
   );

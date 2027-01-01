@@ -197,7 +197,8 @@ def youtube_event_clips(query, work_dir, max_clips=3):
     clean_q = re.sub(r"[^\w\s-]", " ", str(query or "")).strip()
     if not clean_q:
         return []
-    search_q = f"ytsearch10:{clean_q} footage OR raw video OR press briefing -anchor -debate -live -podcast -reaction"
+    # V159: Broad real-event video search (avoids missing breaking-news clips that omit the word 'footage')
+    search_q = f"ytsearch12:{clean_q} -podcast -reaction -shorts -compilation"
     results = []
     try:
         proc = subprocess.run(
@@ -308,7 +309,8 @@ def ddgs_news_photos(query, max_results=12):
                 continue
             if _PHOTO_GRAPHIC_BLOCK_RE.search(low_meta) or "ichef.bbci.co.uk" in dom:
                 continue
-            if w and h and (w < 1280 or h < 720):
+            # V159: Accept real editorial press photos >= 800x450 (many Reuters/AP/BBC/ABC photos are 1024-1200px wide)
+            if w and h and (w < 800 or h < 450):
                 continue
             results.append({
                 "provider": "News Photo Archive",
@@ -398,7 +400,8 @@ def serper_google_videos(query, work_dir, max_clips=2):
             "POST",
             "https://google.serper.dev/videos",
             headers={"X-API-KEY": api_key, "Content-Type": "application/json"},
-            json={"q": f"{clean_q} footage OR raw video OR press -anchor -debate -live -podcast", "num": 12},
+            # V159: Direct event video query on Google Videos (catches real breaking-news clips & briefings)
+            json={"q": f"{clean_q} -podcast -reaction -shorts", "num": 12},
             timeout=15,
             retries=1,
         ).json()
@@ -1060,8 +1063,9 @@ def generate_ai_documentary_scene(prompt_text, work_dir, beat_id="B01"):
     if not clean_p:
         return None
     full_prompt = (
-        f"Editorial documentary photojournalism, 35mm cinema still, {clean_p}, "
-        "dramatic natural lighting, sharp focus, 16:9 widescreen, no text, no watermark, cinematic documentary photography style"
+        f"Reuters architectural documentary photograph, 35mm wide-angle lens, real physical environment or building exterior representing {clean_p}, "
+        "crisp natural daylight, photojournalism, ultra-realistic, 16:9 widescreen, "
+        "strictly NO people, NO human faces, NO portraits, NO characters, NO hooded figures, NO anime, NO CGI, NO cartoon, NO text, NO watermark"
     )
     out_path = Path(work_dir) / f"ai_{digest(beat_id + full_prompt)}.jpg"
     if out_path.exists() and out_path.stat().st_size > 25_000:
@@ -1109,35 +1113,7 @@ def generate_ai_documentary_scene(prompt_text, work_dir, beat_id="B01"):
                 }
         except Exception:
             pass
-    # 2. Try free Pollinations FLUX endpoint
-    try:
-        seed = abs(hash(beat_id + clean_p)) % 99999
-        url = f"https://image.pollinations.ai/prompt/{quote(full_prompt)}?width=1920&height=1200&nologo=true&seed={seed}"
-        r = _req.get(url, timeout=35, headers={"User-Agent": "WorldTalkBriefStudio/3.0"})
-        if r.status_code == 200 and len(r.content) > 20_000:
-            im = Image.open(io.BytesIO(r.content)).convert("RGB")
-            pw, ph = im.size
-            # Cleanly crop bottom 10% (and matching sides to preserve 16:9) so zero corner watermark survives
-            crop_h = int(ph * 0.90)
-            crop_w = min(pw, int(round(crop_h * 16.0 / 9.0)))
-            x0 = max(0, (pw - crop_w) // 2)
-            im = im.crop((x0, 0, x0 + crop_w, crop_h)).resize((1920, 1080), Image.Resampling.LANCZOS)
-            im.save(out_path, quality=93)
-            return {
-                "provider": "AI Documentary Illustration",
-                "kind": "photo",
-                "url": f"https://bapuop17.github.io/wtb_engine/#ai-{out_path.stem}",
-                "page_url": "https://bapuop17.github.io/wtb_engine/",
-                "path": str(out_path),
-                "caption": clean_p,
-                "creator": "WTB Documentary Visuals",
-                "license": "AI Documentary",
-                "license_url": "https://bapuop17.github.io/wtb_engine/",
-                "date": "recent",
-                "label": "VISUAL RECONSTRUCTION",
-            }
-    except Exception:
-        pass
+    # V157: Pollinations.ai permanently removed (produced creepy dark CGI/anime portraits).
     return None
 
 
@@ -1436,7 +1412,7 @@ class Media:
         if self.topic_anchor:
             q_low = query.lower()
             anchor_hits = sum(1 for w in self.topic_anchor.lower().split() if w in q_low)
-            if anchor_hits == 0 and len(query.split()) <= 3:
+            if anchor_hits == 0:
                 query = f"{self.topic_anchor} {query}".strip()
         must_inc = v.get("must_include") or []
         results = []
@@ -1456,8 +1432,11 @@ class Media:
         primary = self.find(beat) if not results else None
         if primary:
             results.append(primary)
-        # V155: On key beats (B01, B04, B07, B10), also try fetching 1 real same-event video clip alongside photos!
-        if kind == "photo" and str(beat.get("id")) in {"B01", "B04", "B07", "B10"} and not any(r.get("kind") == "footage" for r in results):
+        # V158: High-Motion Broadcast B-Roll — fetch 1 real HD moving video clip on every other beat (50%+ motion coverage!)
+        _bid = str(beat.get("id") or "")
+        _bnum_m = re.search(r"(\d+)", _bid)
+        _want_vid = (_bid in {"B01", "B02", "B04", "B06", "B08", "B10", "B12", "B14"}) or (bool(_bnum_m) and int(_bnum_m.group(1)) % 2 == 1)
+        if kind == "photo" and _want_vid and not any(r.get("kind") == "footage" for r in results):
             vid_key = (query.lower(), "event_video")
             if vid_key not in self.cache:
                 v_found = serper_google_videos(query, self.dir, max_clips=1)
@@ -1465,8 +1444,29 @@ class Media:
                     v_found = youtube_event_clips(query, self.dir, max_clips=1)
                 if not v_found:
                     v_found = wikimedia_raw_videos(query, self.dir, max_clips=1)
+                if not v_found and os.getenv("PIXABAY_API_KEY", "").strip():
+                    # Map beat narration/query to a crisp 2-word documentary B-roll video query for Pixabay HD 1080p footage
+                    _ctx = f"{query} {str(beat.get('narration') or '')}".lower()
+                    _pixa_map = [
+                        (("hack", "breach", "cyber", "password", "biometric", "data", "server", "encryption", "privacy", "identity"), "cyber security server"),
+                        (("bank", "stock", "market", "invest", "trading", "finance", "economy", "inflation", "tariff", "dollar", "billion"), "stock market finance"),
+                        (("ai", "chip", "semiconductor", "quantum", "software", "tech", "algorithm", "silicon", "robot"), "technology microchip"),
+                        (("war", "missile", "military", "army", "defense", "navy", "strike", "drone", "conflict"), "military aircraft"),
+                        (("court", "law", "lawsuit", "judge", "regulation", "legal", "fine", "antitrust", "sec"), "courthouse law"),
+                        (("oil", "energy", "gas", "power", "grid", "solar", "nuclear", "climate", "storm", "flood"), "energy power plant"),
+                        (("space", "nasa", "rocket", "satellite", "orbit", "mars", "moon"), "space earth orbit"),
+                        (("health", "hospital", "vaccine", "medical", "virus", "doctor", "drug", "fda"), "medical laboratory"),
+                        (("ship", "port", "cargo", "supply chain", "trade", "container", "factory"), "cargo ship port"),
+                        (("government", "president", "parliament", "senate", "summit", "election", "diplomat"), "city aerial government"),
+                    ]
+                    _px_q = "city skyline aerial"
+                    for _kws, _cand_q in _pixa_map:
+                        if any(_k in _ctx for _k in _kws):
+                            _px_q = _cand_q
+                            break
+                    v_found = pixabay(_px_q, "footage")[:2]
                 self.cache[vid_key] = v_found
-            for vc in self.cache[vid_key][:1]:
+            for vc in self.cache[vid_key][:2]:
                 if self.uses.get(vc["url"], 0) < 1:
                     vreg = self._download_and_register(vc, beat["id"], query)
                     if vreg:
@@ -1475,19 +1475,18 @@ class Media:
 
         # 2. Additional distinct news photos for 4-second fast B-roll sub-cuts!
         if len(results) < count:
-            alt_q = query if len(query.split()) <= 5 else " ".join(query.split()[:5])
+            alt_q = query if len(query.split()) <= 7 else " ".join(query.split()[:7])
             photo_key = (alt_q.lower(), "photo")
             if photo_key not in self.cache:
+                # V157: Removed slow fundus crawler & off-topic openverse Flickr selfies
                 found = (
                     serper_google_images(alt_q, max_results=30)
                     + gdelt_news_photos(alt_q, max_results=35)
                     + tavily_web_images(alt_q, max_results=16)
                     + brave_web_images(alt_q, max_results=16)
-                    + openverse_global_photos(alt_q, max_results=20)
                     + un_global_press_photos(alt_q, max_results=10)
                     + eu_audiovisual_media(alt_q, max_results=8)
                     + wikipedia_entity_photos(alt_q, max_results=8)
-                    + fundus_global_news_images(alt_q, max_results=15)
                     + dvids_raw_media(alt_q, self.dir, kind="photo", max_results=4)
                 )
                 q_kws = [w.lower() for w in re.findall(r"[A-Za-z]{4,}", alt_q)]
@@ -1495,6 +1494,13 @@ class Media:
                     cap_l = (item.get("caption", "") + " " + item.get("url", "")).lower()
                     if not q_kws or any(k in cap_l for k in q_kws):
                         found.append(item)
+                # V159: Real Headless Chromium (Playwright) fallback when Python APIs/scrapers return < 4 photos
+                if len(found) < 4:
+                    try:
+                        from .browser_harvester import browser_search_real_images
+                        found.extend(browser_search_real_images(alt_q, max_results=10))
+                    except Exception:
+                        pass
                 if len(found) < 4:
                     try:
                         found.extend(commons(alt_q, "photo"))
@@ -1535,7 +1541,7 @@ class Media:
         if self.topic_anchor:
             q_low = query.lower()
             anchor_hits = sum(1 for w in self.topic_anchor.lower().split() if w in q_low)
-            if anchor_hits == 0 and len(query.split()) <= 3:
+            if anchor_hits == 0:
                 query = f"{self.topic_anchor} {query}".strip()
         must_inc = v.get("must_include") or []
         key = (query.lower(), kind)
@@ -1587,6 +1593,13 @@ class Media:
                     cap_l = (item.get("caption", "") + " " + item.get("url", "")).lower()
                     if not q_kws or any(k in cap_l for k in q_kws):
                         found.append(item)
+                # 3.5) V159: Real Headless Chromium (Playwright) fallback for exact person/event photos on Bing/Google
+                if len(found) < 4:
+                    try:
+                        from .browser_harvester import browser_search_real_images
+                        found.extend(browser_search_real_images(query, max_results=8))
+                    except Exception:
+                        pass
                 # 4) Commons / Pixabay / Pexels fallback
                 for prov in (commons, pixabay, pexels):
                     if len(found) >= 8:
@@ -1729,4 +1742,14 @@ def extract_article_og_images(urls, max_images=20):
                 })
         except Exception:
             continue
+    # V159: If standard requests got blocked on JS/Cloudflare news sites, retry with real Chromium browser!
+    if len(out) < 3 and urls:
+        try:
+            from .browser_harvester import browser_extract_article_photos
+            for b_item in browser_extract_article_photos(list(urls)[:4], max_images=max_images - len(out)):
+                if b_item.get("url") not in seen:
+                    seen.add(b_item["url"])
+                    out.append(b_item)
+        except Exception:
+            pass
     return out

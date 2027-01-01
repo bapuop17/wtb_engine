@@ -376,7 +376,7 @@ def build(args):
                 if isinstance(_t_verdict, dict) and _t_verdict.get("pass") is False:
                     print(f"V154 Thumbnail Vision Critic rejected thumbnail ({_t_verdict.get('reason', '')}) — auto-repairing with bespoke AI scene...", flush=True)
                     from .media import generate_ai_documentary_scene
-                    _ai_hero = generate_ai_documentary_scene(f"{plan.get('title', '')} editorial documentary hero visual", out / "media", "THUMB_FIX")
+                    _ai_hero = generate_ai_documentary_scene(f"wide-angle architectural editorial photograph of {dossier.get('topic', '') or plan.get('title', '')}, modern buildings or real-world infrastructure, zero people, zero faces", out / "media", "THUMB_FIX")
                     if _ai_hero and _ai_hero.get("path") and Path(_ai_hero["path"]).exists():
                         _fix_plan = dict(plan)
                         _fix_beats = [dict(b) for b in (plan.get("beats") or [])]

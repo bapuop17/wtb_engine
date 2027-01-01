@@ -60,6 +60,7 @@ export interface RemotionBeat {
   isColdOpen?: boolean;
   assets: MediaAsset[];
   places: GeoPlace[];
+  globeImage?: string | null;
   stat?: StatFigure | null;
   quote?: string;
   steps?: string[];

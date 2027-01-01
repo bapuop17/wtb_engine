@@ -36,7 +36,7 @@ const LongBeatView: React.FC<{ beat: RemotionBeat; idx: number; mood?: StoryMood
         </AbsoluteFill>
       ) : beat.sceneType === "polaroid_globe" ? (
         <AbsoluteFill>
-          <Globe3D places={beat.places || []} isShort={false} shiftLeft={Boolean(firstAsset)} />
+          <Globe3D places={beat.places || []} isShort={false} shiftLeft={Boolean(firstAsset)} globeImage={beat.globeImage} />
           <EditorialTopHeader kicker={beat.chapter} headline={beat.headline} isShort={false} mood={mood} />
           {firstAsset && (
             <PolaroidCard3D
@@ -69,7 +69,7 @@ const LongBeatView: React.FC<{ beat: RemotionBeat; idx: number; mood?: StoryMood
         <DocumentHighlight3D beat={beat} isShort={false} mood={mood} />
       ) : beat.sceneType === "outro" ? (
         <AbsoluteFill>
-          <Globe3D places={beat.places || []} isShort={false} shiftLeft={false} />
+          <Globe3D places={beat.places || []} isShort={false} shiftLeft={false} globeImage={beat.globeImage} />
           <AbsoluteFill
             style={{
               alignItems: "center",
