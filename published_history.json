@@ -1,6 +1,6 @@
 {
-  "updated_at": "2027-01-01T13:02:47.875587+00:00",
-  "last_upload_epoch": 1798808567,
+  "updated_at": "2027-01-01T20:22:04.965741+00:00",
+  "last_upload_epoch": 1798834924,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9434,6 +9434,12 @@
       "title": "What the CommSec Hack Reveals About Your Online Identity",
       "topic": "CommSec customers caught in hack",
       "published_at": "2027-01-01T13:02:47.875587+00:00"
+    },
+    {
+      "video_id": "57KWQn9RjKU",
+      "title": "How Russia's Drone Barrages Affect Global Energy",
+      "topic": "Russia bookends ceasefires with attacks so Ukraine gets no respite",
+      "published_at": "2027-01-01T20:22:04.965741+00:00"
     }
   ]
 }

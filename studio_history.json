@@ -363,6 +363,13 @@
       "title": "What the CommSec Hack Reveals About Your Online Identity",
       "style": "nitish_rajput",
       "utc": "2027-01-01T13:02:47.874431+00:00"
+    },
+    {
+      "topic": "Russia bookends ceasefires with attacks so Ukraine gets no respite",
+      "long_id": "57KWQn9RjKU",
+      "title": "How Russia's Drone Barrages Affect Global Energy",
+      "style": "abhi_niyu",
+      "utc": "2027-01-01T20:22:04.964395+00:00"
     }
   ],
   "uploads": {
@@ -977,6 +984,18 @@
       "video_id": "2_VrSQgdO8Y",
       "title": "What the CommSec Hack Reveals About Your Online Identity #Shorts",
       "uploaded_utc": "2027-01-01T13:02:50.660630+00:00"
+    },
+    "1fe8eda13e435516a04c-long": {
+      "status": "uploaded",
+      "video_id": "57KWQn9RjKU",
+      "title": "How Russia's Drone Barrages Affect Global Energy",
+      "uploaded_utc": "2027-01-01T20:22:00.071076+00:00"
+    },
+    "1fe8eda13e435516a04c-short": {
+      "status": "uploaded",
+      "video_id": "WWPFcnOEALc",
+      "title": "How Russia's Drone Barrages Affect Global Energy #Shorts",
+      "uploaded_utc": "2027-01-01T20:22:10.982097+00:00"
     }
   },
   "legacy_titles": [
@@ -1067,10 +1086,12 @@
     "Why Scientists Are Shocked by the 2027 Heat Record",
     "1.7M Passports Stolen: The Changi Breach No One Explained",
     "Why Ukraine Just Seized a Russian Ship in the Arctic",
-    "2,000 vs 178: DarkSword's Conflicting Counts"
+    "2,000 vs 178: DarkSword's Conflicting Counts",
+    "What the CommSec Hack Reveals About Your Online Identity"
   ],
   "playlists": {
     "Global AI, Big Tech & Cyber Investigations | World Talk Brief": "PLZ5T0JBY0FaU",
-    "Trending Global Stories Explained | World Talk Brief": "PLPm4BTZsJo5U"
+    "Trending Global Stories Explained | World Talk Brief": "PLPm4BTZsJo5U",
+    "World Geopolitics & Global Power | World Talk Brief": "PLChrNYe7PeIg"
   }
 }
