@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-31T22:03:05.877835+00:00",
-  "last_upload_epoch": 1798754585,
+  "updated_at": "2027-01-01T02:57:54.998149+00:00",
+  "last_upload_epoch": 1798772274,
   "round_robin_idx": 3,
   "country_rot_idx": 8,
   "bgm_track_counter": 3619682686,
@@ -9428,6 +9428,12 @@
       "title": "How Hackers Built a No-Click iPhone Weapon in 14 Hours",
       "topic": "Hackers race to weaponize recently discovered iOS vulnerabilities, researchers say",
       "published_at": "2026-12-31T22:03:05.877835+00:00"
+    },
+    {
+      "video_id": "2i-Fi5o_UYk",
+      "title": "Why America Told Citizens to Flee Cuba Now",
+      "topic": "Cuban president vows never to surrender as US urges Americans to consider leaving island",
+      "published_at": "2027-01-01T02:57:54.998149+00:00"
     }
   ]
 }
