@@ -119,7 +119,7 @@ def render_dedicated_short(short_beats, dossier, audio_by_id, out_mp4, cfg, styl
         [
             ffmpeg(), "-y", "-v", "error", "-nostdin",
             "-f", "rawvideo", "-vcodec", "rawvideo", "-s", f"{w}x{h}", "-r", str(fps), "-pix_fmt", "rgb24", "-i", "-",
-            "-c:v", "libx264", "-preset", cfg.get("preset", "veryslow"), "-crf", str(cfg.get("crf", 14)), "-profile:v", "high", "-level", "4.2", "-tune", "film", "-pix_fmt", "yuv420p",
+            "-c:v", "libx264", "-preset", cfg.get("preset", "medium"), "-crf", str(cfg.get("crf", 15)), "-profile:v", "high", "-level", "4.2", "-tune", "film", "-pix_fmt", "yuv420p",
             str(raw_mp4),
         ],
         stdin=subprocess.PIPE,
@@ -175,6 +175,24 @@ def render_dedicated_short(short_beats, dossier, audio_by_id, out_mp4, cfg, styl
                         short_stills.append(load_cover_image(pp, w, h, overscan=1.12))
                     except Exception:
                         pass
+            if len(short_stills) < 2:
+                # Top up with distinct unused photos from other beats in this Short so no single face stays frozen across beats!
+                _cur_paths = {str((a or {}).get("path") or "") for a in ([beat.get("asset")] + list(beat.get("extra_assets") or [])) if isinstance(a, dict)}
+                for _ob_i, _ob in enumerate(short_beats):
+                    if _ob_i == b_idx or len(short_stills) >= 3:
+                        continue
+                    for _oa in ([_ob.get("asset")] + list(_ob.get("extra_assets") or [])):
+                        if not isinstance(_oa, dict) or _oa.get("kind") != "photo":
+                            continue
+                        _op = str(_oa.get("path") or "")
+                        if _op and _op not in _cur_paths and Path(_op).exists():
+                            try:
+                                short_stills.append(load_cover_image(_op, w, h, overscan=1.12))
+                                _cur_paths.add(_op)
+                                if len(short_stills) >= 3:
+                                    break
+                            except Exception:
+                                pass
 
             # V121 Dynamic Per-Sentence Multi-Topic 3D Visual Router (ZERO stuck frames, ZERO mismatched visuals!)
             beat_text = " ".join([
@@ -238,13 +256,13 @@ def render_dedicated_short(short_beats, dossier, audio_by_id, out_mp4, cfg, styl
                         s_idx = min(len(short_stills) - 1, int(t_local / max(2.0, dur / max(1, len(short_stills)))))
                         ev_im = short_stills[s_idx]
 
-                    # V142 Reference Polaroid-Globe Rhythm:
-                    # Alternate Globe + Floating Archival Polaroid Card (even beats) <-> Full-Screen Documentary Photo/Video (odd beats)
-                    if b_idx > 0 and not beat.get("is_cta") and ev_im is not None and beat.get("visual", {}).get("kind") not in {"chart", "stat_callout"}:
-                        if b_idx % 2 == 1 and seg_mode in {"geo_map", "timeline_3d", "network_flow_3d", "tech_3d", "compare_3d", "election_poll_3d"}:
+                    # V149 Documentary-First Shorts Rhythm:
+                    # Maps ONLY on Beat 0 (opening hook) + Outro CTA! All middle beats show full-screen HD documentary footage/photos or rich editorial data (never repetitive maps or empty radars!)
+                    if b_idx > 0 and not beat.get("is_cta"):
+                        if ev_im is not None and seg_mode in {"geo_map", "crisis_weather_3d", "health_bio_3d", "space_science_3d", "network_flow_3d", "tech_3d"}:
                             seg_mode = "cinema_media"
-                        elif b_idx % 2 == 0 and seg_mode in {"tech_3d", "network_flow_3d", "election_poll_3d"}:
-                            seg_mode = "geo_map"
+                        elif ev_im is None and seg_mode in {"geo_map", "crisis_weather_3d", "health_bio_3d", "space_science_3d"}:
+                            seg_mode = "evidence_3d"
 
                     if use_geonews and beat.get("is_cta"):
                         full_story_geo_txt = f"{(dossier.get('topic') if isinstance(dossier, dict) else '') or ''} {story_title} " + " ".join(str(b.get("narration") or "") for b in short_beats)
@@ -372,7 +390,8 @@ def render_dedicated_short(short_beats, dossier, audio_by_id, out_mp4, cfg, styl
                         im = wtb_brand.draw_short_cta(im, t_local, dur, bar_col, cfg)
                     # Captions: top-center white/red kinetic in V120 Geonews mode, else classic lower-center
                     if use_geonews:
-                        im = v120.draw_kinetic_top_captions(im, cues, t_local, accent_color=v120.WTB_ORANGE)
+                        cap_y = 0.80 if beat.get("is_cta") else 0.77
+                        im = v120.draw_kinetic_top_captions(im, cues, t_local, accent_color=v120.WTB_ORANGE, y_ratio=cap_y)
                     elif not use_geonews:
                         im = draw_shorts_word_highlight_captions(im, cues, t_local, accent_color=(250, 204, 21))
                     encoder.stdin.write(im.tobytes())

@@ -349,20 +349,6 @@
       "title": "Why Ukraine Just Seized a Russian Ship in the Arctic",
       "style": "think_school",
       "utc": "2026-12-13T21:28:24.268132+00:00"
-    },
-    {
-      "topic": "Hackers race to weaponize recently discovered iOS vulnerabilities, researchers say",
-      "long_id": "UqxuORLlBf0",
-      "title": "How Hackers Built a No-Click iPhone Weapon in 14 Hours",
-      "style": "nitish_rajput",
-      "utc": "2026-12-31T22:03:05.876343+00:00"
-    },
-    {
-      "topic": "Cuban president vows never to surrender as US urges Americans to consider leaving island",
-      "long_id": "2i-Fi5o_UYk",
-      "title": "Why America Told Citizens to Flee Cuba Now",
-      "style": "think_school",
-      "utc": "2027-01-01T02:57:54.994885+00:00"
     }
   ],
   "uploads": {
@@ -953,30 +939,6 @@
       "video_id": "bttXILjmNuY",
       "title": "Why Ukraine Just Seized a Russian Ship in the Arctic #Shorts",
       "uploaded_utc": "2026-12-13T21:28:27.162944+00:00"
-    },
-    "e08a39459ef3275e1d3b-long": {
-      "status": "uploaded",
-      "video_id": "UqxuORLlBf0",
-      "title": "How Hackers Built a No-Click iPhone Weapon in 14 Hours",
-      "uploaded_utc": "2026-12-31T22:03:01.441058+00:00"
-    },
-    "e08a39459ef3275e1d3b-short": {
-      "status": "uploaded",
-      "video_id": "19hVp99LQKY",
-      "title": "How Hackers Built a No-Click iPhone Weapon in 14 Hours #Shorts",
-      "uploaded_utc": "2026-12-31T22:03:09.939369+00:00"
-    },
-    "a30d37797970e170bee6-long": {
-      "status": "uploaded",
-      "video_id": "2i-Fi5o_UYk",
-      "title": "Why America Told Citizens to Flee Cuba Now",
-      "uploaded_utc": "2027-01-01T02:57:50.279755+00:00"
-    },
-    "a30d37797970e170bee6-short": {
-      "status": "uploaded",
-      "video_id": "I4A61pGwYWo",
-      "title": "Why America Told Citizens to Flee Cuba Now #Shorts",
-      "uploaded_utc": "2027-01-01T02:58:00.633062+00:00"
     }
   },
   "legacy_titles": [
@@ -1065,12 +1027,6 @@
     "Nairobi's Water Clock Is Ticking Down",
     "Why Nvidia's China Strategy Angers US Lawmakers",
     "Why Scientists Are Shocked by the 2027 Heat Record",
-    "1.7M Passports Stolen: The Changi Breach No One Explained",
-    "Why Ukraine Just Seized a Russian Ship in the Arctic",
-    "How Hackers Built a No-Click iPhone Weapon in 14 Hours"
-  ],
-  "playlists": {
-    "Global AI, Big Tech & Cyber Investigations | World Talk Brief": "PLZ5T0JBY0FaU",
-    "Trending Global Stories Explained | World Talk Brief": "PLPm4BTZsJo5U"
-  }
+    "1.7M Passports Stolen: The Changi Breach No One Explained"
+  ]
 }

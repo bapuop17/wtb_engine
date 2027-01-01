@@ -188,15 +188,67 @@ def _fetch_serper_us_news(query, num=10):
         return []
 
 
+_DEDUP_STOPWORDS = {
+    "the", "and", "for", "with", "from", "that", "this", "has", "have", "are", "was", "were",
+    "news", "why", "how", "what", "who", "when", "where", "into", "over", "after", "about",
+    "just", "new", "now", "more", "most", "could", "would", "should", "will", "can", "cant",
+    "nobody", "everyone", "explain", "real", "story", "behind", "inside", "truth", "secret",
+    "hours", "days", "week", "year", "years", "today", "breaking", "report", "says", "said",
+    "global", "world", "built", "made", "make", "making", "using", "used", "gets", "getting",
+}
+
+def _stem_token(tok: str) -> str:
+    t = tok.lower()
+    if len(t) > 5 and t.endswith("ing"):
+        t = t[:-3]
+    elif len(t) > 5 and t.endswith("ers"):
+        t = t[:-3]
+    elif len(t) > 4 and t.endswith("er"):
+        t = t[:-2]
+    elif len(t) > 4 and t.endswith("ed"):
+        t = t[:-2]
+    elif len(t) > 4 and t.endswith("es") and not t.endswith(("ies", "ses")):
+        t = t[:-2]
+    elif len(t) > 4 and t.endswith("s") and not t.endswith("ss"):
+        t = t[:-1]
+    return t
+
+
 def words(text):
-    return set(re.findall(r"[a-z]{3,}", text.lower())) - {
-        "the", "and", "for", "with", "from", "that", "this", "has", "are", "was", "news", "why", "how"
-    }
+    raw = re.findall(r"[a-z]{3,}", (text or "").lower())
+    return {_stem_token(w) for w in raw if w not in _DEDUP_STOPWORDS and len(_stem_token(w)) >= 3}
 
 
 def similar(a, b):
     x, y = words(a), words(b)
+    if not x or not y:
+        return 0.0
     return len(x & y) / max(1, min(len(x), len(y)))
+
+
+def is_recent_topic_duplicate(title: str, previous_all: list, recent_window: list | None = None) -> bool:
+    """V148 Strict Semantic & Entity Deduplication: prevents back-to-back coverage of the same story."""
+    cand_w = words(title)
+    if not cand_w:
+        return False
+    # 1) Long-window check (last 80 videos + legacy): tightened from 0.70 -> 0.55
+    for old in (previous_all or []):
+        if not old:
+            continue
+        if similar(title, old) > 0.55:
+            return True
+    # 2) Short-window check (last 12 videos / ~48-72h): reject if >= 2 stemmed content tokens overlap
+    #    (e.g. "The iPhone Hack Nobody Can Explain" vs "How Hackers Built a No-Click iPhone Weapon in 14 Hours" -> {"iphone", "hack"})
+    for old in (recent_window or []):
+        if not old:
+            continue
+        old_w = words(old)
+        overlap = cand_w & old_w
+        if len(overlap) >= 2:
+            return True
+        if similar(title, old) >= 0.42:
+            return True
+    return False
 
 
 def discover(brain, history, cache):
@@ -204,8 +256,20 @@ def discover(brain, history, cache):
     candidates = []
     all_entries = []
     seen_titles = set()
-    previous = [x.get("topic", "") for x in history.get("videos", [])][-80:]
+    recent_vids = history.get("videos", [])[-80:]
+    previous = []
+    for x in recent_vids:
+        if x.get("topic"):
+            previous.append(x.get("topic", ""))
+        if x.get("title") and x.get("title") != x.get("topic"):
+            previous.append(x.get("title", ""))
     previous += history.get("legacy_titles", [])
+    recent_window = []
+    for x in history.get("videos", [])[-12:]:
+        if x.get("topic"):
+            recent_window.append(x.get("topic", ""))
+        if x.get("title") and x.get("title") != x.get("topic"):
+            recent_window.append(x.get("title", ""))
     cat_key, cat_meta = pick_rotating_category(history)
     max_age_h = int(cat_meta.get("max_age_hours", 48))
     print(f'Category Rotation: {cat_meta["label"]} ({cat_key}) | Voice: {cat_meta["voice"]}', flush=True)
@@ -216,7 +280,7 @@ def discover(brain, history, cache):
         t_key = entry_obj["title"].lower()
         if t_key in seen_titles:
             continue
-        if any(similar(entry_obj["title"], old) > 0.70 for old in previous):
+        if is_recent_topic_duplicate(entry_obj["title"], previous, recent_window):
             continue
         seen_titles.add(t_key)
         all_entries.append(entry_obj)
@@ -250,7 +314,7 @@ def discover(brain, history, cache):
                 t_key = title.lower()
                 if t_key in seen_titles:
                     continue
-                if any(similar(title, old) > 0.70 for old in previous):
+                if is_recent_topic_duplicate(title, previous, recent_window):
                     continue
                 seen_titles.add(t_key)
 

@@ -102,6 +102,7 @@ export const EditorialTopHeader: React.FC<{
   isShort?: boolean;
   mood?: StoryMood;
 }> = ({ kicker, headline, isShort = false, mood }) => {
+  const cleanKicker = (kicker || "").trim().toLowerCase() === (headline || "").trim().toLowerCase() ? "WORLD TALK BRIEF" : kicker;
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const pop = spring({ frame, fps, config: { damping: 16, stiffness: 120 } });
@@ -133,7 +134,7 @@ export const EditorialTopHeader: React.FC<{
           marginBottom: 8,
         }}
       >
-        {kicker || "WORLD TALK BRIEF"}
+        {cleanKicker || "WORLD TALK BRIEF"}
       </div>
       <div
         style={{
@@ -938,5 +939,45 @@ export const CinemaFrameOverlay: React.FC<{ isShort?: boolean }> = ({ isShort = 
         WTB
       </div>
     </div>
+  );
+};
+
+
+// ---------------------------------------------------------------------------
+// V149 Cinematic Documentary Photo Backdrop (replaces repetitive Globe3D behind collages/timelines/actors)
+// ---------------------------------------------------------------------------
+export const CinemaPhotoBackdrop: React.FC<{
+  asset?: MediaAsset;
+  mood?: StoryMood;
+}> = ({ asset, mood }) => {
+  const accent = moodAccent(mood);
+  return (
+    <AbsoluteFill style={{ backgroundColor: "#060b16" }}>
+      {asset && asset.kind === "photo" ? (
+        <Img
+          src={resolveSrc(asset.src)}
+          style={{
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+            objectPosition: asset.facePos || "50% 28%",
+            filter: "blur(14px) brightness(0.30) saturate(1.15)",
+            transform: "scale(1.10)",
+          }}
+        />
+      ) : null}
+      <AbsoluteFill
+        style={{
+          background: `radial-gradient(circle at 72% 38%, ${accent}22 0%, rgba(5,10,20,0.84) 68%, rgba(4,8,16,0.96) 100%)`,
+        }}
+      />
+      <AbsoluteFill
+        style={{
+          backgroundImage:
+            "linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px)",
+          backgroundSize: "64px 64px",
+        }}
+      />
+    </AbsoluteFill>
   );
 };

@@ -7,8 +7,8 @@
   "width": 1920,
   "height": 1080,
   "fps": 30,
-  "crf": 13,
-  "preset": "slower",
+  "crf": 15,
+  "preset": "medium",
   "run_minutes": 335,
   "max_ai_calls": 360,
   "max_tts_characters": 45000,
@@ -42,6 +42,6 @@
   "cinema_master": true,
   "motion_blur": true,
   "renderer": "remotion_3d",
-  "remotion_crf": 16,
-  "remotion_concurrency": 2
+  "remotion_crf": 15,
+  "remotion_concurrency": 4
 }

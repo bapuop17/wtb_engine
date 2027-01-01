@@ -703,9 +703,10 @@ def render_v107_beat_frame(
     # ------------------------------------------------------------------
     if archetype == "filmstrip_chapter":
         base = make_pitch_black_canvas(width, height, halo_color=accent, halo_strength=0.14).convert("RGBA")
-        cw, ch = int(width * 0.50), int(height * 0.50)
-        cy = int(height * 0.29)
-        src_im = grade_live_backdrop(bg_rgb, cw, ch, prog, is_live_video, darken=0.18, vignette=0.35, grain_seed=frame_idx).convert("RGBA")
+        cw, ch = int(width * 0.52), int(height * 0.54)
+        cy = int(height * 0.27)
+        # Gentler Ken Burns (0.35x progress) so speaker portraits & lower-edge labels are never clipped by the frame border!
+        src_im = grade_live_backdrop(bg_rgb, cw, ch, prog * 0.35, is_live_video, darken=0.16, vignette=0.28, grain_seed=frame_idx).convert("RGBA")
         mask = Image.new("L", (cw, ch), 0)
         ImageDraw.Draw(mask).rounded_rectangle([0, 0, cw - 1, ch - 1], radius=22, fill=255)
         card = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))

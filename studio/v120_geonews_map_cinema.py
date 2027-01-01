@@ -264,8 +264,13 @@ _CRISIS_WEATHER_KW = (
 )
 _HEALTH_BIO_KW = (
     "hospital", "vaccine", "virus", "pandemic", "disease", "cancer", "medicine", "drug",
-    "fda", "who", "doctor", "patient", "health", "biotech", "dna", "gene", "clinical trial",
+    "fda", "world health organization", "doctor", "patient", "health", "biotech", "dna", "gene", "clinical trial",
     "food", "farming", "soybeans", "wheat", "agriculture", "harvest", "famine", "nutrition",
+)
+_CYBER_GUARD_KW = (
+    "hack", "hacker", "hackers", "hacking", "iphone", "malware", "exploit", "cyber",
+    "spyware", "ransomware", "zero-day", "zeroday", "software", "device", "devices",
+    "smartphone", "ios", "android", "browser", "phishing", "trojan", "botnet", "account", "accounts",
 )
 _NETWORK_FLOW_KW = (
     "supply chain", "sanctions", "alliance", "network", "smuggling", "cartel", "trafficking",
@@ -282,9 +287,8 @@ _COMPARE_KW = (
 )
 _SPACE_SCI_KW = (
     "nasa", "spacex", "mars", "moon", "asteroid", "planet", "galaxy", "space",
-    "climate", "ocean", "earthquake", "volcano", "fusion", "nuclear", "solar",
-    "medical", "vaccine", "virus", "cancer", "dna", "brain", "health", "discovery",
-    "physics", "telescope", "astronaut", "starship", "lunar",
+    "fusion", "nuclear", "solar", "discovery",
+    "physics", "telescope", "astronaut", "starship", "lunar", "orbit", "satellite",
 )
 _POLL_KW = (
     "vote", "votes", "election", "poll", "polls", "approval", "majority",
@@ -323,8 +327,11 @@ def classify_sentence_visual(text: str, existing_places: Optional[list] = None, 
     tl_score = sum(1 for k in _TIMELINE_KW if k in low) + (1 if re.search(r"\b(19|20)\d{2}\b", low) else 0)
     g_score = len(places) * 2 + (1 if detect_vehicle_kind(text) != "none" else 0)
 
+    is_cyber_ctx = any(re.search(rf"(?<![a-z]){re.escape(k)}(?![a-z])", low) for k in _CYBER_GUARD_KW)
     if any(k in f" {low} " for k in _COMPARE_KW):
         return {"mode": "compare_3d", "places": places, "vehicle": "none", "dashed": False, "bearish": False}
+    if is_cyber_ctx and g_score < 2 and m_score < 2:
+        return {"mode": "tech_3d", "places": places, "vehicle": "none", "dashed": False, "bearish": False}
     if s_score >= 1 and s_score >= max(m_score, e_score, g_score):
         return {"mode": "space_science_3d", "places": places, "vehicle": "none", "dashed": False, "bearish": False}
     if p_score >= 1 and p_score >= max(m_score, t_score, g_score):
@@ -348,7 +355,7 @@ def classify_sentence_visual(text: str, existing_places: Optional[list] = None, 
     nf_score = sum(1 for k in _NETWORK_FLOW_KW if k in low)
     if cw_score >= 1 and cw_score >= max(hb_score, nf_score):
         return {"mode": "crisis_weather_3d", "places": places, "vehicle": "storm", "dashed": False, "bearish": True}
-    if hb_score >= 1 and hb_score >= nf_score:
+    if hb_score >= 1 and hb_score >= nf_score and not is_cyber_ctx:
         return {"mode": "health_bio_3d", "places": places, "vehicle": "none", "dashed": False, "bearish": False}
     if nf_score >= 1:
         return {"mode": "network_flow_3d", "places": places, "vehicle": "none", "dashed": False, "bearish": False}
@@ -2076,7 +2083,9 @@ def draw_globe_cta_overlay(im: Image.Image, t: float, dur: float = 4.0) -> Image
     txt = "+ SUBSCRIBE"
     tw = d.textlength(txt, font=f_btn)
     bw, bh = int(tw + 76 * s), int(86 * s)
-    bx, by = int((w - bw) / 2.0), int(h * 0.74)
+    is_portrait = h > w
+    # Portrait 9:16: sit cleanly at 58% height so the button + handle end above 67%, leaving >140px clear gap above 79% subtitles!
+    bx, by = int((w - bw) / 2.0), int(h * (0.58 if is_portrait else 0.72))
 
     glow = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     ImageDraw.Draw(glow).rounded_rectangle((bx - 8, by - 8, bx + bw + 8, by + bh + 8), radius=int(24 * s), fill=(*WTB_RED, 165))
@@ -2086,7 +2095,7 @@ def draw_globe_cta_overlay(im: Image.Image, t: float, dur: float = 4.0) -> Image
 
     f_sub = _load_font(int(26 * s), bold=True)
     sub = "WORLD TALK BRIEF  •  @WORLDTALKBRIEF"
-    d.text(((w - d.textlength(sub, font=f_sub)) / 2.0, by + bh + int(28 * s)), sub, font=f_sub, fill=(240, 246, 255, 230))
+    d.text(((w - d.textlength(sub, font=f_sub)) / 2.0, by + bh + int(22 * s)), sub, font=f_sub, fill=(240, 246, 255, 235))
     return Image.alpha_composite(im.convert("RGBA"), layer).convert("RGB")
 
 
@@ -2727,7 +2736,7 @@ def draw_red_impact_stat(im: Image.Image, number_str: str, subtitle: str = "", k
     return Image.alpha_composite(im.convert("RGBA"), layer).convert("RGB")
 
 
-def draw_kinetic_top_captions(im: Image.Image, cues: list, t: float, accent_color: tuple = WTB_ORANGE) -> Image.Image:
+def draw_kinetic_top_captions(im: Image.Image, cues: list, t: float, accent_color: tuple = WTB_ORANGE, y_ratio: float = 0.77) -> Image.Image:
     """V142 Clean Reference Orange-Highlight Subtitles (exact PhUy2dFrwY4 look: crisp white text + glowing orange active word, zero bulky boxes)."""
     cue = next((c for c in cues if c["start"] - 0.04 <= t <= c["end"] + 0.08), None)
     if not cue:
@@ -2770,7 +2779,7 @@ def draw_kinetic_top_captions(im: Image.Image, cues: list, t: float, accent_colo
     line_h = int(60 * s)
     total_h = len(lines) * line_h
     # Clean lower-center placement (matches PhUy2dFrwY4 at ~76% height, safely above YouTube Shorts UI!)
-    y = int(h * 0.77 - total_h / 2.0)
+    y = int(h * float(y_ratio) - total_h / 2.0)
 
     # Subtle soft dark gradient behind subtitle line only
     sc = Image.new("RGBA", im.size, (0, 0, 0, 0))
@@ -2806,6 +2815,8 @@ def draw_editorial_info_overlay(
     hl = re.sub(r"\s+", " ", str(headline or "")).strip()[:48]
     if not hl:
         return im
+    if str(kicker or "").strip().lower() == hl.lower():
+        kicker = "WORLD TALK BRIEF"
     w, h = im.size
     is_portrait = h > w
     s = min(w, h) / 1080.0

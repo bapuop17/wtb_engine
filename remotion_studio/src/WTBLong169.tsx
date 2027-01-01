@@ -13,6 +13,7 @@ import {
   StepChain3D,
   ChapterBannerRibbon,
   CinemaFrameOverlay,
+  CinemaPhotoBackdrop,
   TimelineTrackOverlay,
   moodAccent,
 } from "./SceneComponents";
@@ -28,7 +29,7 @@ const LongBeatView: React.FC<{ beat: RemotionBeat; idx: number; mood?: StoryMood
     <AbsoluteFill style={{ opacity: fadeIn, transform: `scale(${punchScale})`, backgroundColor: "#050a14" }}>
       {beat.sceneType === "polaroid_collage" && (beat.assets?.length || 0) >= 2 ? (
         <AbsoluteFill>
-          <Globe3D places={beat.places || []} isShort={false} shiftLeft={true} />
+          <CinemaPhotoBackdrop asset={firstAsset} mood={mood} />
           <EditorialTopHeader kicker={beat.chapter} headline={beat.headline} isShort={false} mood={mood} />
           <PolaroidCollage3D assets={beat.assets} fallbackCaption={beat.headline} isShort={false} />
         </AbsoluteFill>
@@ -48,12 +49,12 @@ const LongBeatView: React.FC<{ beat: RemotionBeat; idx: number; mood?: StoryMood
         </AbsoluteFill>
       ) : beat.sceneType === "timeline_track" ? (
         <AbsoluteFill>
-          <Globe3D places={beat.places || []} isShort={false} shiftLeft={false} />
+          <CinemaPhotoBackdrop asset={firstAsset} mood={mood} />
           <TimelineTrackOverlay headline={beat.headline} years={beat.years || []} isShort={false} />
         </AbsoluteFill>
       ) : beat.sceneType === "actor_split" ? (
         <AbsoluteFill>
-          <Globe3D places={beat.places || []} isShort={false} shiftLeft={false} />
+          <CinemaPhotoBackdrop asset={firstAsset} mood={mood} />
           <ActorStackOverlay kicker={beat.chapter} actors={beat.actors || []} isShort={false} />
           {firstAsset && (
             <PolaroidCard3D asset={firstAsset} caption={beat.headline} isShort={false} tiltDeg={2.2} delayFrames={8} />
@@ -93,7 +94,7 @@ const LongBeatView: React.FC<{ beat: RemotionBeat; idx: number; mood?: StoryMood
         <BrollCinemaScene beat={beat} isShort={false} mood={mood} />
       ) : (
         <AbsoluteFill>
-          <Globe3D places={beat.places || []} isShort={false} shiftLeft={false} />
+          <CinemaPhotoBackdrop asset={firstAsset} mood={mood} />
           <EditorialTopHeader kicker={beat.chapter} headline={beat.headline} isShort={false} mood={mood} />
         </AbsoluteFill>
       )}

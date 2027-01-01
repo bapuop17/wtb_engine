@@ -11,6 +11,7 @@ Combines:
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -69,14 +70,17 @@ def _extract_years(text: str) -> list[str]:
     return []
 
 
-def _pick_scene_type(beat: dict, idx: int, places: list, assets: list, years: list, is_short: bool, prev_scene: str = "") -> str:
+def _pick_scene_type(beat: dict, idx: int, places: list, assets: list, years: list, is_short: bool, prev_scene: str = "", globe_used: int = 0) -> str:
+    """V149 Visual Director: Real HD documentary footage/photos + editorial cards FIRST; strict Globe cap (max 1 Short / max 2 Long)."""
     if beat.get("is_outro") or beat.get("is_cta"):
         return "outro"
     vis_kind = str((beat.get("visual") or {}).get("kind") or "").lower()
     nar = str(beat.get("narration") or "").lower()
+    max_globes = 1 if is_short else 2
+
     if prev_scene != "document_highlight" and (
         vis_kind == "evidence"
-        or any(k in nar for k in ("according to", "document", "report revealed", "court filing", "leaked", "official statement", "classified"))
+        or any(k in nar for k in ("according to", "document", "report revealed", "court filing", "leaked", "official statement", "classified", "warning", "advisory"))
     ):
         return "document_highlight"
     if prev_scene != "timeline_track" and years and (
@@ -89,17 +93,19 @@ def _pick_scene_type(beat: dict, idx: int, places: list, assets: list, years: li
         k in nar for k in ("against", "versus", "involving", "coalition", "alliance", "tensions", "sanctions", "border", "conflict", "talks", "summit", "trade", "rival", "powers")
     ):
         return "actor_split"
-    if prev_scene != "polaroid_collage" and len(assets) >= 3 and idx > 0 and idx % 4 == 2:
+    if prev_scene != "polaroid_collage" and len(assets) >= 2 and idx > 0 and idx % 3 == 2:
         return "polaroid_collage"
-    if not is_short and prev_scene != "step_chain" and idx > 0 and idx % 5 == 3 and len(assets) >= 2:
+    if not is_short and prev_scene != "step_chain" and idx > 0 and idx % 4 == 3 and len(assets) >= 2:
         return "step_chain"
-    if is_short:
-        if idx == 0 or (places and prev_scene != "polaroid_globe" and idx % 2 == 0):
+    # Strict Globe Cap: at most 1 strategic globe in Shorts (cold open if geo), max 2 in Long-Form (never repetitive!)
+    if globe_used < max_globes and places and prev_scene != "polaroid_globe":
+        if is_short and idx == 0:
             return "polaroid_globe"
-        return "broll_cinema" if assets else "polaroid_globe"
-    if idx == 0 or (places and prev_scene != "polaroid_globe" and idx % 3 == 0):
-        return "polaroid_globe"
-    return "broll_cinema" if assets else "polaroid_globe"
+        if not is_short and (idx == 0 or (idx >= 5 and vis_kind == "globe")):
+            return "polaroid_globe"
+    if assets:
+        return "broll_cinema"
+    return "document_highlight" if prev_scene != "document_highlight" else "broll_cinema"
 
 
 def export_remotion_props(
@@ -133,6 +139,7 @@ def export_remotion_props(
     music_drops: list[float] = []
     elapsed = 0.0
     prev_scene = ""
+    globe_used = 0
     climax_idx = max(2, int(len(beats or []) * 0.72))
 
     for idx, beat in enumerate(beats or []):
@@ -214,7 +221,9 @@ def export_remotion_props(
         else:
             captions = wtb_brand.build_caption_chunks(narration, aud_meta, dur_exact, max_words=6)
 
-        scene_type = _pick_scene_type(beat, idx, places, staged_assets, years, is_short, prev_scene=prev_scene)
+        scene_type = _pick_scene_type(beat, idx, places, staged_assets, years, is_short, prev_scene=prev_scene, globe_used=globe_used)
+        if scene_type == "polaroid_globe":
+            globe_used += 1
         prev_scene = scene_type
 
         # V145 Choreographed Cinema Sound Design per Scene Type
@@ -299,7 +308,7 @@ def render_with_remotion(
     style: str = "think_school",
     is_short: bool = False,
     repo_root=None,
-    timeout: int = 5400,
+    timeout: int = 7200,
 ) -> bool:
     """Renders WTBLong169 or WTBShort916 via Remotion CLI + masters synced voice/music/SFX at -14 LUFS."""
     root = Path(repo_root or Path(__file__).resolve().parent.parent)
@@ -320,6 +329,8 @@ def render_with_remotion(
         props_path, media_stage, sfx_events, music_drops = export_remotion_props(
             beats, dossier, audio_by_id, props_json, title=title, fps=fps, is_short=is_short, repo_root=root
         )
+        req_conc = int(cfg.get("remotion_concurrency", 4))
+        eff_conc = max(2, min(req_conc, os.cpu_count() or 2))
         cmd = [
             "npx", "remotion", "render",
             "src/index.ts", comp_id,
@@ -327,12 +338,16 @@ def render_with_remotion(
             "--props", str(props_path.resolve()),
             "--codec", "h264",
             "--pixel-format", "yuv420p",
-            "--crf", str(cfg.get("remotion_crf", 16)),
-            "--concurrency", str(cfg.get("remotion_concurrency", 2)),
+            "--crf", str(cfg.get("remotion_crf", 15)),
+            "--image-format", "jpeg",
+            "--jpeg-quality", "92",
+            "--concurrency", str(eff_conc),
             "--gl", "swangle",
         ]
-        print(f"Remotion 3D Studio V147 (Cinema Director + Real CC0 Audio + 3D): rendering {comp_id} ({len(beats)} scenes @ {fps}fps)...", flush=True)
+        t_start = time.time()
+        print(f"Remotion 3D Studio V149 (Cinema Director + Real CC0 Audio + 3D): rendering {comp_id} ({len(beats)} scenes @ {fps}fps, conc={eff_conc})...", flush=True)
         res = subprocess.run(cmd, cwd=str(rem_dir), capture_output=True, text=True, timeout=timeout)
+        print(f"Remotion 3D Studio finished {comp_id} in {time.time() - t_start:.1f}s (rc={res.returncode})", flush=True)
         if res.returncode != 0 or not raw_mp4.exists() or raw_mp4.stat().st_size < 50_000:
             err_tail = (res.stderr or res.stdout or "")[-600:]
             print(f"Remotion render note ({comp_id} rc={res.returncode}): {err_tail}", flush=True)

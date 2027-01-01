@@ -12,6 +12,7 @@ import {
   StatImpactOverlay,
   StepChain3D,
   CinemaFrameOverlay,
+  CinemaPhotoBackdrop,
   TimelineTrackOverlay,
   moodAccent,
 } from "./SceneComponents";
@@ -23,9 +24,7 @@ const ShortBeatView: React.FC<{ beat: RemotionBeat; idx: number; mood?: StoryMoo
   const punchScale = interpolate(frame, [0, 6], [idx === 0 ? 1.07 : 1.032, 1.0], { extrapolateRight: "clamp" });
   const firstAsset = beat.assets?.[0];
 
-  const usePolaroidGlobe =
-    beat.sceneType === "polaroid_globe" ||
-    (idx % 2 === 0 && !["document_highlight", "timeline_track", "actor_split", "polaroid_collage", "outro"].includes(beat.sceneType));
+  const usePolaroidGlobe = beat.sceneType === "polaroid_globe";
 
   return (
     <AbsoluteFill style={{ opacity: fadeIn, transform: `scale(${punchScale})`, backgroundColor: "#040812" }}>
@@ -53,7 +52,7 @@ const ShortBeatView: React.FC<{ beat: RemotionBeat; idx: number; mood?: StoryMoo
           <div
             style={{
               position: "absolute",
-              bottom: "24%",
+              bottom: "32%",
               left: "50%",
               transform: "translateX(-50%)",
               backgroundColor: "#DC2626",
@@ -72,17 +71,17 @@ const ShortBeatView: React.FC<{ beat: RemotionBeat; idx: number; mood?: StoryMoo
         </AbsoluteFill>
       ) : beat.sceneType === "timeline_track" ? (
         <AbsoluteFill>
-          <Globe3D places={beat.places || []} isShort={true} />
+          <CinemaPhotoBackdrop asset={firstAsset} mood={mood} />
           <TimelineTrackOverlay headline={beat.headline} years={beat.years || []} isShort={true} />
         </AbsoluteFill>
       ) : beat.sceneType === "actor_split" ? (
         <AbsoluteFill>
-          <Globe3D places={beat.places || []} isShort={true} />
+          <CinemaPhotoBackdrop asset={firstAsset} mood={mood} />
           <ActorStackOverlay kicker={beat.chapter} actors={beat.actors || []} isShort={true} />
         </AbsoluteFill>
       ) : beat.sceneType === "polaroid_collage" && (beat.assets?.length || 0) >= 2 ? (
         <AbsoluteFill>
-          <Globe3D places={beat.places || []} isShort={true} />
+          <CinemaPhotoBackdrop asset={firstAsset} mood={mood} />
           <PolaroidCollage3D assets={beat.assets} fallbackCaption={beat.headline} isShort={true} />
         </AbsoluteFill>
       ) : beat.sceneType === "document_highlight" ? (
@@ -108,7 +107,7 @@ const ShortBeatView: React.FC<{ beat: RemotionBeat; idx: number; mood?: StoryMoo
         <BrollCinemaScene beat={beat} isShort={true} mood={mood} />
       ) : (
         <AbsoluteFill>
-          <Globe3D places={beat.places || []} isShort={true} />
+          <CinemaPhotoBackdrop asset={firstAsset} mood={mood} />
           <EditorialTopHeader kicker={beat.chapter} headline={beat.headline} isShort={true} mood={mood} />
         </AbsoluteFill>
       )}

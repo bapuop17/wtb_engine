@@ -1,4 +1,4 @@
-name: WTB Studio V145 (True 3D Remotion Engine + Native 9:16 Shorts + Real Web Media)
+name: WTB Studio V149 (Cinema Master + Real CC0 Audio + True 3D Remotion)
 
 on:
   workflow_dispatch:
@@ -72,7 +72,7 @@ jobs:
           path: |
             remotion_studio/node_modules
             ~/.cache/remotion
-          key: remotion-v145-${{ hashFiles('remotion_studio/package.json') }}
+          key: remotion-v149-${{ hashFiles('remotion_studio/package.json') }}
 
       - name: Install Renderer, Fonts, Chromium Libs, OpenCV & Kokoro-82M
         timeout-minutes: 10
@@ -114,7 +114,7 @@ jobs:
           python3 -m unittest discover -s tests -v
           python3 -m unittest discover -s tests -p integration_render.py -v
 
-      - name: Build & Publish V145 3D Documentary (16:9 Long + Native 9:16 Short)
+      - name: Build & Publish V149 3D Documentary (16:9 Long + Native 9:16 Short)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
@@ -166,7 +166,7 @@ jobs:
           test ! -f published_history.json || git add published_history.json
           test ! -d docs/articles || git add docs/articles/
           if ! git diff --cached --quiet; then
-            git commit -m 'Save WTB Studio V145 receipts and history [skip ci]' || true
+            git commit -m 'Save WTB Studio V149 receipts and history [skip ci]' || true
             git pull --rebase -X theirs origin "$GITHUB_REF_NAME" || true
             git push origin "HEAD:$GITHUB_REF_NAME" || true
           fi
@@ -175,7 +175,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: WTB-Logs-V145-${{ github.run_number }}
+          name: WTB-Logs-V149-${{ github.run_number }}
           path: |
             output/**/quality_report.json
             output/**/short_quality_report.json
@@ -188,3 +188,5 @@ jobs:
             studio_history.json
           if-no-files-found: warn
           retention-days: 7
+
+# CC0 audio auto-fetch supported via scripts/fetch_cc0_audio.py

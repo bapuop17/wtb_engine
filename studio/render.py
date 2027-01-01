@@ -1086,11 +1086,12 @@ def render_beat(beat, dossier, audio, out, cfg, portrait=False):
                     # Keep ~50-60% full-bleed real photos by using 3D on explicit graphic beats OR every eligible beat when mode is strong
                     _bnum_m = re.search(r"(\d+)", str(beat.get("id") or "0"))
                     _bnum = int(_bnum_m.group(1)) if _bnum_m else 0
-                    # V136 Documentary Visual Balance: 70%+ real HD documentary media, max ~15% maps (never back-to-back!), zero empty holograms!
-                    _explicit_gfx = vis.get("kind") in {"globe", "chart", "stat_callout", "actor_split", "timeline", "diagram"}
-                    _allow_map_slot = (_cand_mode == "geo_map") and (vis.get("kind") == "globe" or _bnum in {4, 11, 19, 27, 34})
-                    _allow_data_slot = _explicit_gfx and (_cand_mode != "geo_map")
-                    if _allow_map_slot or _allow_data_slot or (not has_media):
+                    # V149 Documentary Visual Balance: 80%+ real HD footage/photos & editorial cards; MAX 2 strategic maps; ZERO empty wireframe radars!
+                    _explicit_gfx = vis.get("kind") in {"chart", "stat_callout", "actor_split", "timeline", "diagram"}
+                    _allow_map_slot = (_cand_mode == "geo_map") and (_bnum in {5, 16})
+                    _rich_data_modes = {"market_3d", "compare_3d", "timeline_3d", "election_poll_3d", "evidence_3d"}
+                    _allow_data_slot = _explicit_gfx and (_cand_mode in _rich_data_modes)
+                    if _allow_map_slot or _allow_data_slot:
                         v129_mode = _cand_mode
                         v129_cls = _cls
                         _facts_raw = dossier.get("facts") if isinstance(dossier, dict) else []

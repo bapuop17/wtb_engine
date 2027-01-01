@@ -87,9 +87,21 @@ def _trim_edge_watermarks(im: Image.Image, margin: float = 0.06) -> Image.Image:
     return im
 
 
-def _pick_clean_subject_part(plan: dict) -> tuple[Image.Image | None, tuple | None]:
-    """Collects the cleanest, text-free real photographic subject part (if any) from storyboard beats."""
+_GENERIC_SCENIC_TOKENS = (
+    "skyline", "cityscape", "downtown", "riverfront", "river", "sunset", "sunrise",
+    "bridge", "highway", "corridor", "hallway", "interior", "wall", "building exterior",
+    "street view", "aerial view", "park", "trees", "clouds", "landscape",
+)
+_THUMB_STOP = {"the", "and", "for", "with", "from", "that", "this", "how", "why", "into", "over", "world", "talk", "brief", "hours", "days", "nobody", "explain"}
+
+
+def _pick_clean_subject_part(plan: dict, topic: str = "", title: str = "") -> tuple[Image.Image | None, tuple | None]:
+    """V148 Topic-Aware Subject Selector: prefers photos matching the story subject, penalizes generic skylines/walls."""
     from .render import _score_thumbnail_candidate
+
+    topic_txt = f"{topic} {title}".lower()
+    topic_kw = {w for w in re.findall(r"[a-z]{3,}", topic_txt) if w not in _THUMB_STOP}
+    is_tech_or_cyber = any(k in topic_txt for k in ("iphone", "hack", "cyber", "malware", "exploit", "ai", "chip", "software", "smartphone", "apple", "google", "device", "quantum", "semiconductor"))
 
     best = None
     seen = set()
@@ -113,13 +125,18 @@ def _pick_clean_subject_part(plan: dict) -> tuple[Image.Image | None, tuple | No
                     continue
                 im = _trim_edge_watermarks(im, margin=0.06)
                 score, face_box = _score_thumbnail_candidate(im)
+                meta = " ".join(str(asset.get(k) or "") for k in ("label", "caption", "query", "url", "page_url")).lower()
+                kw_hits = sum(1 for kw in topic_kw if kw in meta)
+                score += kw_hits * 2.5
+                if is_tech_or_cyber and kw_hits == 0 and any(tok in meta for tok in _GENERIC_SCENIC_TOKENS):
+                    score -= 4.5
                 if best is None or score > best[0]:
                     best = (score, im, face_box)
             except Exception:
                 continue
-            if len(seen) >= 14:
+            if len(seen) >= 18:
                 break
-    if best is not None:
+    if best is not None and best[0] > -1.0:
         return best[1], best[2]
     return None, None
 
@@ -227,7 +244,7 @@ def build_custom_thumbnail(plan: dict, dossier: dict, out_path: str | Path) -> P
 
     # Part 1: Gather clean visual parts (places, verified headline stat, scrubbed photo)
     places = v120.detect_places_from_text(f"{topic} {title}", max_places=2, allow_fallback=False)
-    clean_photo, face_box = _pick_clean_subject_part(plan or {})
+    clean_photo, face_box = _pick_clean_subject_part(plan or {}, topic=topic, title=title)
 
     all_ev = " ".join(
         str(e.get("quote") or "")
@@ -281,11 +298,17 @@ def build_custom_thumbnail(plan: dict, dossier: dict, out_path: str | Path) -> P
         canvas = _build_studio_backdrop(w, h, accent=accent_red)
         canvas = _feathered_subject_composite(canvas, clean_photo, face_box=face_box, accent=accent_red)
     else:
-        # Zero clean photos available: 100% original 3D visual centerpiece on right (never use a dirty image!)
+        # Zero clean relevant photos available: 100% original topic-matched 3D visual centerpiece on right!
         canvas = _build_studio_backdrop(w, h, accent=accent_red)
-        globe = v120.render_3d_globe_frame(
-            w, h, places or [v120.GEO_GAZETTEER["UNITED STATES"]], t=1.2, dur=4.0, cold_open=True, supersample=1.0
-        ).convert("RGBA")
+        eyebrow_hint = _detect_category_eyebrow(dossier or {}, title)
+        if eyebrow_hint == "TECH BREAKDOWN":
+            globe = v120.render_3d_tech_hologram_frame(w, h, t=1.4, dur=4.0, label="", supersample=1.0).convert("RGBA")
+        elif eyebrow_hint == "ECONOMIC SHIFT":
+            globe = v120.render_3d_market_chart_frame(w, h, t=1.4, dur=4.0, bearish=False, label="", supersample=1.0).convert("RGBA")
+        else:
+            globe = v120.render_3d_globe_frame(
+                w, h, places or [v120.GEO_GAZETTEER["UNITED STATES"]], t=1.2, dur=4.0, cold_open=True, supersample=1.0
+            ).convert("RGBA")
         xs = np.linspace(0.0, 1.0, w, dtype=np.float32)
         ga = np.clip((xs - 0.22) / 0.34, 0.0, 1.0)
         globe.putalpha(Image.fromarray(np.tile((ga * 255).astype(np.uint8), (h, 1)), mode="L"))
@@ -344,11 +367,16 @@ def build_custom_thumbnail(plan: dict, dossier: dict, out_path: str | Path) -> P
             td.text((dx, dy), ln, font=f_big, fill=fill_c, stroke_width=4, stroke_fill=(8, 12, 20, 245))
         curr_y += lh + gap
 
-    # Optional Verified Stat Proof Badge below hook (strictly above bottom-left monogram)
+    # Optional Verified Stat Proof Badge below hook (strictly above bottom-left monogram, ZERO duplicate words!)
     if stat_fig and curr_y < 520:
         st_num = str(stat_fig.get("display") or stat_fig.get("raw") or "").strip()
-        st_lbl = str(stat_fig.get("label") or "").strip()[:16]
-        badge_txt = f"{st_num}  {st_lbl}".strip()
+        st_lbl_raw = str(stat_fig.get("label") or "").strip()[:18]
+        hook_tokens = {re.sub(r"[^A-Z0-9]", "", w.upper()) for ln in lines for w in ln.split()}
+        lbl_words = [w for w in st_lbl_raw.split() if re.sub(r"[^A-Z0-9]", "", w.upper()) not in hook_tokens]
+        st_lbl = " ".join(lbl_words).strip()[:16]
+        num_norm = re.sub(r"[^A-Z0-9]", "", st_num.upper())
+        # Skip badge entirely if its core number is already in the hook lines
+        badge_txt = "" if (num_norm and num_norm in hook_tokens and not st_lbl) else f"{st_num}  {st_lbl}".strip()
         if badge_txt:
             f_st = _load_font(32, bold=True)
             bw = int(td.textlength(badge_txt, font=f_st)) + 44
