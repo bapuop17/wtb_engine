@@ -14,9 +14,8 @@ def description(plan,dossier,beats,assets,credits_url,linked_long=None,cfg=None)
     ch=channel(cfg)
     summary=str(plan.get("summary") or plan.get("title") or "").strip()
     head=[summary,""]
-    if linked_long:head += ["▶ Watch the full video: "+linked_long,""]
-    head += [f"{ch['name']} | {ch['tagline']}",
-             f"🔔 Subscribe for the next deep dive: https://www.youtube.com/{ch['handle']}?sub_confirmation=1",""]
+    if linked_long:
+        head += ["Watch the full video: "+linked_long,""]
     chapters=[]
     elapsed=0
     seen=set()
@@ -26,14 +25,28 @@ def description(plan,dossier,beats,assets,credits_url,linked_long=None,cfg=None)
             seconds=int(elapsed);chapters.append(f"{seconds//60:02}:{seconds%60:02} {chap}")
             seen.add(chap)
         elapsed+=float(b.get("duration") or 0.0)
+    # V162 YouTube Anti-Spam: clean plain-text source attributions (no repetitive external URLs or sub_confirmation bait)
+    source_lines=[]
+    seen_src=set()
+    for s in (dossier or {}).get("sources") or []:
+        st=str(s.get("title") or s.get("publisher") or "").strip()
+        if st and st.lower() not in seen_src:
+            seen_src.add(st.lower())
+            source_lines.append("- "+st[:120])
+        if len(source_lines)>=4:
+            break
     extra_tags=[]
-    for t in (plan.get("tags") or [])[:5]:
+    for t in (plan.get("tags") or [])[:4]:
         clean="".join(_re.findall(r"[A-Za-z0-9]+", str(t)))
         if clean and clean.lower() not in {"worldtalkbrief","explained","worldnews","bbc","reuters","cnn"}:
             extra_tags.append("#"+clean)
-    hashtags=" ".join(["#WorldTalkBrief","#Explained","#WorldNews"]+extra_tags[:4])
-    tail=["", "What is your take on this story? Share your thoughts in the comments below.", "", hashtags]
-    lines=head+(chapters if len(chapters)>=2 else [])+tail
+    hashtags=" ".join((["#WorldTalkBrief"]+extra_tags[:2])[:3])
+    lines=list(head)
+    if len(chapters)>=2:
+        lines += ["Chapters:"]+chapters+[""]
+    if source_lines:
+        lines += ["Sources & Reporting:"]+source_lines+[""]
+    lines += [f"{ch['name']} — {ch['tagline']}", "", hashtags]
     text="\n".join(lines).strip()
     if len(text)>4900:text=text[:4900]
     return text

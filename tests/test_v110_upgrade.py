@@ -170,7 +170,8 @@ class ChannelLayerTests(unittest.TestCase):
         text = description(plan, dossier, beats, [], "https://example.com/credits", "https://youtu.be/abc", cfg=config())
         self.assertLessEqual(len(text), 4900)
         self.assertIn("Watch the full video", text)
-        self.assertIn("sub_confirmation=1", text)
+        self.assertNotIn("sub_confirmation=1", text)
+        self.assertIn("World Talk Brief", text)
 
     def test_visual_gate_ignores_branding_beats(self):
         from studio.quality import visual_gate

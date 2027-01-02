@@ -1,10 +1,8 @@
-name: WTB Studio V118 - 24/7 Channel Growth Optimizer (Title Rescue + Comment Responder + Shorts Funnel)
+name: WTB Studio V162 - Manual Channel Growth Optimizer (Cron Disabled for YouTube Anti-Spam Safety)
 
 on:
   workflow_dispatch:
-  schedule:
-    # Runs every 6 hours (4 times/day) to rescue low-view titles, reply to viewer comments, and funnel viral Shorts to Long-Form
-    - cron: '30 */6 * * *'
+  # V162: Automated 6-hour cron removed so background bot never auto-comments or edits titles unattended.
 
 permissions:
   contents: write

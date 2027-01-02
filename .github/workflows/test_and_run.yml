@@ -1,4 +1,4 @@
-name: WTB Studio V161 (Cinema Master + Real CC0 Audio + True 3D Remotion)
+name: WTB Studio V162 (Cinema Master + Real CC0 Audio + True 3D Remotion)
 
 on:
   workflow_dispatch:
@@ -23,8 +23,8 @@ on:
         type: string
         default: ''
   schedule:
-    # 4 runs/day (every 6 hours) = 4 Long-Form + 4 Native 9:16 Shorts
-    - cron: '0 */6 * * *'
+    # V162 YouTube-Safe Cadence: 1 run/day (13:00 UTC = 6:30 PM IST) = max 1 Long-Form + 1 Short/day
+    - cron: '0 13 * * *'
 
 permissions:
   contents: write
@@ -116,7 +116,7 @@ jobs:
           python3 -m unittest discover -s tests -v
           python3 -m unittest discover -s tests -p integration_render.py -v
 
-      - name: Build & Publish V161 3D Documentary (16:9 Long + Native 9:16 Short)
+      - name: Build & Publish V162 3D Documentary (16:9 Long + Native 9:16 Short)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
@@ -168,7 +168,7 @@ jobs:
           test ! -f published_history.json || git add published_history.json
           test ! -d docs/articles || git add docs/articles/
           if ! git diff --cached --quiet; then
-            git commit -m 'Save WTB Studio V161 receipts and history [skip ci]' || true
+            git commit -m 'Save WTB Studio V162 receipts and history [skip ci]' || true
             git pull --rebase -X theirs origin "$GITHUB_REF_NAME" || true
             git push origin "HEAD:$GITHUB_REF_NAME" || true
           fi
@@ -177,7 +177,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: WTB-Logs-V161-${{ github.run_number }}
+          name: WTB-Logs-V162-${{ github.run_number }}
           path: |
             output/**/quality_report.json
             output/**/short_quality_report.json

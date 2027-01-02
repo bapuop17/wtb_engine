@@ -506,7 +506,7 @@ def build(args):
                     add_to_category_playlist(long_id, dossier.get("category"), history)
                 except Exception as exc:
                     report["warnings"].append(f"Playlist routing skipped (video is fine): {str(exc)[:140]}")
-            if cfg.get("auto_first_comment", True):
+            if cfg.get("auto_first_comment", False):  # V162: disabled by default to avoid YouTube auto-comment spam flags
                 try:
                     from .publish import post_engaging_comment
                     post_engaging_comment(long_id, plan, dossier)
@@ -522,8 +522,13 @@ def build(args):
             save_json(ROOT / "published_history.json", old)
             credits_page(plan, dossier, media.ledger, slug, long_id, cfg.get("music_credit", ""))
             if short_path and short_qc["passed"]:
+                # V162 YouTube Anti-Spam: unique Short title + 90s upload cooldown so Long & Short never look like duplicate burst spam
+                cooldown_sec = int(cfg.get("short_upload_cooldown_sec", 90))
+                if cooldown_sec > 0:
+                    time.sleep(cooldown_sec)
+                short_title = _build_short_title(plan, short_beats)
                 sd = description(plan, dossier, short_beats, media.ledger, credits_url, "https://youtu.be/" + long_id, cfg=cfg)
-                short_id = upload(short_path, None, plan["title"][:90] + " #Shorts", sd, plan["tags"], upload_cfg, short_qc, story_key + "-short", history)
+                short_id = upload(short_path, None, short_title, sd, plan["tags"], upload_cfg, short_qc, story_key + "-short", history)
                 report["published"].append(short_id)
         report.update(
             status="published" if args.publish else "preview_ready",
@@ -544,6 +549,32 @@ def build(args):
                 f.write(f"\n### WTB Studio: {report['status']}\n\nConfirmed uploads: {len(report['published'])}\n\n")
                 if report.get("error"):
                     f.write(report["error"] + "\n")
+
+
+
+def _build_short_title(plan, short_beats):
+    """V162: Generate a distinct, natural Short title so Long-Form and Short never share identical verbatim titles."""
+    long_title = str(plan.get("title") or "").strip()
+    custom = str(plan.get("short_title") or "").strip()
+    if custom and custom.lower() != long_title.lower():
+        return custom[:95]
+    hook = ""
+    for b in (short_beats or []):
+        if b.get("is_cta") or b.get("is_outro"):
+            continue
+        hl = str((b.get("visual") or {}).get("headline") or "").strip()
+        if hl and len(hl) >= 8 and hl.lower() not in long_title.lower():
+            hook = hl
+            break
+    base = long_title.split(":")[0].strip() if ":" in long_title else long_title
+    if hook:
+        cand = f"{hook} — {base}"
+    else:
+        cand = f"In 60 Seconds: {base}"
+    cand = cand[:92].rstrip(" -:|")
+    if cand.lower() == long_title.lower():
+        cand = f"Quick Brief: {base}"[:92].rstrip(" -:|")
+    return cand
 
 
 def main():
