@@ -370,6 +370,13 @@
       "title": "How Russia's Drone Barrages Affect Global Energy",
       "style": "abhi_niyu",
       "utc": "2027-01-01T20:22:04.964395+00:00"
+    },
+    {
+      "topic": "Iranian state media reports explosions in Tehran and Mashhad as US-Iran tensions ratchet up",
+      "long_id": "EW0laivQRWo",
+      "title": "Iran Blasts: Who Is Really Behind This?",
+      "style": "nitish_rajput",
+      "utc": "2027-01-02T03:30:00.691247+00:00"
     }
   ],
   "uploads": {
@@ -996,6 +1003,18 @@
       "video_id": "WWPFcnOEALc",
       "title": "How Russia's Drone Barrages Affect Global Energy #Shorts",
       "uploaded_utc": "2027-01-01T20:22:10.982097+00:00"
+    },
+    "8319a425119ab44b3491-long": {
+      "status": "uploaded",
+      "video_id": "EW0laivQRWo",
+      "title": "Iran Blasts: Who Is Really Behind This?",
+      "uploaded_utc": "2027-01-02T03:29:56.601992+00:00"
+    },
+    "8319a425119ab44b3491-short": {
+      "status": "uploaded",
+      "video_id": "TzSM5riKGGM",
+      "title": "Iran Blasts: Who Is Really Behind This? #Shorts",
+      "uploaded_utc": "2027-01-02T03:30:04.301162+00:00"
     }
   },
   "legacy_titles": [
@@ -1087,11 +1106,13 @@
     "1.7M Passports Stolen: The Changi Breach No One Explained",
     "Why Ukraine Just Seized a Russian Ship in the Arctic",
     "2,000 vs 178: DarkSword's Conflicting Counts",
-    "What the CommSec Hack Reveals About Your Online Identity"
+    "What the CommSec Hack Reveals About Your Online Identity",
+    "How Russia's Drone Barrages Affect Global Energy"
   ],
   "playlists": {
     "Global AI, Big Tech & Cyber Investigations | World Talk Brief": "PLZ5T0JBY0FaU",
     "Trending Global Stories Explained | World Talk Brief": "PLPm4BTZsJo5U",
-    "World Geopolitics & Global Power | World Talk Brief": "PLChrNYe7PeIg"
+    "World Geopolitics & Global Power | World Talk Brief": "PLChrNYe7PeIg",
+    "Science, Space & Future Breakthroughs | World Talk Brief": "PLDOaPNK-MSoc"
   }
 }
