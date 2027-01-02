@@ -121,9 +121,9 @@ export const EditorialTopHeader: React.FC<{
         top: 0,
         left: 0,
         right: 0,
-        padding: isShort ? "64px 52px 48px" : "42px 72px 40px",
+        padding: isShort ? "40px 44px 32px" : "42px 72px 40px",
         background:
-          "linear-gradient(180deg, rgba(4,8,16,0.84) 0%, rgba(4,8,16,0.35) 68%, rgba(4,8,16,0) 100%)",
+          "linear-gradient(180deg, rgba(4,8,16,0.90) 0%, rgba(4,8,16,0.48) 70%, rgba(4,8,16,0) 100%)",
         textAlign: isShort ? "center" : "left",
         transform: `translateY(${(1 - pop) * -22}px)`,
         opacity: pop,
@@ -134,10 +134,10 @@ export const EditorialTopHeader: React.FC<{
           color: kickerCol,
           fontFamily: "Inter, system-ui, sans-serif",
           fontWeight: 800,
-          fontSize: isShort ? 26 : 21,
+          fontSize: isShort ? 22 : 21,
           letterSpacing: "0.14em",
           textTransform: "uppercase",
-          marginBottom: 8,
+          marginBottom: 6,
         }}
       >
         {cleanKicker || "WORLD TALK BRIEF"}
@@ -147,7 +147,7 @@ export const EditorialTopHeader: React.FC<{
           color: "#FFFFFF",
           fontFamily: "Inter, system-ui, sans-serif",
           fontWeight: 900,
-          fontSize: isShort ? 50 : 44,
+          fontSize: isShort ? 42 : 44,
           lineHeight: 1.12,
           textShadow: "0 4px 18px rgba(0,0,0,0.88)",
         }}
@@ -397,7 +397,7 @@ export const BrollCinemaScene: React.FC<{
             width: "100%",
             height: "100%",
             objectFit: "cover",
-            objectPosition: asset.facePos || "50% 24%",
+            objectPosition: asset.facePos || "50% 18%",
             transform: `translateX(${tx}px) scale(${effZoom})`,
             filter: "contrast(1.12) saturate(1.12)",
           }}
@@ -409,7 +409,7 @@ export const BrollCinemaScene: React.FC<{
             width: "100%",
             height: "100%",
             objectFit: "cover",
-            objectPosition: asset.facePos || "50% 24%",
+            objectPosition: asset.facePos || "50% 18%",
             transform: `translateX(${tx}px) scale(${effZoom})`,
             filter: "contrast(1.12) saturate(1.14)",
           }}
@@ -862,10 +862,11 @@ export const StatImpactOverlay: React.FC<{
     <div
       style={{
         position: "absolute",
-        top: isShort ? "15%" : "14%",
+        top: isShort ? "20%" : "14%",
         left: 48,
         right: 48,
-        textAlign: "center",
+        display: "flex",
+        justifyContent: "center",
         transform: `scale(${0.82 + 0.18 * pop})`,
         opacity: pop,
         pointerEvents: "none",
@@ -873,10 +874,20 @@ export const StatImpactOverlay: React.FC<{
     >
       <div
         style={{
+          backgroundColor: "rgba(6, 11, 22, 0.78)",
+          border: "1.5px solid rgba(245, 196, 56, 0.48)",
+          borderRadius: 20,
+          padding: isShort ? "18px 36px" : "16px 38px",
+          boxShadow: "0 18px 48px rgba(0,0,0,0.68)",
+          textAlign: "center",
+        }}
+      >
+      <div
+        style={{
           color: "#F5C438",
           fontFamily: "Inter, system-ui, sans-serif",
           fontWeight: 800,
-          fontSize: isShort ? 26 : 22,
+          fontSize: isShort ? 24 : 21,
           letterSpacing: "0.14em",
           textTransform: "uppercase",
           marginBottom: 6,
@@ -911,6 +922,7 @@ export const StatImpactOverlay: React.FC<{
           {label}
         </div>
       )}
+      </div>
     </div>
   );
 };

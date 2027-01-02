@@ -183,7 +183,7 @@ def _pick_scene_type(beat: dict, idx: int, places: list, assets: list, years: li
             return "polaroid_globe"
         if not is_short and (idx == 0 or (idx >= 5 and vis_kind == "globe")):
             return "polaroid_globe"
-    # V159: Route abstract/analytical beats to dynamic broadcast motion graphics instead of generic static photos
+    # V161: Route abstract/analytical beats to dynamic broadcast motion graphics instead of generic static photos
     has_footage = any(isinstance(a, dict) and a.get("kind") == "footage" for a in (assets or []))
     is_abstract = any(
         k in nar
@@ -209,7 +209,7 @@ def _pick_scene_type(beat: dict, idx: int, places: list, assets: list, years: li
 
 
 def _ai_direct_beats(beats: list, title: str, dossier: dict, brain, is_short: bool = False) -> dict:
-    """V159 Autonomous AI Creative Director: chooses sceneType, highlightPhrase, markerFocus, and compareBars by meaning (via Groq/NVIDIA/OpenRouter/Gemini)."""
+    """V161 Autonomous AI Creative Director: chooses sceneType, highlightPhrase, markerFocus, and compareBars by meaning (via Groq/NVIDIA/OpenRouter/Gemini)."""
     if brain is None or not hasattr(brain, "json") or not beats:
         return {}
     allowed_scenes = {
@@ -259,10 +259,10 @@ def _ai_direct_beats(beats: list, title: str, dossier: dict, brain, is_short: bo
                 "compareBars": item.get("compareBars") if isinstance(item.get("compareBars"), list) else [],
             }
         if out:
-            print(f"V159 AI Creative Director planned {len(out)} beats via {getattr(brain, 'provider', 'ai')}/{getattr(brain, 'model', '')}", flush=True)
+            print(f"V161 AI Creative Director planned {len(out)} beats via {getattr(brain, 'provider', 'ai')}/{getattr(brain, 'model', '')}", flush=True)
         return out
     except Exception as exc:
-        print(f"V159 AI Creative Director skipped (using deterministic director): {str(exc)[:100]}", flush=True)
+        print(f"V161 AI Creative Director skipped (using deterministic director): {str(exc)[:100]}", flush=True)
         return {}
 
 
@@ -354,12 +354,15 @@ def export_remotion_props(
             dst_p = media_stage / dst_name
             try:
                 shutil.copy2(src_p, dst_p)
-                face_pos = _detect_face_css_pos(dst_p) if kind == "photo" else "50% 25%"
+                raw_face_pos = _detect_face_css_pos(dst_p) if kind == "photo" else "50% 18%"
+                has_real_face = (kind == "photo" and raw_face_pos not in ("50% 25%", "50% 24%", "50% 18%"))
+                face_pos = raw_face_pos if has_real_face else "50% 18%"
                 staged_assets.append({
                     "src": f"media/{run_tag}/{dst_name}",
                     "kind": kind,
                     "label": str(asset.get("label") or headline)[:36],
                     "facePos": face_pos,
+                    "hasFace": has_real_face,
                 })
             except Exception:
                 continue
@@ -447,7 +450,9 @@ def export_remotion_props(
 
         ai_hp = str(ai_dir.get("highlightPhrase") or "").strip()
         highlight_phrase = ai_hp if (ai_hp and len(ai_hp.split()) >= 3 and ai_hp.lower() in narration.lower()) else _extract_highlight_phrase(narration, ev_quotes[0] if ev_quotes else narration)
-        marker_focus = (scene_type == "broll_cinema" and bool(staged_assets) and (bool(ai_dir.get("markerFocus")) if ai_dir else (idx % 3 == 1)))
+        # V161: Only draw red hand-drawn marker circle when a real face/subject is detected (never on empty sky!)
+        _first_has_face = bool(staged_assets and staged_assets[0].get("hasFace"))
+        marker_focus = (scene_type == "broll_cinema" and _first_has_face and (bool(ai_dir.get("markerFocus")) if ai_dir else (idx % 3 == 1)))
         if scene_type == "polaroid_globe":
             globe_used += 1
         prev_scene = scene_type
@@ -494,7 +499,7 @@ def export_remotion_props(
         elif stat_obj:
             sfx_events.append({"time": elapsed + 0.30, "kind": "data_tick", "gain": 0.72})
 
-        # V159: Render real Python 3D Phong Earth Globe (world_countries + NASA biomes) for globe & outro scenes
+        # V161: Render real Python 3D Phong Earth Globe (world_countries + NASA biomes) for globe & outro scenes
         globe_image = None
         if scene_type in ("polaroid_globe", "outro"):
             try:
@@ -507,7 +512,7 @@ def export_remotion_props(
                 g_im.convert("RGB").save(media_stage / g_name, quality=93)
                 globe_image = f"media/{run_tag}/{g_name}"
             except Exception as _gexc:
-                print(f"V159 Python 3D globe render fallback for beat {idx}: {str(_gexc)[:80]}", flush=True)
+                print(f"V161 Python 3D globe render fallback for beat {idx}: {str(_gexc)[:80]}", flush=True)
 
         rem_beats.append({
             "id": str(beat.get("id") or f"B{idx:02d}"),
@@ -596,7 +601,7 @@ def render_with_remotion(
             "--gl", "swangle",
         ]
         t_start = time.time()
-        print(f"Remotion 3D Studio V159 (Cinema Director + Real CC0 Audio + 3D): rendering {comp_id} ({len(beats)} scenes @ {fps}fps, conc={eff_conc})...", flush=True)
+        print(f"Remotion 3D Studio V161 (Cinema Director + Real CC0 Audio + 3D): rendering {comp_id} ({len(beats)} scenes @ {fps}fps, conc={eff_conc})...", flush=True)
         res = subprocess.run(cmd, cwd=str(rem_dir), capture_output=True, text=True, timeout=timeout)
         print(f"Remotion 3D Studio finished {comp_id} in {time.time() - t_start:.1f}s (rc={res.returncode})", flush=True)
         if res.returncode != 0 or not raw_mp4.exists() or raw_mp4.stat().st_size < 50_000:

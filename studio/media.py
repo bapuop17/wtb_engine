@@ -140,22 +140,28 @@ def _safe_rgb(im):
     return im.convert("RGB")
 
 
-def _is_sharp_hd_image(pil_im, min_w=1280, min_h=720, min_sharpness=24.0):
-    """Strict HD + sharpness gate: rejects sub-720p thumbnails and blurry upscaled images."""
+def _is_sharp_hd_image(pil_im, min_w=800, min_h=450, min_sharpness=20.0, allow_bw=False):
+    """V160 Press-Photo Gate: unlocks sharp >=800x450 Reuters/AP/BBC photos while blocking blurry/vintage B&W stills."""
     w, h = pil_im.size
     if w < min_w or h < min_h:
         return False
     # Reject ultra-narrow banners or extreme vertical slivers that look pixelated when cropped to 16:9
     aspect = w / max(1.0, float(h))
-    if aspect < 0.75 or aspect > 2.8:
+    if aspect < 0.72 or aspect > 2.8:
         return False
     try:
         import cv2
         import numpy as np
-        sample = np.array(pil_im.resize((640, 360), Image.Resampling.BILINEAR).convert("L"), dtype=np.uint8)
-        lap_var = float(cv2.Laplacian(sample, cv2.CV_64F).var())
+        rgb_s = np.array(pil_im.resize((640, 360), Image.Resampling.BILINEAR).convert("RGB"), dtype=np.uint8)
+        gray_s = cv2.cvtColor(rgb_s, cv2.COLOR_RGB2GRAY)
+        lap_var = float(cv2.Laplacian(gray_s, cv2.CV_64F).var())
         if lap_var < min_sharpness:
             return False
+        # Reject vintage black-and-white archive stills on modern breaking news stories
+        if not allow_bw:
+            hsv_s = cv2.cvtColor(rgb_s, cv2.COLOR_RGB2HSV)
+            if float(hsv_s[:, :, 1].mean()) < 11.0:
+                return False
     except Exception:
         pass
     return True
@@ -1380,8 +1386,16 @@ class Media:
             else:
                 with Image.open(path) as opened:
                     image = _safe_rgb(opened)
-                if not _is_sharp_hd_image(image, min_w=1280, min_h=720):
+                _allow_bw = any(k in str(query or "").lower() for k in ("history", "194", "195", "196", "ww2", "world war", "archive", "vintage", "cold war"))
+                if not _is_sharp_hd_image(image, min_w=800, min_h=450, min_sharpness=20.0, allow_bw=_allow_bw):
                     return None
+                # V160: 5% outer-edge safe trim on editorial press photos to physically strip tiny corner newspaper logos
+                _prov_low = str(asset.get("provider") or "").lower()
+                if any(k in _prov_low for k in ("google", "gdelt", "tavily", "brave", "ddgs", "breaking", "playwright")):
+                    _iw, _ih = image.size
+                    _dx, _dy = int(_iw * 0.05), int(_ih * 0.05)
+                    if _iw - 2 * _dx >= 720 and _ih - 2 * _dy >= 400:
+                        image = image.crop((_dx, _dy, _iw - _dx, _ih - _dy))
                 image.save(path, quality=95)
 
             gray = image.resize((16, 16)).convert("L")
@@ -1417,9 +1431,8 @@ class Media:
         must_inc = v.get("must_include") or []
         results = []
 
-        # 0. V110: the opening beats use the real press photos from the researched articles first
-        #    (these are photos of THIS event; they were downloaded before but never used).
-        if kind == "photo" and str(beat.get("id")) in {"B01", "B02", "B03"} and self.article_photos:
+        # 0. V161: Distribute ALL unused real press photos extracted from researched articles across every beat!
+        if kind == "photo" and self.article_photos:
             for cand in self.article_photos:
                 if self.uses.get(cand["url"], 0) >= 1:
                     continue
@@ -1523,6 +1536,24 @@ class Media:
                 reg = self._download_and_register(cand, beat["id"], alt_q)
                 if reg:
                     results.append(reg)
+
+            # V161: Post-download Playwright Chromium rescue if fewer than 3 real unique photos survived download/HD gate!
+            if len(results) < min(3, count):
+                bw_key = (alt_q.lower(), "playwright_rescue")
+                if bw_key not in self.cache:
+                    try:
+                        from .browser_harvester import browser_search_real_images
+                        self.cache[bw_key] = browser_search_real_images(alt_q, max_results=10)
+                    except Exception:
+                        self.cache[bw_key] = []
+                for bw_cand in self.cache[bw_key]:
+                    if len(results) >= count:
+                        break
+                    if self.uses.get(bw_cand["url"], 0) >= 1:
+                        continue
+                    reg = self._download_and_register(bw_cand, beat["id"], alt_q)
+                    if reg:
+                        results.append(reg)
 
         # 3. If still short of 2 visuals, generate a bespoke true 1920x1080 AI documentary scene matching narration!
         if len(results) < min(2, count):
